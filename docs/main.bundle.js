@@ -1807,36 +1807,43 @@ var $$observable = observable;
 "use strict";
 /* unused harmony export NgxsModule */
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "a", function() { return Action; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "c", function() { return Mutation; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "d", function() { return Ngxs; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "f", function() { return Store; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "g", function() { return Store; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "f", function() { return State; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "e", function() { return Select; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "b", function() { return EventStream; });
-/* unused harmony export ofEvent */
-/* unused harmony export ReduxDevtoolsPlugin */
+/* unused harmony export ofAction */
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "c", function() { return ReduxDevtoolsPlugin; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "d", function() { return ReduxDevtoolsPluginModule; });
 /* unused harmony export LoggerPlugin */
+/* unused harmony export LoggerPluginModule */
 /* unused harmony export LocalStoragePlugin */
 /* unused harmony export LocalStoragePluginModule */
-/* unused harmony export StorageStrategy */
-/* unused harmony export LoggerPluginModule */
-/* unused harmony export ReduxDevtoolsPluginModule */
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "k", function() { return StoreFactory; });
 /* unused harmony export ɵb */
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "g", function() { return NgxsRootModule; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "m", function() { return PluginManager; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "h", function() { return SelectFactory; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "l", function() { return StateStream; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "j", function() { return NGXS_PLUGINS; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "i", function() { return STORE_TOKEN; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "h", function() { return NgxsRootModule; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "n", function() { return PluginManager; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "o", function() { return DEVTOOLS_OPTIONS; });
+/* unused harmony export ɵn */
+/* unused harmony export ɵp */
+/* unused harmony export ɵo */
+/* unused harmony export ɵl */
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "i", function() { return SelectFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "l", function() { return StateFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "m", function() { return StateStream; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "k", function() { return NGXS_PLUGINS; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "j", function() { return STORE_TOKEN; });
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1__angular_core__ = /*@__PURE__*/__webpack_require__("WT6e");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2_rxjs_BehaviorSubject__ = /*@__PURE__*/__webpack_require__("4zOZ");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3_rxjs_operators__ = __webpack_require__("l5y7");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_rxjs_observable_forkJoin__ = /*@__PURE__*/__webpack_require__("SALZ");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_5_rxjs_Subject__ = /*@__PURE__*/__webpack_require__("g5jc");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_rxjs_operator_map__ = /*@__PURE__*/__webpack_require__("gL+p");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_7_rxjs_observable_fromPromise__ = /*@__PURE__*/__webpack_require__("i9s7");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_8_rxjs_observable_of__ = /*@__PURE__*/__webpack_require__("YWe0");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3_rxjs_Observable__ = /*@__PURE__*/__webpack_require__("YaPU");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_rxjs_operators__ = __webpack_require__("l5y7");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_5_rxjs_observable_forkJoin__ = /*@__PURE__*/__webpack_require__("SALZ");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_rxjs_Subject__ = /*@__PURE__*/__webpack_require__("g5jc");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_7_rxjs_operators_map__ = /*@__PURE__*/__webpack_require__("HdCx");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_8_rxjs_observable_fromPromise__ = /*@__PURE__*/__webpack_require__("i9s7");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_9_rxjs_observable_of__ = /*@__PURE__*/__webpack_require__("YWe0");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_10_rxjs_observable_empty__ = /*@__PURE__*/__webpack_require__("hmXc");
+
+
 
 
 
@@ -1853,9 +1860,9 @@ var NGXS_PLUGINS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionTok
 function ensureStoreMetadata(target) {
     if (!target.hasOwnProperty(META_KEY)) {
         var defaultMetadata = {
-            mutations: {},
             actions: {},
-            defaults: {}
+            defaults: {},
+            children: []
         };
         Object.defineProperty(target, META_KEY, { value: defaultMetadata });
     }
@@ -1892,26 +1899,119 @@ function getTypeFromInstance(event) {
         return event.type;
     }
 }
-var StoreFactory = /*@__PURE__*/ (function () {
-    function StoreFactory(_injector, _parentFactory) {
+function buildGraph(states) {
+    var findName = function (klass) { return states.find(function (g) { return g === klass; })[META_KEY].name; };
+    return states.reduce(function (result, klass) {
+        if (!klass[META_KEY]) {
+            throw new Error('States must be decorated with @State() decorator');
+        }
+        var _a = klass[META_KEY], name = _a.name, children = _a.children;
+        result[name] = (children || []).map(findName);
+        return result;
+    }, {});
+}
+function nameToState(states) {
+    return states.reduce(function (result, klass) {
+        if (!klass[META_KEY]) {
+            throw new Error('States must be decorated with @State() decorator');
+        }
+        var meta = klass[META_KEY];
+        result[meta.name] = klass;
+        return result;
+    }, {});
+}
+function findFullParentPath(obj, newObj) {
+    if (newObj === void 0) {
+        newObj = {};
+    }
+    var visit = function (child, keyToFind) {
+        for (var key in child) {
+            if (child.hasOwnProperty(key) && child[key].indexOf(keyToFind) >= 0) {
+                var parent = visit(child, key);
+                return parent !== null ? parent + "." + key : key;
+            }
+        }
+        return null;
+    };
+    for (var key in obj) {
+        if (obj.hasOwnProperty(key)) {
+            var parent = visit(obj, key);
+            newObj[key] = parent ? parent + "." + key : key;
+        }
+    }
+    return newObj;
+}
+function topologicalSort(graph) {
+    var sorted = [];
+    var visited = {};
+    var visit = function (name, ancestors) {
+        if (ancestors === void 0) {
+            ancestors = [];
+        }
+        ancestors.push(name);
+        visited[name] = true;
+        graph[name].forEach(function (dep) {
+            if (ancestors.indexOf(dep) >= 0) {
+                throw new Error("Circular dependency " + dep + " is required by " + name + ": " + ancestors.join(' -> '));
+            }
+            if (visited[name])
+                return;
+            visit(dep, ancestors.slice(0));
+        });
+        sorted.push(name);
+    };
+    Object.keys(graph).forEach(function (g) { return visit(g); });
+    return sorted;
+}
+var setValue = function (obj, prop, val) {
+    obj = Object.assign({}, obj);
+    var split = prop.split('.');
+    var last = split[split.length - 1];
+    split.reduce(function (acc, part) {
+        if (part === last) {
+            acc[part] = val;
+        }
+        else {
+            acc[part] = Object.assign({}, acc[part]);
+        }
+        return acc && acc[part];
+    }, obj);
+    return obj;
+};
+var getValue = function (obj, prop) { return prop.split('.').reduce(function (acc, part) { return acc && acc[part]; }, obj); };
+var StateFactory = /*@__PURE__*/ (function () {
+    function StateFactory(_injector, _parentFactory) {
         this._injector = _injector;
         this._parentFactory = _parentFactory;
-        this.stores = [];
+        this._states = [];
     }
-    StoreFactory.prototype.add = function (stores) {
-        if (!Array.isArray(stores)) {
-            stores = [stores];
+    Object.defineProperty(StateFactory.prototype, "states", {
+        get: function () {
+            return this._parentFactory ? this._parentFactory.states : this._states;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    StateFactory.prototype.add = function (states) {
+        if (!Array.isArray(states)) {
+            states = [states];
         }
+        var stateGraph = buildGraph(states);
+        var sortedStates = topologicalSort(stateGraph);
+        var depths = findFullParentPath(stateGraph);
+        var nameGraph = nameToState(states);
         var mappedStores = [];
-        var _loop_1 = function (klass) {
+        var _loop_1 = function (name) {
+            var klass = nameGraph[name];
             if (!klass[META_KEY]) {
-                throw new Error('Stores must be decorated with @Store() decorator');
+                throw new Error('States must be decorated with @State() decorator');
             }
-            var _a = klass[META_KEY], actions = _a.actions, mutations = _a.mutations, name = _a.name;
+            var depth = depths[name];
+            var actions = klass[META_KEY].actions;
             var defaults = klass[META_KEY].defaults;
-            var has = this_1.stores.find(function (s) { return s.name === name; });
+            var has = this_1.states.find(function (s) { return s.name === name; });
             if (has) {
-                throw new Error("Store has already been added " + name);
+                throw new Error("Store has already been added: " + name);
             }
             if (Array.isArray(defaults)) {
                 defaults = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(defaults);
@@ -1922,17 +2022,17 @@ var StoreFactory = /*@__PURE__*/ (function () {
             var instance = this_1._injector.get(klass);
             mappedStores.push({
                 actions: actions,
-                mutations: mutations,
                 instance: instance,
                 defaults: defaults,
-                name: name
+                name: name,
+                depth: depth
             });
         };
         var this_1 = this;
         try {
-            for (var stores_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(stores), stores_1_1 = stores_1.next(); !stores_1_1.done; stores_1_1 = stores_1.next()) {
-                var klass = stores_1_1.value;
-                _loop_1(klass);
+            for (var sortedStates_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(sortedStates), sortedStates_1_1 = sortedStates_1.next(); !sortedStates_1_1.done; sortedStates_1_1 = sortedStates_1.next()) {
+                var name = sortedStates_1_1.value;
+                _loop_1(name);
             }
         }
         catch (e_1_1) {
@@ -1940,44 +2040,52 @@ var StoreFactory = /*@__PURE__*/ (function () {
         }
         finally {
             try {
-                if (stores_1_1 && !stores_1_1.done && (_a = stores_1.return))
-                    _a.call(stores_1);
+                if (sortedStates_1_1 && !sortedStates_1_1.done && (_a = sortedStates_1.return))
+                    _a.call(sortedStates_1);
             }
             finally {
                 if (e_1)
                     throw e_1.error;
             }
         }
-        var globalStores = this._parentFactory ? this._parentFactory.stores : this.stores;
-        globalStores.push.apply(globalStores, Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(mappedStores));
+        (_b = this.states).push.apply(_b, Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(mappedStores));
         return mappedStores;
-        var e_1, _a;
+        var e_1, _a, _b;
     };
-    StoreFactory.prototype.addAndReturnDefaults = function (stores) {
-        return this.add(stores).reduce(function (result, meta) {
-            result[meta.name] = meta.defaults;
-            return result;
-        }, {});
+    StateFactory.prototype.addAndReturnDefaults = function (stores) {
+        return this.add(stores).reduce(function (result, meta) { return setValue(result, meta.depth, meta.defaults); }, {});
     };
-    StoreFactory.prototype.invokeMutations = function (state, mutation) {
-        try {
-            for (var _a = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(this.stores), _b = _a.next(); !_b.done; _b = _a.next()) {
-                var reducerMeta = _b.value;
-                var name = getTypeFromInstance(mutation);
-                var mutationMeta = reducerMeta.mutations[name];
-                if (mutationMeta) {
-                    var local = state[reducerMeta.name];
-                    var result = reducerMeta.instance[mutationMeta.fn](local, mutation);
-                    if (!result) {
-                        if (Array.isArray(local)) {
-                            result = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(local);
-                        }
-                        else {
-                            result = Object.assign({}, local);
-                        }
+    StateFactory.prototype.invokeActions = function (getState, setState, dispatch, action) {
+        var results = [];
+        var _loop_2 = function (metadata) {
+            var name = getTypeFromInstance(action);
+            var actionMeta = metadata.actions[name];
+            if (actionMeta) {
+                var stateContext = {
+                    get state() {
+                        var state = getState();
+                        return getValue(state, metadata.depth);
+                    },
+                    setState: function (val) {
+                        var state = Object.assign({}, getState());
+                        state = setValue(state, metadata.depth, val);
+                        setState(state);
+                        return state;
+                    },
+                    dispatch: function (actions) {
+                        return dispatch(actions);
                     }
-                    state = Object.assign({}, state, (_c = {}, _c[reducerMeta.name] = result, _c));
+                };
+                var result = metadata.instance[actionMeta.fn](stateContext, action);
+                if (result) {
+                    results.push(result);
                 }
+            }
+        };
+        try {
+            for (var _a = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(this.states), _b = _a.next(); !_b.done; _b = _a.next()) {
+                var metadata = _b.value;
+                _loop_2(metadata);
             }
         }
         catch (e_2_1) {
@@ -1985,50 +2093,18 @@ var StoreFactory = /*@__PURE__*/ (function () {
         }
         finally {
             try {
-                if (_b && !_b.done && (_d = _a.return))
-                    _d.call(_a);
+                if (_b && !_b.done && (_c = _a.return))
+                    _c.call(_a);
             }
             finally {
                 if (e_2)
                     throw e_2.error;
             }
         }
-        return state;
-        var e_2, _d, _c;
-    };
-    StoreFactory.prototype.invokeEvents = function (state, event) {
-        var results = [];
-        try {
-            for (var _a = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(this.stores), _b = _a.next(); !_b.done; _b = _a.next()) {
-                var reducerMeta = _b.value;
-                var name = getTypeFromInstance(event);
-                var actionMeta = reducerMeta.actions[name];
-                if (actionMeta) {
-                    var local = state[reducerMeta.name];
-                    var result = reducerMeta.instance[actionMeta.fn](local, event);
-                    if (result) {
-                        results.push(result);
-                    }
-                }
-            }
-        }
-        catch (e_3_1) {
-            e_3 = { error: e_3_1 };
-        }
-        finally {
-            try {
-                if (_b && !_b.done && (_c = _a.return))
-                    _c.call(_a);
-            }
-            finally {
-                if (e_3)
-                    throw e_3.error;
-            }
-        }
         return results;
-        var e_3, _c;
+        var e_2, _c;
     };
-    return StoreFactory;
+    return StateFactory;
 }());
 var EventStream = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(EventStream, _super);
@@ -2086,58 +2162,65 @@ var compose = function (funcs) {
             }]));
     };
 };
-var Ngxs = /*@__PURE__*/ (function () {
-    function Ngxs(_errorHandler, _eventStream, _storeFactory, _stateStream, _pluginManager) {
+var Store = /*@__PURE__*/ (function () {
+    function Store(_errorHandler, _eventStream, _storeFactory, _stateStream, _pluginManager) {
         this._errorHandler = _errorHandler;
         this._eventStream = _eventStream;
         this._storeFactory = _storeFactory;
         this._stateStream = _stateStream;
         this._pluginManager = _pluginManager;
     }
-    Ngxs.prototype.dispatch = function (event) {
+    Store.prototype.dispatch = function (event) {
         var _this = this;
         var result;
         if (Array.isArray(event)) {
-            result = Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_observable_forkJoin__["a" /* forkJoin */])(event.map(function (a) { return _this._dispatch(a); }));
+            result = Object(__WEBPACK_IMPORTED_MODULE_5_rxjs_observable_forkJoin__["a" /* forkJoin */])(event.map(function (a) { return _this._dispatch(a); }));
         }
         else {
             result = this._dispatch(event);
         }
-        result.pipe(Object(__WEBPACK_IMPORTED_MODULE_3_rxjs_operators__["catchError"])(function (err) {
+        result.pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["catchError"])(function (err) {
             _this._errorHandler.handleError(err);
-            return Object(__WEBPACK_IMPORTED_MODULE_8_rxjs_observable_of__["a" /* of */])(err);
+            return Object(__WEBPACK_IMPORTED_MODULE_9_rxjs_observable_of__["a" /* of */])(err);
         }));
+        result.subscribe(function () { });
         return result;
     };
-    Ngxs.prototype.select = function (mapFn) {
-        return __WEBPACK_IMPORTED_MODULE_6_rxjs_operator_map__["a" /* map */].call(this._stateStream, mapFn).pipe(__WEBPACK_IMPORTED_MODULE_3_rxjs_operators__["distinctUntilChanged"].call(this._stateStream));
+    Store.prototype.select = function (mapFn) {
+        return this._stateStream.pipe(Object(__WEBPACK_IMPORTED_MODULE_7_rxjs_operators_map__["a" /* map */])(mapFn), Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["distinctUntilChanged"])());
     };
-    Ngxs.prototype._dispatch = function (event) {
-        var curState = this._stateStream.getValue();
+    Store.prototype.selectOnce = function (mapFn) {
+        return this.select(mapFn).pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["take"])(1));
+    };
+    Store.prototype._dispatch = function (action) {
+        var _this = this;
+        var prevState = this._stateStream.getValue();
         var plugins = this._pluginManager.plugins;
-        var nextState = compose(Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(plugins, [this._dispatchMutation.bind(this)]))(curState, event);
-        var results = this._storeFactory.invokeEvents(nextState, event);
-        if (results.length) {
-            return Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_observable_forkJoin__["a" /* forkJoin */])(this._handleNesting(results));
-        }
-        var resultStream = new __WEBPACK_IMPORTED_MODULE_5_rxjs_Subject__["Subject"]();
-        resultStream.next();
-        resultStream.complete();
-        return resultStream;
+        return compose(Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])(plugins, [
+            function (nextState, nextAction) {
+                if (nextState !== prevState) {
+                    _this._stateStream.next(nextState);
+                }
+                _this._eventStream.next(event);
+                return _this._dispatchActions(nextAction).pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["materialize"])(), Object(__WEBPACK_IMPORTED_MODULE_7_rxjs_operators_map__["a" /* map */])(function () { return _this._stateStream.getValue(); }));
+            }
+        ]))(prevState, action);
     };
-    Ngxs.prototype._dispatchMutation = function (state, event) {
-        this._eventStream.next(event);
-        var newState = this._storeFactory.invokeMutations(state, event);
-        this._stateStream.next(newState);
-        return newState;
+    Store.prototype._dispatchActions = function (action) {
+        var _this = this;
+        var results = this._storeFactory.invokeActions(function () { return _this._stateStream.getValue(); }, function (newState) { return _this._stateStream.next(newState); }, function (actions) { return _this.dispatch(actions); }, action);
+        return results.length ? Object(__WEBPACK_IMPORTED_MODULE_5_rxjs_observable_forkJoin__["a" /* forkJoin */])(this._handleNesting(results)) : Object(__WEBPACK_IMPORTED_MODULE_10_rxjs_observable_empty__["a" /* empty */])();
     };
-    Ngxs.prototype._handleNesting = function (eventResults) {
+    Store.prototype._handleNesting = function (eventResults) {
         var _this = this;
         var results = [];
-        var _loop_2 = function (eventResult) {
-            if (eventResult.subscribe) {
-                var eventResultStream_1 = new __WEBPACK_IMPORTED_MODULE_5_rxjs_Subject__["Subject"]();
-                eventResult.pipe(Object(__WEBPACK_IMPORTED_MODULE_3_rxjs_operators__["materialize"])()).subscribe(function (res) {
+        var _loop_3 = function (eventResult) {
+            if (eventResult instanceof Promise) {
+                eventResult = Object(__WEBPACK_IMPORTED_MODULE_8_rxjs_observable_fromPromise__["a" /* fromPromise */])(eventResult);
+            }
+            if (eventResult instanceof __WEBPACK_IMPORTED_MODULE_3_rxjs_Observable__["Observable"]) {
+                var eventResultStream_1 = new __WEBPACK_IMPORTED_MODULE_6_rxjs_Subject__["Subject"]();
+                eventResult.pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["materialize"])()).subscribe(function (res) {
                     if (res.value) {
                         _this.dispatch(res.value).subscribe(function () {
                             eventResultStream_1.next();
@@ -2151,22 +2234,15 @@ var Ngxs = /*@__PURE__*/ (function () {
                 });
                 results.push(eventResultStream_1);
             }
-            else if (eventResult.then) {
-                results.push(Object(__WEBPACK_IMPORTED_MODULE_7_rxjs_observable_fromPromise__["a" /* fromPromise */])(eventResult));
-            }
-            else {
-                results.push(this_2.dispatch(eventResult));
-            }
         };
-        var this_2 = this;
         try {
             for (var eventResults_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(eventResults), eventResults_1_1 = eventResults_1.next(); !eventResults_1_1.done; eventResults_1_1 = eventResults_1.next()) {
                 var eventResult = eventResults_1_1.value;
-                _loop_2(eventResult);
+                _loop_3(eventResult);
             }
         }
-        catch (e_4_1) {
-            e_4 = { error: e_4_1 };
+        catch (e_3_1) {
+            e_3 = { error: e_3_1 };
         }
         finally {
             try {
@@ -2174,14 +2250,14 @@ var Ngxs = /*@__PURE__*/ (function () {
                     _a.call(eventResults_1);
             }
             finally {
-                if (e_4)
-                    throw e_4.error;
+                if (e_3)
+                    throw e_3.error;
             }
         }
         return results;
-        var e_4, _a;
+        var e_3, _a;
     };
-    return Ngxs;
+    return Store;
 }());
 var SelectFactory = /*@__PURE__*/ (function () { function SelectFactory(store) {
     SelectFactory.store = store;
@@ -2200,6 +2276,9 @@ function Select(selectorOrFeature) {
         if (typeof selectorOrFeature === 'string') {
             var propsArray = paths.length ? Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__spread"])([selectorOrFeature], paths) : selectorOrFeature.split('.');
             fn = fastPropGetter(propsArray);
+        }
+        else if (selectorOrFeature[META_KEY] && selectorOrFeature[META_KEY].name) {
+            fn = fastPropGetter(selectorOrFeature[META_KEY].name.split('.'));
         }
         else {
             fn = selectorOrFeature;
@@ -2270,9 +2349,9 @@ var NgxsModule = /*@__PURE__*/ (function () {
         return {
             ngModule: NgxsRootModule,
             providers: [
-                StoreFactory,
+                StateFactory,
                 EventStream,
-                Ngxs,
+                Store,
                 StateStream,
                 SelectFactory,
                 PluginManager,
@@ -2289,7 +2368,7 @@ var NgxsModule = /*@__PURE__*/ (function () {
             ngModule: NgxsFeatureModule,
             providers: [
                 stores,
-                StoreFactory,
+                StateFactory,
                 PluginManager,
                 {
                     provide: STORE_TOKEN,
@@ -2316,8 +2395,8 @@ function Action(actions) {
                 };
             }
         }
-        catch (e_5_1) {
-            e_5 = { error: e_5_1 };
+        catch (e_4_1) {
+            e_4 = { error: e_4_1 };
         }
         finally {
             try {
@@ -2325,47 +2404,15 @@ function Action(actions) {
                     _a.call(actions_1);
             }
             finally {
-                if (e_5)
-                    throw e_5.error;
+                if (e_4)
+                    throw e_4.error;
             }
         }
-        var e_5, _a;
-    };
-}
-function Mutation(mutations) {
-    return function (target, name, descriptor) {
-        var meta = ensureStoreMetadata(target.constructor);
-        if (!Array.isArray(mutations)) {
-            mutations = [mutations];
-        }
-        try {
-            for (var mutations_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(mutations), mutations_1_1 = mutations_1.next(); !mutations_1_1.done; mutations_1_1 = mutations_1.next()) {
-                var mutation = mutations_1_1.value;
-                var type = getTypeFromKlass(mutation);
-                meta.mutations[type] = {
-                    fn: name,
-                    type: type
-                };
-            }
-        }
-        catch (e_6_1) {
-            e_6 = { error: e_6_1 };
-        }
-        finally {
-            try {
-                if (mutations_1_1 && !mutations_1_1.done && (_a = mutations_1.return))
-                    _a.call(mutations_1);
-            }
-            finally {
-                if (e_6)
-                    throw e_6.error;
-            }
-        }
-        var e_6, _a;
+        var e_4, _a;
     };
 }
 var getNameFromClass = function (name) {
-    var hasSuffix = name.slice(name.length - 5, name.length) === 'Store';
+    var hasSuffix = name.slice(name.length - 5, name.length) === 'State';
     if (hasSuffix) {
         return name.slice(0, 1).toLowerCase() + name.slice(1, name.length - 5);
     }
@@ -2373,14 +2420,14 @@ var getNameFromClass = function (name) {
         return name.slice(0, 1).toLowerCase() + name.slice(1, name.length);
     }
 };
-function Store(options) {
+function State(options) {
     return function (target) {
         var meta = ensureStoreMetadata(target);
         if (target.__proto__.hasOwnProperty(META_KEY)) {
             var parentMeta = target.__proto__[META_KEY];
-            meta.mutations = Object.assign({}, meta.mutations, parentMeta.mutations);
             meta.actions = Object.assign({}, meta.actions, parentMeta.actions);
         }
+        meta.children = options.children;
         meta.defaults = options.defaults;
         if (options.name) {
             meta.name = options.name;
@@ -2390,148 +2437,70 @@ function Store(options) {
         }
     };
 }
-function ofEvent() {
+function ofAction() {
     var allowedTypes = [];
     for (var _i = 0; _i < arguments.length; _i++) {
         allowedTypes[_i] = arguments[_i];
     }
     var allowedMap = {};
     allowedTypes.forEach(function (klass) { return (allowedMap[klass.type || klass.name] = true); });
-    return Object(__WEBPACK_IMPORTED_MODULE_3_rxjs_operators__["filter"])(function (action) {
+    return Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["filter"])(function (action) {
         return allowedMap[action.constructor.type || action.constructor.name];
     });
 }
-var StorageStrategy = {
-    localstorage: 0,
-    sessionStorage: 1,
-};
-StorageStrategy[StorageStrategy.localstorage] = "localstorage";
-StorageStrategy[StorageStrategy.sessionStorage] = "sessionStorage";
-var LOCAL_STORAGE_PLUGIN_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('LOCAL_STORAGE_PLUGIN_OPTION');
-var setValue = function (obj, prop, val) {
-    obj = Object.assign({}, obj);
-    var split = prop.split('.');
-    var last = split[split.length - 1];
-    split.reduce(function (acc, part) {
-        if (part === last) {
-            acc[part] = val;
-        }
-        else {
-            acc[part] = Object.assign({}, acc[part]);
-        }
-        return acc && acc[part];
-    }, obj);
-    return obj;
-};
-var getValue = function (obj, prop) { return prop.split('.').reduce(function (acc, part) { return acc && acc[part]; }, obj); };
-function serialize(val) {
-    return JSON.stringify(val);
-}
-function deserialize(val) {
-    return JSON.parse(val);
-}
-var LocalStoragePlugin = /*@__PURE__*/ (function () {
-    function LocalStoragePlugin(_options) {
+var DEVTOOLS_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('DEVTOOLS_OPTIONS');
+var ReduxDevtoolsPlugin = /*@__PURE__*/ (function () {
+    function ReduxDevtoolsPlugin(_options) {
         this._options = _options;
+        this.devtoolsExtension = null;
+        this.windowObj = typeof window !== 'undefined' ? window : {};
+        var globalDevtools = this.windowObj['__REDUX_DEVTOOLS_EXTENSION__'] || this.windowObj['devToolsExtension'];
+        if (globalDevtools) {
+            this.devtoolsExtension = (globalDevtools.connect());
+        }
     }
-    LocalStoragePlugin.prototype.handle = function (state, event, next) {
-        var options = this._options || ({});
-        var isInitAction = getTypeFromInstance(event) === '@@INIT';
-        var keys = Array.isArray(options.key) ? options.key : [options.key];
-        var engine = options.strategy === StorageStrategy.localstorage ? localStorage : sessionStorage;
-        if (isInitAction) {
-            try {
-                for (var keys_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(keys), keys_1_1 = keys_1.next(); !keys_1_1.done; keys_1_1 = keys_1.next()) {
-                    var key = keys_1_1.value;
-                    var val = engine.getItem(key);
-                    if (val !== 'undefined' && val !== null) {
-                        val = options.deserialize(val);
-                        if (key !== '@@STATE') {
-                            state = setValue(state, key, val);
-                        }
-                        else {
-                            state = val;
-                        }
-                    }
-                }
-            }
-            catch (e_7_1) {
-                e_7 = { error: e_7_1 };
-            }
-            finally {
-                try {
-                    if (keys_1_1 && !keys_1_1.done && (_a = keys_1.return))
-                        _a.call(keys_1);
-                }
-                finally {
-                    if (e_7)
-                        throw e_7.error;
-                }
-            }
+    ReduxDevtoolsPlugin.prototype.handle = function (state, action, next) {
+        var _this = this;
+        var isDisabled = this._options && this._options.disabled;
+        if (!this.devtoolsExtension || isDisabled) {
+            return next(state, action);
         }
-        state = next(state, event);
-        if (!isInitAction) {
-            try {
-                for (var keys_2 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(keys), keys_2_1 = keys_2.next(); !keys_2_1.done; keys_2_1 = keys_2.next()) {
-                    var key = keys_2_1.value;
-                    var val = state;
-                    if (key !== '@@STATE') {
-                        val = getValue(state, key);
-                    }
-                    engine.setItem(key, options.serialize(val));
-                }
+        return next(state, action).pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["tap"])(function (newState) {
+            var isInitAction = getTypeFromInstance(action) === '@@INIT';
+            if (isInitAction) {
+                _this.devtoolsExtension.init(state);
             }
-            catch (e_8_1) {
-                e_8 = { error: e_8_1 };
+            else {
+                _this.devtoolsExtension.send(getTypeFromInstance(action), state);
             }
-            finally {
-                try {
-                    if (keys_2_1 && !keys_2_1.done && (_b = keys_2.return))
-                        _b.call(keys_2);
-                }
-                finally {
-                    if (e_8)
-                        throw e_8.error;
-                }
-            }
-        }
-        return state;
-        var e_7, _a, e_8, _b;
+        }));
     };
-    return LocalStoragePlugin;
+    return ReduxDevtoolsPlugin;
 }());
-var LocalStoragePluginModule = /*@__PURE__*/ (function () {
-    function LocalStoragePluginModule() {
+var ReduxDevtoolsPluginModule = /*@__PURE__*/ (function () {
+    function ReduxDevtoolsPluginModule() {
     }
-    LocalStoragePluginModule.forRoot = function (options) {
-        if (options === void 0) {
-            options = {};
-        }
+    ReduxDevtoolsPluginModule.forRoot = function (options) {
         return {
-            ngModule: LocalStoragePluginModule,
+            ngModule: ReduxDevtoolsPluginModule,
             providers: [
                 {
                     provide: NGXS_PLUGINS,
-                    useClass: LocalStoragePlugin,
+                    useClass: ReduxDevtoolsPlugin,
                     multi: true
                 },
                 {
-                    provide: LOCAL_STORAGE_PLUGIN_OPTIONS,
-                    useValue: {
-                        key: options.key || '@@STATE',
-                        strategy: StorageStrategy.localstorage,
-                        serialize: options.serialize || serialize,
-                        deserialize: options.deserialize || deserialize
-                    }
+                    provide: DEVTOOLS_OPTIONS,
+                    useValue: options
                 }
             ]
         };
     };
-    return LocalStoragePluginModule;
+    return ReduxDevtoolsPluginModule;
 }());
+var LOGGER_PLUGIN_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('LOGGER_PLUGIN_OPTIONS');
 var repeat = function (str, times) { return new Array(times + 1).join(str); };
 var pad = function (num, maxLength) { return repeat('0', maxLength - num.toString().length) + num; };
-var LOGGER_PLUGIN_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('LOGGER_PLUGIN_OPTIONS');
 var LoggerPlugin = /*@__PURE__*/ (function () {
     function LoggerPlugin(_options) {
         this._options = _options;
@@ -2539,10 +2508,10 @@ var LoggerPlugin = /*@__PURE__*/ (function () {
     LoggerPlugin.prototype.handle = function (state, event, next) {
         var options = this._options || ({});
         var logger = options.logger || console;
-        var mutationName = event.constructor.type || event.constructor.name;
+        var actionName = getTypeFromInstance(event);
         var time = new Date();
         var formattedTime = " @ " + pad(time.getHours(), 2) + ":" + pad(time.getMinutes(), 2) + ":" + pad(time.getSeconds(), 2) + "." + pad(time.getMilliseconds(), 3);
-        var message = "mutation " + mutationName + formattedTime;
+        var message = "action " + actionName + formattedTime;
         var startMessage = options.collapsed ? logger.groupCollapsed : logger.group;
         try {
             startMessage.call(logger, message);
@@ -2551,14 +2520,15 @@ var LoggerPlugin = /*@__PURE__*/ (function () {
             console.log(message);
         }
         logger.log('%c prev state', 'color: #9E9E9E; font-weight: bold', state);
-        var nextState = next(state, event);
-        logger.log('%c next state', 'color: #4CAF50; font-weight: bold', nextState);
-        try {
-            logger.groupEnd();
-        }
-        catch (e) {
-            logger.log('—— log end ——');
-        }
+        return next(state, event).pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["tap"])(function (nextState) {
+            logger.log('%c next state', 'color: #4CAF50; font-weight: bold', nextState);
+            try {
+                logger.groupEnd();
+            }
+            catch (e) {
+                logger.log('—— log end ——');
+            }
+        }));
     };
     return LoggerPlugin;
 }());
@@ -2586,54 +2556,112 @@ var LoggerPluginModule = /*@__PURE__*/ (function () {
     };
     return LoggerPluginModule;
 }());
-var DEVTOOLS_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('DEVTOOLS_OPTIONS');
-var ReduxDevtoolsPlugin = /*@__PURE__*/ (function () {
-    function ReduxDevtoolsPlugin(_options) {
+var LOCAL_STORAGE_PLUGIN_OPTIONS = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('LOCAL_STORAGE_PLUGIN_OPTION');
+var LocalStoragePlugin = /*@__PURE__*/ (function () {
+    function LocalStoragePlugin(_options) {
         this._options = _options;
-        this.devtoolsExtension = null;
-        this.windowObj = typeof window !== 'undefined' ? window : {};
-        var globalDevtools = this.windowObj['__REDUX_DEVTOOLS_EXTENSION__'] || this.windowObj['devToolsExtension'];
-        if (globalDevtools) {
-            this.devtoolsExtension = (globalDevtools.connect());
-        }
     }
-    ReduxDevtoolsPlugin.prototype.handle = function (state, event, next) {
-        var isDisabled = this._options && this._options.disabled;
-        if (!this.devtoolsExtension || isDisabled) {
-            return next(state, event);
-        }
-        state = next(state, event);
+    LocalStoragePlugin.prototype.handle = function (state, event, next) {
+        var options = this._options || ({});
         var isInitAction = getTypeFromInstance(event) === '@@INIT';
+        var keys = Array.isArray(options.key) ? options.key : [options.key];
+        var engine = !options.storage ? localStorage : options.storage;
         if (isInitAction) {
-            this.devtoolsExtension.init(state);
+            try {
+                for (var keys_1 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(keys), keys_1_1 = keys_1.next(); !keys_1_1.done; keys_1_1 = keys_1.next()) {
+                    var key = keys_1_1.value;
+                    var val = engine.getItem(key);
+                    if (val !== 'undefined' && val !== null) {
+                        val = options.deserialize(val);
+                        if (key !== '@@STATE') {
+                            state = setValue(state, key, val);
+                        }
+                        else {
+                            state = val;
+                        }
+                    }
+                }
+            }
+            catch (e_5_1) {
+                e_5 = { error: e_5_1 };
+            }
+            finally {
+                try {
+                    if (keys_1_1 && !keys_1_1.done && (_a = keys_1.return))
+                        _a.call(keys_1);
+                }
+                finally {
+                    if (e_5)
+                        throw e_5.error;
+                }
+            }
         }
-        else {
-            this.devtoolsExtension.send(getTypeFromInstance(event), state);
-        }
-        return state;
+        return next(state, event).pipe(Object(__WEBPACK_IMPORTED_MODULE_4_rxjs_operators__["tap"])(function (nextState) {
+            if (!isInitAction) {
+                try {
+                    for (var keys_2 = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__values"])(keys), keys_2_1 = keys_2.next(); !keys_2_1.done; keys_2_1 = keys_2.next()) {
+                        var key = keys_2_1.value;
+                        var val = nextState;
+                        if (key !== '@@STATE') {
+                            val = getValue(nextState, key);
+                        }
+                        engine.setItem(key, options.serialize(val));
+                    }
+                }
+                catch (e_6_1) {
+                    e_6 = { error: e_6_1 };
+                }
+                finally {
+                    try {
+                        if (keys_2_1 && !keys_2_1.done && (_a = keys_2.return))
+                            _a.call(keys_2);
+                    }
+                    finally {
+                        if (e_6)
+                            throw e_6.error;
+                    }
+                }
+            }
+            var e_6, _a;
+        }));
+        var e_5, _a;
     };
-    return ReduxDevtoolsPlugin;
+    return LocalStoragePlugin;
 }());
-var ReduxDevtoolsPluginModule = /*@__PURE__*/ (function () {
-    function ReduxDevtoolsPluginModule() {
+function serialize(val) {
+    return JSON.stringify(val);
+}
+function deserialize(val) {
+    return JSON.parse(val);
+}
+var LocalStoragePluginModule = /*@__PURE__*/ (function () {
+    function LocalStoragePluginModule() {
     }
-    ReduxDevtoolsPluginModule.forRoot = function (options) {
+    LocalStoragePluginModule.forRoot = function (options) {
+        if (options === void 0) {
+            options = {};
+        }
         return {
-            ngModule: ReduxDevtoolsPlugin,
+            ngModule: LocalStoragePluginModule,
             providers: [
                 {
                     provide: NGXS_PLUGINS,
-                    useClass: ReduxDevtoolsPlugin,
+                    useClass: LocalStoragePlugin,
                     multi: true
                 },
                 {
-                    provide: DEVTOOLS_OPTIONS,
-                    useValue: options
+                    provide: LOCAL_STORAGE_PLUGIN_OPTIONS,
+                    useValue: {
+                        key: options.key || '@@STATE',
+                        storage: localStorage,
+                        serialize: options.serialize || serialize,
+                        deserialize: options.deserialize || deserialize
+                    }
                 }
             ]
         };
     };
-    return ReduxDevtoolsPluginModule;
+    return LocalStoragePluginModule;
 }());
 
 //# sourceMappingURL=ngxs-api.js.map
@@ -14237,9 +14265,9 @@ var MatInputModule = /*@__PURE__*/ (function () {
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "i", function() { return FormsModule; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "q", function() { return ReactiveFormsModule; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "t", function() { return InternalFormsSharedModule; });
-/* unused harmony export ɵz */
-/* unused harmony export ɵx */
+/* unused harmony export ɵba */
 /* unused harmony export ɵy */
+/* unused harmony export ɵz */
 /* unused harmony export ɵa */
 /* unused harmony export ɵb */
 /* unused harmony export ɵc */
@@ -14248,26 +14276,27 @@ var MatInputModule = /*@__PURE__*/ (function () {
 /* unused harmony export ɵf */
 /* unused harmony export ɵg */
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "u", function() { return NgNoValidate; });
-/* unused harmony export ɵbb */
 /* unused harmony export ɵbc */
+/* unused harmony export ɵbd */
 /* unused harmony export ɵh */
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "v", function() { return RadioControlRegistry; });
-/* unused harmony export ɵbd */
 /* unused harmony export ɵbe */
-/* unused harmony export ɵj */
+/* unused harmony export ɵbf */
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "w", function() { return NG_MODEL_WITH_FORM_CONTROL_WARNING; });
 /* unused harmony export ɵk */
 /* unused harmony export ɵl */
-/* unused harmony export ɵn */
 /* unused harmony export ɵm */
 /* unused harmony export ɵo */
-/* unused harmony export ɵq */
+/* unused harmony export ɵn */
 /* unused harmony export ɵp */
-/* unused harmony export ɵs */
+/* unused harmony export ɵr */
+/* unused harmony export ɵq */
 /* unused harmony export ɵt */
-/* unused harmony export ɵv */
 /* unused harmony export ɵu */
 /* unused harmony export ɵw */
-/* unused harmony export ɵr */
+/* unused harmony export ɵv */
+/* unused harmony export ɵx */
+/* unused harmony export ɵs */
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1__angular_core__ = /*@__PURE__*/__webpack_require__("WT6e");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2_rxjs_observable_forkJoin__ = /*@__PURE__*/__webpack_require__("SALZ");
@@ -14275,7 +14304,7 @@ var MatInputModule = /*@__PURE__*/ (function () {
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_rxjs_operator_map__ = /*@__PURE__*/__webpack_require__("gL+p");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_5__angular_platform_browser__ = /*@__PURE__*/__webpack_require__("OE0E");
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -15766,6 +15795,106 @@ var RangeValueAccessor = /*@__PURE__*/ (function () {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+var FormErrorExamples = {
+    formControlName: "\n    <div [formGroup]=\"myGroup\">\n      <input formControlName=\"firstName\">\n    </div>\n\n    In your class:\n\n    this.myGroup = new FormGroup({\n       firstName: new FormControl()\n    });",
+    formGroupName: "\n    <div [formGroup]=\"myGroup\">\n       <div formGroupName=\"person\">\n          <input formControlName=\"firstName\">\n       </div>\n    </div>\n\n    In your class:\n\n    this.myGroup = new FormGroup({\n       person: new FormGroup({ firstName: new FormControl() })\n    });",
+    formArrayName: "\n    <div [formGroup]=\"myGroup\">\n      <div formArrayName=\"cities\">\n        <div *ngFor=\"let city of cityArray.controls; index as i\">\n          <input [formControlName]=\"i\">\n        </div>\n      </div>\n    </div>\n\n    In your class:\n\n    this.cityArray = new FormArray([new FormControl('SF')]);\n    this.myGroup = new FormGroup({\n      cities: this.cityArray\n    });",
+    ngModelGroup: "\n    <form>\n       <div ngModelGroup=\"person\">\n          <input [(ngModel)]=\"person.name\" name=\"firstName\">\n       </div>\n    </form>",
+    ngModelWithFormGroup: "\n    <div [formGroup]=\"myGroup\">\n       <input formControlName=\"firstName\">\n       <input [(ngModel)]=\"showMoreControls\" [ngModelOptions]=\"{standalone: true}\">\n    </div>\n  "
+};
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+var ReactiveErrors = /*@__PURE__*/ (function () {
+    function ReactiveErrors() {
+    }
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.controlParentException = /**
+     * @return {?}
+     */
+        function () {
+            throw new Error("formControlName must be used with a parent formGroup directive.  You'll want to add a formGroup\n       directive and pass it an existing FormGroup instance (you can create one in your class).\n\n      Example:\n\n      " + FormErrorExamples.formControlName);
+        };
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.ngModelGroupException = /**
+     * @return {?}
+     */
+        function () {
+            throw new Error("formControlName cannot be used with an ngModelGroup parent. It is only compatible with parents\n       that also have a \"form\" prefix: formGroupName, formArrayName, or formGroup.\n\n       Option 1:  Update the parent to be formGroupName (reactive form strategy)\n\n        " + FormErrorExamples.formGroupName + "\n\n        Option 2: Use ngModel instead of formControlName (template-driven strategy)\n\n        " + FormErrorExamples.ngModelGroup);
+        };
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.missingFormException = /**
+     * @return {?}
+     */
+        function () {
+            throw new Error("formGroup expects a FormGroup instance. Please pass one in.\n\n       Example:\n\n       " + FormErrorExamples.formControlName);
+        };
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.groupParentException = /**
+     * @return {?}
+     */
+        function () {
+            throw new Error("formGroupName must be used with a parent formGroup directive.  You'll want to add a formGroup\n      directive and pass it an existing FormGroup instance (you can create one in your class).\n\n      Example:\n\n      " + FormErrorExamples.formGroupName);
+        };
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.arrayParentException = /**
+     * @return {?}
+     */
+        function () {
+            throw new Error("formArrayName must be used with a parent formGroup directive.  You'll want to add a formGroup\n       directive and pass it an existing FormGroup instance (you can create one in your class).\n\n        Example:\n\n        " + FormErrorExamples.formArrayName);
+        };
+    /**
+     * @return {?}
+     */
+    ReactiveErrors.disabledAttrWarning = /**
+     * @return {?}
+     */
+        function () {
+            console.warn("\n      It looks like you're using the disabled attribute with a reactive form directive. If you set disabled to true\n      when you set up this control in your component class, the disabled attribute will actually be set in the DOM for\n      you. We recommend using this approach to avoid 'changed after checked' errors.\n       \n      Example: \n      form = new FormGroup({\n        first: new FormControl({value: 'Nancy', disabled: true}, Validators.required),\n        last: new FormControl('Drew', Validators.required)\n      });\n    ");
+        };
+    /**
+     * @param {?} directiveName
+     * @return {?}
+     */
+    ReactiveErrors.ngModelWarning = /**
+     * @param {?} directiveName
+     * @return {?}
+     */
+        function (directiveName) {
+            console.warn("\n    It looks like you're using ngModel on the same form field as " + directiveName + ". \n    Support for using the ngModel input property and ngModelChange event with \n    reactive form directives has been deprecated in Angular v6 and will be removed \n    in Angular v7.\n    \n    For more information on this, see our API docs here:\n    https://angular.io/api/forms/" + (directiveName === 'formControl' ? 'FormControlDirective'
+                : 'FormControlName') + "#use-with-ngmodel\n    ");
+        };
+    return ReactiveErrors;
+}());
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
 var SELECT_VALUE_ACCESSOR = {
     provide: NG_VALUE_ACCESSOR,
     useExisting: /*@__PURE__*/ Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["forwardRef"])(function () { return SelectControlValueAccessor; }),
@@ -16631,6 +16760,23 @@ function removeDir(list, el) {
     var /** @type {?} */ index = list.indexOf(el);
     if (index > -1)
         list.splice(index, 1);
+}
+/**
+ * @param {?} name
+ * @param {?} type
+ * @param {?} instance
+ * @param {?} warningConfig
+ * @return {?}
+ */
+function _ngModelWarning(name, type, instance, warningConfig) {
+    if (!Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["isDevMode"])() || warningConfig === 'never')
+        return;
+    if (((warningConfig === null || warningConfig === 'once') && !type._ngModelWarningSentOnce) ||
+        (warningConfig === 'always' && !instance._ngModelWarningSent)) {
+        ReactiveErrors.ngModelWarning(name);
+        type._ngModelWarningSentOnce = true;
+        instance._ngModelWarningSent = true;
+    }
 }
 /**
  * @fileoverview added by tsickle
@@ -19945,24 +20091,6 @@ var NgForm = /*@__PURE__*/ (function (_super) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
-var FormErrorExamples = {
-    formControlName: "\n    <div [formGroup]=\"myGroup\">\n      <input formControlName=\"firstName\">\n    </div>\n\n    In your class:\n\n    this.myGroup = new FormGroup({\n       firstName: new FormControl()\n    });",
-    formGroupName: "\n    <div [formGroup]=\"myGroup\">\n       <div formGroupName=\"person\">\n          <input formControlName=\"firstName\">\n       </div>\n    </div>\n\n    In your class:\n\n    this.myGroup = new FormGroup({\n       person: new FormGroup({ firstName: new FormControl() })\n    });",
-    formArrayName: "\n    <div [formGroup]=\"myGroup\">\n      <div formArrayName=\"cities\">\n        <div *ngFor=\"let city of cityArray.controls; index as i\">\n          <input [formControlName]=\"i\">\n        </div>\n      </div>\n    </div>\n\n    In your class:\n\n    this.cityArray = new FormArray([new FormControl('SF')]);\n    this.myGroup = new FormGroup({\n      cities: this.cityArray\n    });",
-    ngModelGroup: "\n    <form>\n       <div ngModelGroup=\"person\">\n          <input [(ngModel)]=\"person.name\" name=\"firstName\">\n       </div>\n    </form>",
-    ngModelWithFormGroup: "\n    <div [formGroup]=\"myGroup\">\n       <input formControlName=\"firstName\">\n       <input [(ngModel)]=\"showMoreControls\" [ngModelOptions]=\"{standalone: true}\">\n    </div>\n  "
-};
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
 var TemplateDrivenErrors = /*@__PURE__*/ (function () {
     function TemplateDrivenErrors() {
     }
@@ -20375,76 +20503,10 @@ var NgModel = /*@__PURE__*/ (function (_super) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
-var ReactiveErrors = /*@__PURE__*/ (function () {
-    function ReactiveErrors() {
-    }
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.controlParentException = /**
-     * @return {?}
-     */
-        function () {
-            throw new Error("formControlName must be used with a parent formGroup directive.  You'll want to add a formGroup\n       directive and pass it an existing FormGroup instance (you can create one in your class).\n\n      Example:\n\n      " + FormErrorExamples.formControlName);
-        };
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.ngModelGroupException = /**
-     * @return {?}
-     */
-        function () {
-            throw new Error("formControlName cannot be used with an ngModelGroup parent. It is only compatible with parents\n       that also have a \"form\" prefix: formGroupName, formArrayName, or formGroup.\n\n       Option 1:  Update the parent to be formGroupName (reactive form strategy)\n\n        " + FormErrorExamples.formGroupName + "\n\n        Option 2: Use ngModel instead of formControlName (template-driven strategy)\n\n        " + FormErrorExamples.ngModelGroup);
-        };
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.missingFormException = /**
-     * @return {?}
-     */
-        function () {
-            throw new Error("formGroup expects a FormGroup instance. Please pass one in.\n\n       Example:\n\n       " + FormErrorExamples.formControlName);
-        };
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.groupParentException = /**
-     * @return {?}
-     */
-        function () {
-            throw new Error("formGroupName must be used with a parent formGroup directive.  You'll want to add a formGroup\n      directive and pass it an existing FormGroup instance (you can create one in your class).\n\n      Example:\n\n      " + FormErrorExamples.formGroupName);
-        };
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.arrayParentException = /**
-     * @return {?}
-     */
-        function () {
-            throw new Error("formArrayName must be used with a parent formGroup directive.  You'll want to add a formGroup\n       directive and pass it an existing FormGroup instance (you can create one in your class).\n\n        Example:\n\n        " + FormErrorExamples.formArrayName);
-        };
-    /**
-     * @return {?}
-     */
-    ReactiveErrors.disabledAttrWarning = /**
-     * @return {?}
-     */
-        function () {
-            console.warn("\n      It looks like you're using the disabled attribute with a reactive form directive. If you set disabled to true\n      when you set up this control in your component class, the disabled attribute will actually be set in the DOM for\n      you. We recommend using this approach to avoid 'changed after checked' errors.\n       \n      Example: \n      form = new FormGroup({\n        first: new FormControl({value: 'Nancy', disabled: true}, Validators.required),\n        last: new FormControl('Drew', Validators.required)\n      });\n    ");
-        };
-    return ReactiveErrors;
-}());
 /**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
+ * Token to provide to turn off the ngModel warning on formControl and formControlName.
  */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
+var NG_MODEL_WITH_FORM_CONTROL_WARNING = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_1__angular_core__["InjectionToken"]('NgModelWithFormControlWarning');
 var formControlBinding$1 = {
     provide: NgControl,
     useExisting: /*@__PURE__*/ Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["forwardRef"])(function () { return FormControlDirective; })
@@ -20489,13 +20551,90 @@ var formControlBinding$1 = {
  *
  * * **NgModule**: `ReactiveFormsModule`
  *
+ * ### Use with ngModel
+ *
+ * Support for using the `ngModel` input property and `ngModelChange` event with reactive
+ * form directives has been deprecated in Angular v6 and will be removed in Angular v7.
+ *
+ * Now deprecated:
+ * ```html
+ * <input [formControl]="control" [(ngModel)]="value">
+ * ```
+ *
+ * ```ts
+ * this.value = 'some value';
+ * ```
+ *
+ * This has been deprecated for a few reasons. First, developers have found this pattern
+ * confusing. It seems like the actual `ngModel` directive is being used, but in fact it's
+ * an input/output property named `ngModel` on the reactive form directive that simply
+ * approximates (some of) its behavior. Specifically, it allows getting/setting the value
+ * and intercepting value events. However, some of `ngModel`'s other features - like
+ * delaying updates with`ngModelOptions` or exporting the directive - simply don't work,
+ * which has understandably caused some confusion.
+ *
+ * In addition, this pattern mixes template-driven and reactive forms strategies, which
+ * we generally don't recommend because it doesn't take advantage of the full benefits of
+ * either strategy. Setting the value in the template violates the template-agnostic
+ * principles behind reactive forms, whereas adding a `FormControl`/`FormGroup` layer in
+ * the class removes the convenience of defining forms in the template.
+ *
+ * To update your code before v7, you'll want to decide whether to stick with reactive form
+ * directives (and get/set values using reactive forms patterns) or switch over to
+ * template-driven directives.
+ *
+ * After (choice 1 - use reactive forms):
+ *
+ * ```html
+ * <input [formControl]="control">
+ * ```
+ *
+ * ```ts
+ * this.control.setValue('some value');
+ * ```
+ *
+ * After (choice 2 - use template-driven forms):
+ *
+ * ```html
+ * <input [(ngModel)]="value">
+ * ```
+ *
+ * ```ts
+ * this.value = 'some value';
+ * ```
+ *
+ * By default, when you use this pattern, you will see a deprecation warning once in dev
+ * mode. You can choose to silence this warning by providing a config for
+ * `ReactiveFormsModule` at import time:
+ *
+ * ```ts
+ * imports: [
+ *   ReactiveFormsModule.withConfig({warnOnNgModelWithFormControl: 'never'});
+ * ]
+ * ```
+ *
+ * Alternatively, you can choose to surface a separate warning for each instance of this
+ * pattern with a config value of `"always"`. This may help to track down where in the code
+ * the pattern is being used as the code is being updated.
+ *
  *  \@stable
  */
 var FormControlDirective = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(FormControlDirective, _super);
-    function FormControlDirective(validators, asyncValidators, valueAccessors) {
+    function FormControlDirective(validators, asyncValidators, valueAccessors, _ngModelWarningConfig) {
         var _this = _super.call(this) || this;
+        _this._ngModelWarningConfig = _ngModelWarningConfig;
+        /**
+         * @deprecated as of v6
+         */
         _this.update = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["EventEmitter"]();
+        /**
+         * Instance property used to track whether an ngModel warning has been sent out for this
+         * particular FormControlDirective instance. Used to support warning config of "always".
+         *
+         * \@internal
+         */
+        _this._ngModelWarningSent = false;
         _this._rawValidators = validators || [];
         _this._rawAsyncValidators = asyncValidators || [];
         _this.valueAccessor = selectValueAccessor(_this, valueAccessors);
@@ -20526,6 +20665,7 @@ var FormControlDirective = /*@__PURE__*/ (function (_super) {
                 this.form.updateValueAndValidity({ emitEvent: false });
             }
             if (isPropertyUpdated(changes, this.viewModel)) {
+                _ngModelWarning('formControl', FormControlDirective, this, this._ngModelWarningConfig);
                 this.form.setValue(this.model);
                 this.viewModel = this.model;
             }
@@ -20583,6 +20723,13 @@ var FormControlDirective = /*@__PURE__*/ (function (_super) {
         function (changes) {
             return changes.hasOwnProperty('form');
         };
+    /**
+     * Static property used to track whether any ngModel warnings have been sent across
+     * all instances of FormControlDirective. Used to support warning config of "once".
+     *
+     * \@internal
+     */
+    FormControlDirective._ngModelWarningSentOnce = false;
     return FormControlDirective;
 }(NgControl));
 /**
@@ -21179,14 +21326,95 @@ var controlNameBinding = {
  *
  * **NgModule**: {\@link ReactiveFormsModule}
  *
+ * ### Use with ngModel
+ *
+ * Support for using the `ngModel` input property and `ngModelChange` event with reactive
+ * form directives has been deprecated in Angular v6 and will be removed in Angular v7.
+ *
+ * Now deprecated:
+ * ```html
+ * <form [formGroup]="form">
+ *   <input formControlName="first" [(ngModel)]="value">
+ * </form>
+ * ```
+ *
+ * ```ts
+ * this.value = 'some value';
+ * ```
+ *
+ * This has been deprecated for a few reasons. First, developers have found this pattern
+ * confusing. It seems like the actual `ngModel` directive is being used, but in fact it's
+ * an input/output property named `ngModel` on the reactive form directive that simply
+ * approximates (some of) its behavior. Specifically, it allows getting/setting the value
+ * and intercepting value events. However, some of `ngModel`'s other features - like
+ * delaying updates with`ngModelOptions` or exporting the directive - simply don't work,
+ * which has understandably caused some confusion.
+ *
+ * In addition, this pattern mixes template-driven and reactive forms strategies, which
+ * we generally don't recommend because it doesn't take advantage of the full benefits of
+ * either strategy. Setting the value in the template violates the template-agnostic
+ * principles behind reactive forms, whereas adding a `FormControl`/`FormGroup` layer in
+ * the class removes the convenience of defining forms in the template.
+ *
+ * To update your code before v7, you'll want to decide whether to stick with reactive form
+ * directives (and get/set values using reactive forms patterns) or switch over to
+ * template-driven directives.
+ *
+ * After (choice 1 - use reactive forms):
+ *
+ * ```html
+ * <form [formGroup]="form">
+ *   <input formControlName="first">
+ * </form>
+ * ```
+ *
+ * ```ts
+ * this.form.get('first').setValue('some value');
+ * ```
+ *
+ * After (choice 2 - use template-driven forms):
+ *
+ * ```html
+ * <input [(ngModel)]="value">
+ * ```
+ *
+ * ```ts
+ * this.value = 'some value';
+ * ```
+ *
+ * By default, when you use this pattern, you will see a deprecation warning once in dev
+ * mode. You can choose to silence this warning by providing a config for
+ * `ReactiveFormsModule` at import time:
+ *
+ * ```ts
+ * imports: [
+ *   ReactiveFormsModule.withConfig({warnOnNgModelWithFormControl: 'never'});
+ * ]
+ * ```
+ *
+ * Alternatively, you can choose to surface a separate warning for each instance of this
+ * pattern with a config value of `"always"`. This may help to track down where in the code
+ * the pattern is being used as the code is being updated.
+ *
  *  \@stable
  */
 var FormControlName = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(FormControlName, _super);
-    function FormControlName(parent, validators, asyncValidators, valueAccessors) {
+    function FormControlName(parent, validators, asyncValidators, valueAccessors, _ngModelWarningConfig) {
         var _this = _super.call(this) || this;
+        _this._ngModelWarningConfig = _ngModelWarningConfig;
         _this._added = false;
+        /**
+         * @deprecated as of v6
+         */
         _this.update = new __WEBPACK_IMPORTED_MODULE_1__angular_core__["EventEmitter"]();
+        /**
+         * Instance property used to track whether an ngModel warning has been sent out for this
+         * particular FormControlName instance. Used to support warning config of "always".
+         *
+         * \@internal
+         */
+        _this._ngModelWarningSent = false;
         _this._parent = parent;
         _this._rawValidators = validators || [];
         _this._rawAsyncValidators = asyncValidators || [];
@@ -21213,6 +21441,7 @@ var FormControlName = /*@__PURE__*/ (function (_super) {
             if (!this._added)
                 this._setUpControl();
             if (isPropertyUpdated(changes, this.viewModel)) {
+                _ngModelWarning('formControlName', FormControlName, this, this._ngModelWarningConfig);
                 this.viewModel = this.model;
                 this.formDirective.updateModel(this, this.model);
             }
@@ -21300,6 +21529,13 @@ var FormControlName = /*@__PURE__*/ (function (_super) {
             }
             this._added = true;
         };
+    /**
+     * Static property used to track whether any ngModel warnings have been sent across
+     * all instances of FormControlName. Used to support warning config of "once".
+     *
+     * \@internal
+     */
+    FormControlName._ngModelWarningSentOnce = false;
     return FormControlName;
 }(NgControl));
 /**
@@ -21882,7 +22118,7 @@ var FormBuilder = /*@__PURE__*/ (function () {
 /**
  * \@stable
  */
-var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_1__angular_core__["Version"]('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_1__angular_core__["Version"]('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -21980,6 +22216,23 @@ var FormsModule = /*@__PURE__*/ (function () {
 var ReactiveFormsModule = /*@__PURE__*/ (function () {
     function ReactiveFormsModule() {
     }
+    /**
+     * @param {?} opts
+     * @return {?}
+     */
+    ReactiveFormsModule.withConfig = /**
+     * @param {?} opts
+     * @return {?}
+     */
+        function (opts) {
+            return {
+                ngModule: ReactiveFormsModule,
+                providers: [{
+                        provide: NG_MODEL_WITH_FORM_CONTROL_WARNING,
+                        useValue: opts.warnOnNgModelWithFormControl
+                    }]
+            };
+        };
     return ReactiveFormsModule;
 }());
 /**
@@ -22026,7 +22279,7 @@ var ReactiveFormsModule = /*@__PURE__*/ (function () {
 /***/ "7YgM":
 /***/ (function(module, exports) {
 
-module.exports = {"name":"nx-starter-kit","version":"0.1.1","license":"MIT","scripts":{"ng":"ng","start":"ng serve","build":"ng build","test":"ng test --browser ChromeHeadless --single-run","watch":"ng test --browser ChromeHeadless","lint":"ng lint","e2e":"ng e2e","build:prod":"ng build --target production --build-optimizer --vendor-chunk","affected:apps":"./node_modules/.bin/nx affected apps","affected:build":"./node_modules/.bin/nx affected build","affected:e2e":"./node_modules/.bin/nx affected e2e","format":"./node_modules/.bin/nx format write","format:write":"./node_modules/.bin/nx format write","format:check":"./node_modules/.bin/nx format check","release":"standard-version","postinstall":"./node_modules/.bin/nx postinstall","update":"./node_modules/.bin/nx update","update:check":"./node_modules/.bin/nx update check","update:skip":"./node_modules/.bin/nx update skip"},"private":true,"dependencies":{"@agm/core":"^1.0.0-beta.2","@angular/animations":"6.0.0-beta.7","@angular/cdk":"6.0.0-beta.2","@angular/common":"6.0.0-beta.7","@angular/compiler":"6.0.0-beta.7","@angular/core":"6.0.0-beta.7","@angular/flex-layout":"^5.0.0-beta.13","@angular/forms":"6.0.0-beta.7","@angular/material":"6.0.0-beta.2","@angular/material-moment-adapter":"6.0.0-beta.2","@angular/platform-browser":"6.0.0-beta.7","@angular/platform-browser-dynamic":"6.0.0-beta.7","@angular/router":"6.0.0-beta.7","@angular/service-worker":"^6.0.0-beta.7","@nrwl/nx":"0.8.0","@swimlane/ngx-charts":"^7.1.1","@swimlane/ngx-datatable":"^11.2.0","angular-in-memory-web-api":"^0.5.4","angular-oauth2-oidc":"^3.1.4","angular2-moment":"^1.8.0","core-js":"^2.4.1","d3":"^3.5.17","hammerjs":"^2.0.8","ngx-page-scroll":"^4.0.2","ngx-perfect-scrollbar":"^5.3.5","ngxs":"^1.5.3","nvd3":"^1.8.6","rxjs":"^5.5.7","screenfull":"^3.3.2","smooth-scrollbar":"^8.2.6","web-animations-js":"^2.3.1","zone.js":"^0.8.19"},"devDependencies":{"@angular/cli":"1.7.3","@angular/compiler-cli":"6.0.0-beta.7","@angular/http":"^6.0.0-beta.7","@angular/language-service":"6.0.0-beta.7","@nrwl/schematics":"0.8.0","@types/d3":"^3.5.17","@types/hammerjs":"^2.0.35","@types/jasmine":"~2.5.53","@types/jasminewd2":"~2.0.2","@types/node":"~9.4.7","@types/nvd3":"^1.8.38","codelyzer":"^4.2.1","jasmine-core":"~2.99.1","jasmine-spec-reporter":"~4.2.1","karma":"~2.0.0","karma-chrome-launcher":"~2.2.0","karma-coverage-istanbul-reporter":"^1.4.1","karma-jasmine":"~1.1.0","karma-jasmine-html-reporter":"^0.2.2","lite-server":"^2.3.0","loaders.css":"^0.1.2","prettier":"1.11.1","protractor":"~5.3.0","standard-version":"^4.3.0","ts-node":"~5.0.1","tslint":"~5.9.1","typescript":"2.6.2"}}
+module.exports = {"name":"nx-starter-kit","version":"0.1.1","license":"MIT","scripts":{"ng":"ng","start":"ng serve","build":"ng build","test":"ng test --browser ChromeHeadless --single-run","watch":"ng test --browser ChromeHeadless","lint":"ng lint","e2e":"ng e2e","build:prod":"ng build --target production --build-optimizer --vendor-chunk","affected:apps":"./node_modules/.bin/nx affected apps","affected:build":"./node_modules/.bin/nx affected build","affected:e2e":"./node_modules/.bin/nx affected e2e","format":"./node_modules/.bin/nx format write","format:write":"./node_modules/.bin/nx format write","format:check":"./node_modules/.bin/nx format check","release":"standard-version","postinstall":"./node_modules/.bin/nx postinstall","update":"./node_modules/.bin/nx update","update:check":"./node_modules/.bin/nx update check","update:skip":"./node_modules/.bin/nx update skip"},"private":true,"dependencies":{"@agm/core":"^1.0.0-beta.2","@angular/animations":"^6.0.0-beta.8","@angular/cdk":"^6.0.0-beta.2","@angular/common":"^6.0.0-beta.8","@angular/compiler":"^6.0.0-beta.8","@angular/core":"^6.0.0-beta.8","@angular/flex-layout":"^5.0.0-beta.13","@angular/forms":"^6.0.0-beta.8","@angular/material":"^6.0.0-beta.2","@angular/material-moment-adapter":"^6.0.0-beta.2","@angular/platform-browser":"^6.0.0-beta.8","@angular/platform-browser-dynamic":"^6.0.0-beta.8","@angular/router":"^6.0.0-beta.8","@angular/service-worker":"^6.0.0-beta.8","@nrwl/nx":"^0.9.0","@swimlane/ngx-charts":"^7.1.1","@swimlane/ngx-datatable":"^11.2.0","angular-in-memory-web-api":"^0.5.4","angular-oauth2-oidc":"^3.1.4","angular2-moment":"^1.8.0","core-js":"^2.4.1","d3":"^3.5.17","hammerjs":"^2.0.8","ngx-page-scroll":"^4.0.2","ngx-perfect-scrollbar":"^5.3.5","ngxs":"^2.0.0-rc.0","nvd3":"^1.8.6","rxjs":"^5.5.7","screenfull":"^3.3.2","smooth-scrollbar":"^8.2.7","web-animations-js":"^2.3.1","zone.js":"^0.8.19"},"devDependencies":{"@angular/cli":"^1.7.3","@angular/compiler-cli":"^6.0.0-beta.8","@angular/http":"^6.0.0-beta.8","@angular/language-service":"^6.0.0-beta.8","@nrwl/schematics":"^0.9.0","@types/d3":"^3.5.17","@types/hammerjs":"^2.0.35","@types/jasmine":"~2.5.53","@types/jasminewd2":"~2.0.2","@types/node":"~9.4.7","@types/nvd3":"^1.8.38","codelyzer":"^4.2.1","jasmine-core":"~2.99.1","jasmine-spec-reporter":"~4.2.1","karma":"~2.0.0","karma-chrome-launcher":"~2.2.0","karma-coverage-istanbul-reporter":"^1.4.1","karma-jasmine":"~1.1.0","karma-jasmine-html-reporter":"^0.2.2","lite-server":"^2.3.0","loaders.css":"^0.1.2","prettier":"^1.11.1","protractor":"~5.3.0","standard-version":"^4.3.0","ts-node":"~5.0.1","tslint":"~5.9.1","typescript":"^2.7.2"}}
 
 /***/ }),
 
@@ -26204,7 +26457,7 @@ var NgxPageScrollServiceProvider = {
 /* harmony export (immutable) */ __webpack_exports__["a"] = initializeAuth;
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_angular_oauth2_oidc__ = /*@__PURE__*/__webpack_require__("TJTN");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_angular_oauth2_oidc___default = /*@__PURE__*/__webpack_require__.n(__WEBPACK_IMPORTED_MODULE_0_angular_oauth2_oidc__);
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_1__auth_events__ = __webpack_require__("xfY+");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_1__auth_actions__ = __webpack_require__("H5BQ");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2__oauth_config__ = __webpack_require__("PMon");
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -26244,14 +26497,14 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 
 
 
-function initializeAuth(oauthService, ngxs) {
+function initializeAuth(oauthService, store) {
     var _this = this;
     // default: ImplicitFlow
     oauthService.configure(__WEBPACK_IMPORTED_MODULE_2__oauth_config__["a" /* authConfigImplicit */]);
     oauthService.tokenValidationHandler = new __WEBPACK_IMPORTED_MODULE_0_angular_oauth2_oidc__["JwksValidationHandler"]();
     oauthService.setStorage(sessionStorage);
     return function () { return __awaiter(_this, void 0, void 0, function () {
-        var profile, isLoggedIn;
+        var profile;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
@@ -26268,8 +26521,7 @@ function initializeAuth(oauthService, ngxs) {
                         // This is called when using ImplicitFlow or page reload, no effect for ROPC Flow
                         console.log('hasValidAccessToken');
                         profile = oauthService.getIdentityClaims();
-                        isLoggedIn = true;
-                        ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_1__auth_events__["f" /* LoginSuccess */]({ isLoggedIn: isLoggedIn, profile: profile }));
+                        store.dispatch(new __WEBPACK_IMPORTED_MODULE_1__auth_actions__["f" /* LoginSuccess */](profile));
                     }
                     return [2 /*return*/];
             }
@@ -31368,6 +31620,91 @@ function tryCatch(fn) {
 
 /***/ }),
 
+/***/ "H5BQ":
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "a", function() { return AuthMode; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "d", function() { return Login; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "g", function() { return Logout; });
+/* unused harmony export LoadProfile */
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "c", function() { return ChangeAuthMode; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "f", function() { return LoginSuccess; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "e", function() { return LoginCanceled; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "h", function() { return LogoutSuccess; });
+/* unused harmony export ProfileLoaded */
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "b", function() { return AuthModeChanged; });
+var AuthMode;
+(function (AuthMode) {
+    AuthMode["ImplicitFLow"] = "ImplicitFLow";
+    AuthMode["PasswordFlow"] = "ROPCFlow";
+    AuthMode["AuthorizationCodeFLow"] = "AuthorizationCodeFLow";
+})(AuthMode || (AuthMode = {}));
+//  Actions
+var Login = /*@__PURE__*/ (function () {
+    function Login(payload) {
+        this.payload = payload;
+    }
+    return Login;
+}());
+
+var Logout = /*@__PURE__*/ (function () {
+    function Logout() {
+    }
+    return Logout;
+}());
+
+var LoadProfile = /*@__PURE__*/ (function () {
+    function LoadProfile(payload) {
+        this.payload = payload;
+    }
+    return LoadProfile;
+}());
+
+var ChangeAuthMode = /*@__PURE__*/ (function () {
+    function ChangeAuthMode(payload) {
+        this.payload = payload;
+    }
+    return ChangeAuthMode;
+}());
+
+// Mutation Actions
+var LoginSuccess = /*@__PURE__*/ (function () {
+    function LoginSuccess(payload) {
+        this.payload = payload;
+    }
+    return LoginSuccess;
+}());
+
+var LoginCanceled = /*@__PURE__*/ (function () {
+    function LoginCanceled() {
+    }
+    return LoginCanceled;
+}());
+
+var LogoutSuccess = /*@__PURE__*/ (function () {
+    function LogoutSuccess() {
+    }
+    return LogoutSuccess;
+}());
+
+var ProfileLoaded = /*@__PURE__*/ (function () {
+    function ProfileLoaded() {
+    }
+    return ProfileLoaded;
+}());
+
+var AuthModeChanged = /*@__PURE__*/ (function () {
+    function AuthModeChanged(payload) {
+        this.payload = payload;
+    }
+    return AuthModeChanged;
+}());
+
+
+
+/***/ }),
+
 /***/ "HUnO":
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -31639,7 +31976,7 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_6__angular_common__ = /*@__PURE__*/__webpack_require__("Xjw4");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_7_rxjs_Observable__ = /*@__PURE__*/__webpack_require__("YaPU");
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -32425,6 +32762,7 @@ function isFormData(value) {
  * method should be used.
  *
  * \@stable
+ * @template T
  */
 var HttpRequest = /*@__PURE__*/ (function () {
     function HttpRequest(method, url, third, fourth) {
@@ -32741,6 +33079,7 @@ var HttpEventType = /*@__PURE__*/ (function () {
  *
  * \@stable
  * @record
+ * @template T
  */
 /**
  * An error that represents a failed attempt to JSON.parse text coming back
@@ -32843,6 +33182,7 @@ var HttpHeaderResponse = /*@__PURE__*/ (function (_super) {
  * stream.
  *
  * \@stable
+ * @template T
  */
 var HttpResponse = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_5_tslib__["__extends"])(HttpResponse, _super);
@@ -36066,7 +36406,7 @@ __WEBPACK_IMPORTED_MODULE_0__Observable__["Observable"].throw = __WEBPACK_IMPORT
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_rxjs_operators__ = __webpack_require__("l5y7");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2_rxjs_observable_ErrorObservable__ = __webpack_require__("Ts1y");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_events__ = __webpack_require__("xfY+");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_actions__ = __webpack_require__("H5BQ");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_ngxs__ = /*@__PURE__*/__webpack_require__("+cq5");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_5_rxjs_observable_fromPromise__ = /*@__PURE__*/__webpack_require__("i9s7");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_6__components_login_login_component__ = __webpack_require__("ObBa");
@@ -36090,9 +36430,9 @@ var __assign = (this && this.__assign) || Object.assign || function (t) {
 
 
 var AuthService = /*@__PURE__*/ (function () {
-    function AuthService(ngxs, httpClient, router, dialog, ropcService, oauthService) {
+    function AuthService(store, httpClient, router, dialog, ropcService, oauthService) {
         var _this = this;
-        this.ngxs = ngxs;
+        this.store = store;
         this.httpClient = httpClient;
         this.router = router;
         this.dialog = dialog;
@@ -36110,11 +36450,11 @@ var AuthService = /*@__PURE__*/ (function () {
                 case 'logout':
                 case 'session_terminated':
                     console.log('Your session has been terminated!', e);
-                    _this.ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_events__["h" /* LogoutSuccess */]());
+                    _this.store.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_actions__["h" /* LogoutSuccess */]());
                     break;
                 case 'token_received':
                     console.log('received token_received event', e);
-                    //this.ngxs.dispatch(new LoadProfile());
+                    //this.store.dispatch(new LoadProfile());
                     //this.oauthService.loadUserProfile();
                     break;
                 case 'token_expires':
@@ -36133,22 +36473,22 @@ var AuthService = /*@__PURE__*/ (function () {
     };
     AuthService.prototype.login = function (payload) {
         var _this = this;
-        var isLoggedIn = true;
-        var loginDialogConf = Object.is(payload, undefined) ?
-            AuthService.loginDefaultConf : __assign({}, AuthService.loginDefaultConf, { data: payload });
+        var loginDialogConf = Object.is(payload, undefined)
+            ? AuthService.loginDefaultConf
+            : __assign({}, AuthService.loginDefaultConf, { data: payload });
         var dialogRef = this.dialog.open(__WEBPACK_IMPORTED_MODULE_6__components_login_login_component__["a" /* LoginComponent */], loginDialogConf);
         return dialogRef.afterClosed().pipe(Object(__WEBPACK_IMPORTED_MODULE_1_rxjs_operators__["map"])(function (profile) {
             if (profile === false) {
-                return new __WEBPACK_IMPORTED_MODULE_3__auth_events__["e" /* LoginCanceled */]();
+                return new __WEBPACK_IMPORTED_MODULE_3__auth_actions__["e" /* LoginCanceled */]();
             }
             else {
                 _this.router.navigate(['/dashboard']);
-                return new __WEBPACK_IMPORTED_MODULE_3__auth_events__["f" /* LoginSuccess */]({ isLoggedIn: isLoggedIn, profile: profile });
+                return new __WEBPACK_IMPORTED_MODULE_3__auth_actions__["f" /* LoginSuccess */](profile);
             }
         }));
     };
     AuthService.prototype.logout = function () {
-        if (this.mode === __WEBPACK_IMPORTED_MODULE_3__auth_events__["a" /* AuthMode */].PasswordFlow) {
+        if (this.mode === __WEBPACK_IMPORTED_MODULE_3__auth_actions__["a" /* AuthMode */].PasswordFlow) {
             // For Password Flow
             return this.ropcService.logOut();
         }
@@ -36167,12 +36507,12 @@ var AuthService = /*@__PURE__*/ (function () {
             this._refresher.unsubscribe();
         if (this._monitorer && !this._monitorer.closed)
             this._monitorer.unsubscribe();
-        if (this.mode === __WEBPACK_IMPORTED_MODULE_3__auth_events__["a" /* AuthMode */].PasswordFlow) {
+        if (this.mode === __WEBPACK_IMPORTED_MODULE_3__auth_actions__["a" /* AuthMode */].PasswordFlow) {
             // for Password Flow
             this._refresher = this.oauthService.events
                 .pipe(Object(__WEBPACK_IMPORTED_MODULE_1_rxjs_operators__["filter"])(function (e) { return e.type === 'token_expires'; }), Object(__WEBPACK_IMPORTED_MODULE_1_rxjs_operators__["mergeMap"])(function (_) { return Object(__WEBPACK_IMPORTED_MODULE_5_rxjs_observable_fromPromise__["a" /* fromPromise */])(_this.oauthService.refreshToken()); }), Object(__WEBPACK_IMPORTED_MODULE_1_rxjs_operators__["catchError"])(function (error) {
                 console.log('Auto token refresh failed. Logging Out...', error.error);
-                _this.ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_events__["g" /* Logout */]());
+                _this.store.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_actions__["g" /* Logout */]());
                 return new __WEBPACK_IMPORTED_MODULE_2_rxjs_observable_ErrorObservable__["a" /* ErrorObservable */](error.error);
             }))
                 .subscribe();
@@ -38936,7 +39276,7 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1__angular_core__ = /*@__PURE__*/__webpack_require__("WT6e");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -42577,647 +42917,6 @@ var KeyEventsPlugin = /*@__PURE__*/ (function (_super) {
  * found in the LICENSE file at https://angular.io/license
  */
 /**
- * This helper class is used to get hold of an inert tree of DOM elements containing dirty HTML
- * that needs sanitizing.
- * Depending upon browser support we must use one of three strategies for doing this.
- * Support: Safari 10.x -> XHR strategy
- * Support: Firefox -> DomParser strategy
- * Default: InertDocument strategy
- */
-var InertBodyHelper = /*@__PURE__*/ (function () {
-    function InertBodyHelper(defaultDoc, DOM) {
-        this.defaultDoc = defaultDoc;
-        this.DOM = DOM;
-        var /** @type {?} */ inertDocument = this.DOM.createHtmlDocument();
-        this.inertBodyElement = inertDocument.body;
-        if (this.inertBodyElement == null) {
-            // usually there should be only one body element in the document, but IE doesn't have any, so
-            // we need to create one.
-            var /** @type {?} */ inertHtml = this.DOM.createElement('html', inertDocument);
-            this.inertBodyElement = this.DOM.createElement('body', inertDocument);
-            this.DOM.appendChild(inertHtml, this.inertBodyElement);
-            this.DOM.appendChild(inertDocument, inertHtml);
-        }
-        this.DOM.setInnerHTML(this.inertBodyElement, '<svg><g onload="this.parentNode.remove()"></g></svg>');
-        if (this.inertBodyElement.querySelector && !this.inertBodyElement.querySelector('svg')) {
-            // We just hit the Safari 10.1 bug - which allows JS to run inside the SVG G element
-            // so use the XHR strategy.
-            this.getInertBodyElement = this.getInertBodyElement_XHR;
-            return;
-        }
-        this.DOM.setInnerHTML(this.inertBodyElement, '<svg><p><style><img src="</style><img src=x onerror=alert(1)//">');
-        if (this.inertBodyElement.querySelector && this.inertBodyElement.querySelector('svg img')) {
-            // We just hit the Firefox bug - which prevents the inner img JS from being sanitized
-            // so use the DOMParser strategy, if it is available.
-            // If the DOMParser is not available then we are not in Firefox (Server/WebWorker?) so we
-            // fall through to the default strategy below.
-            if (isDOMParserAvailable()) {
-                this.getInertBodyElement = this.getInertBodyElement_DOMParser;
-                return;
-            }
-        }
-        // None of the bugs were hit so it is safe for us to use the default InertDocument strategy
-        this.getInertBodyElement = this.getInertBodyElement_InertDocument;
-    }
-    /**
-     * Use XHR to create and fill an inert body element (on Safari 10.1)
-     * See
-     * https://github.com/cure53/DOMPurify/blob/a992d3a75031cb8bb032e5ea8399ba972bdf9a65/src/purify.js#L439-L449
-     * @param {?} html
-     * @return {?}
-     */
-    InertBodyHelper.prototype.getInertBodyElement_XHR = /**
-     * Use XHR to create and fill an inert body element (on Safari 10.1)
-     * See
-     * https://github.com/cure53/DOMPurify/blob/a992d3a75031cb8bb032e5ea8399ba972bdf9a65/src/purify.js#L439-L449
-     * @param {?} html
-     * @return {?}
-     */
-        function (html) {
-            // We add these extra elements to ensure that the rest of the content is parsed as expected
-            // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the
-            // `<head>` tag.
-            html = '<body><remove></remove>' + html + '</body>';
-            try {
-                html = encodeURI(html);
-            }
-            catch (e) {
-                return null;
-            }
-            var /** @type {?} */ xhr = new XMLHttpRequest();
-            xhr.responseType = 'document';
-            xhr.open('GET', 'data:text/html;charset=utf-8,' + html, false);
-            xhr.send(null);
-            var /** @type {?} */ body = xhr.response.body;
-            body.removeChild(/** @type {?} */ ((body.firstChild)));
-            return body;
-        };
-    /**
-     * Use DOMParser to create and fill an inert body element (on Firefox)
-     * See https://github.com/cure53/DOMPurify/releases/tag/0.6.7
-     *
-     * @param {?} html
-     * @return {?}
-     */
-    InertBodyHelper.prototype.getInertBodyElement_DOMParser = /**
-     * Use DOMParser to create and fill an inert body element (on Firefox)
-     * See https://github.com/cure53/DOMPurify/releases/tag/0.6.7
-     *
-     * @param {?} html
-     * @return {?}
-     */
-        function (html) {
-            // We add these extra elements to ensure that the rest of the content is parsed as expected
-            // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the
-            // `<head>` tag.
-            html = '<body><remove></remove>' + html + '</body>';
-            try {
-                var /** @type {?} */ body = (new ((window))
-                    .DOMParser()
-                    .parseFromString(html, 'text/html')
-                    .body);
-                body.removeChild(/** @type {?} */ ((body.firstChild)));
-                return body;
-            }
-            catch (e) {
-                return null;
-            }
-        };
-    /**
-     * Use an HTML5 `template` element, if supported, or an inert body element created via
-     * `createHtmlDocument` to create and fill an inert DOM element.
-     * This is the default sane strategy to use if the browser does not require one of the specialised
-     * strategies above.
-     * @param {?} html
-     * @return {?}
-     */
-    InertBodyHelper.prototype.getInertBodyElement_InertDocument = /**
-     * Use an HTML5 `template` element, if supported, or an inert body element created via
-     * `createHtmlDocument` to create and fill an inert DOM element.
-     * This is the default sane strategy to use if the browser does not require one of the specialised
-     * strategies above.
-     * @param {?} html
-     * @return {?}
-     */
-        function (html) {
-            // Prefer using <template> element if supported.
-            var /** @type {?} */ templateEl = this.DOM.createElement('template');
-            if ('content' in templateEl) {
-                this.DOM.setInnerHTML(templateEl, html);
-                return templateEl;
-            }
-            this.DOM.setInnerHTML(this.inertBodyElement, html);
-            // Support: IE 9-11 only
-            // strip custom-namespaced attributes on IE<=11
-            if (this.defaultDoc.documentMode) {
-                this.stripCustomNsAttrs(this.inertBodyElement);
-            }
-            return this.inertBodyElement;
-        };
-    /**
-     * When IE9-11 comes across an unknown namespaced attribute e.g. 'xlink:foo' it adds 'xmlns:ns1'
-     * attribute to declare ns1 namespace and prefixes the attribute with 'ns1' (e.g.
-     * 'ns1:xlink:foo').
-     *
-     * This is undesirable since we don't want to allow any of these custom attributes. This method
-     * strips them all.
-     * @param {?} el
-     * @return {?}
-     */
-    InertBodyHelper.prototype.stripCustomNsAttrs = /**
-     * When IE9-11 comes across an unknown namespaced attribute e.g. 'xlink:foo' it adds 'xmlns:ns1'
-     * attribute to declare ns1 namespace and prefixes the attribute with 'ns1' (e.g.
-     * 'ns1:xlink:foo').
-     *
-     * This is undesirable since we don't want to allow any of these custom attributes. This method
-     * strips them all.
-     * @param {?} el
-     * @return {?}
-     */
-        function (el) {
-            var _this = this;
-            this.DOM.attributeMap(el).forEach(function (_, attrName) {
-                if (attrName === 'xmlns:ns1' || attrName.indexOf('ns1:') === 0) {
-                    _this.DOM.removeAttribute(el, attrName);
-                }
-            });
-            for (var _i = 0, _a = this.DOM.childNodesAsList(el); _i < _a.length; _i++) {
-                var n = _a[_i];
-                if (this.DOM.isElementNode(n))
-                    this.stripCustomNsAttrs(/** @type {?} */ (n));
-            }
-        };
-    return InertBodyHelper;
-}());
-/**
- * We need to determine whether the DOMParser exists in the global context.
- * The try-catch is because, on some browsers, trying to access this property
- * on window can actually throw an error.
- *
- * @suppress {uselessCode}
- * @return {?}
- */
-function isDOMParserAvailable() {
-    try {
-        return !!((window)).DOMParser;
-    }
-    catch (e) {
-        return false;
-    }
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * A pattern that recognizes a commonly useful subset of URLs that are safe.
- *
- * This regular expression matches a subset of URLs that will not cause script
- * execution if used in URL context within a HTML document. Specifically, this
- * regular expression matches if (comment from here on and regex copied from
- * Soy's EscapingConventions):
- * (1) Either a protocol in a whitelist (http, https, mailto or ftp).
- * (2) or no protocol.  A protocol must be followed by a colon. The below
- *     allows that by allowing colons only after one of the characters [/?#].
- *     A colon after a hash (#) must be in the fragment.
- *     Otherwise, a colon after a (?) must be in a query.
- *     Otherwise, a colon after a single solidus (/) must be in a path.
- *     Otherwise, a colon after a double solidus (//) must be in the authority
- *     (before port).
- *
- * The pattern disallows &, used in HTML entity declarations before
- * one of the characters in [/?#]. This disallows HTML entities used in the
- * protocol name, which should never happen, e.g. "h&#116;tp" for "http".
- * It also disallows HTML entities in the first path part of a relative path,
- * e.g. "foo&lt;bar/baz".  Our existing escaping functions should not produce
- * that. More importantly, it disallows masking of a colon,
- * e.g. "javascript&#58;...".
- *
- * This regular expression was taken from the Closure sanitization library.
- */
-var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi;
-/**
- * A pattern that matches safe data URLs. Only matches image, video and audio types.
- */
-var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+\/]+=*$/i;
-/**
- * @param {?} url
- * @return {?}
- */
-function sanitizeUrl(url) {
-    url = String(url);
-    if (url.match(SAFE_URL_PATTERN) || url.match(DATA_URL_PATTERN))
-        return url;
-    if (Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["isDevMode"])()) {
-        getDOM().log("WARNING: sanitizing unsafe URL value " + url + " (see http://g.co/ng/security#xss)");
-    }
-    return 'unsafe:' + url;
-}
-/**
- * @param {?} srcset
- * @return {?}
- */
-function sanitizeSrcset(srcset) {
-    srcset = String(srcset);
-    return srcset.split(',').map(function (srcset) { return sanitizeUrl(srcset.trim()); }).join(', ');
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * @param {?} tags
- * @return {?}
- */
-function tagSet(tags) {
-    var /** @type {?} */ res = {};
-    for (var _i = 0, _a = tags.split(','); _i < _a.length; _i++) {
-        var t = _a[_i];
-        res[t] = true;
-    }
-    return res;
-}
-/**
- * @param {...?} sets
- * @return {?}
- */
-function merge() {
-    var sets = [];
-    for (var _i = 0; _i < arguments.length; _i++) {
-        sets[_i] = arguments[_i];
-    }
-    var /** @type {?} */ res = {};
-    for (var _a = 0, sets_1 = sets; _a < sets_1.length; _a++) {
-        var s = sets_1[_a];
-        for (var /** @type {?} */ v in s) {
-            if (s.hasOwnProperty(v))
-                res[v] = true;
-        }
-    }
-    return res;
-}
-// Good source of info about elements and attributes
-// http://dev.w3.org/html5/spec/Overview.html#semantics
-// http://simon.html5.org/html-elements
-// Safe Void Elements - HTML5
-// http://dev.w3.org/html5/spec/Overview.html#void-elements
-var VOID_ELEMENTS = /*@__PURE__*/ tagSet('area,br,col,hr,img,wbr');
-// Elements that you can, intentionally, leave open (and which close themselves)
-// http://dev.w3.org/html5/spec/Overview.html#optional-tags
-var OPTIONAL_END_TAG_BLOCK_ELEMENTS = /*@__PURE__*/ tagSet('colgroup,dd,dt,li,p,tbody,td,tfoot,th,thead,tr');
-var OPTIONAL_END_TAG_INLINE_ELEMENTS = /*@__PURE__*/ tagSet('rp,rt');
-var OPTIONAL_END_TAG_ELEMENTS = /*@__PURE__*/ merge(OPTIONAL_END_TAG_INLINE_ELEMENTS, OPTIONAL_END_TAG_BLOCK_ELEMENTS);
-// Safe Block Elements - HTML5
-var BLOCK_ELEMENTS = /*@__PURE__*/ merge(OPTIONAL_END_TAG_BLOCK_ELEMENTS, /*@__PURE__*/ tagSet('address,article,' +
-    'aside,blockquote,caption,center,del,details,dialog,dir,div,dl,figure,figcaption,footer,h1,h2,h3,h4,h5,' +
-    'h6,header,hgroup,hr,ins,main,map,menu,nav,ol,pre,section,summary,table,ul'));
-// Inline Elements - HTML5
-var INLINE_ELEMENTS = /*@__PURE__*/ merge(OPTIONAL_END_TAG_INLINE_ELEMENTS, /*@__PURE__*/ tagSet('a,abbr,acronym,audio,b,' +
-    'bdi,bdo,big,br,cite,code,del,dfn,em,font,i,img,ins,kbd,label,map,mark,picture,q,ruby,rp,rt,s,' +
-    'samp,small,source,span,strike,strong,sub,sup,time,track,tt,u,var,video'));
-var VALID_ELEMENTS = /*@__PURE__*/ merge(VOID_ELEMENTS, BLOCK_ELEMENTS, INLINE_ELEMENTS, OPTIONAL_END_TAG_ELEMENTS);
-// Attributes that have href and hence need to be sanitized
-var URI_ATTRS = /*@__PURE__*/ tagSet('background,cite,href,itemtype,longdesc,poster,src,xlink:href');
-// Attributes that have special href set hence need to be sanitized
-var SRCSET_ATTRS = /*@__PURE__*/ tagSet('srcset');
-var HTML_ATTRS = /*@__PURE__*/ tagSet('abbr,accesskey,align,alt,autoplay,axis,bgcolor,border,cellpadding,cellspacing,class,clear,color,cols,colspan,' +
-    'compact,controls,coords,datetime,default,dir,download,face,headers,height,hidden,hreflang,hspace,' +
-    'ismap,itemscope,itemprop,kind,label,lang,language,loop,media,muted,nohref,nowrap,open,preload,rel,rev,role,rows,rowspan,rules,' +
-    'scope,scrolling,shape,size,sizes,span,srclang,start,summary,tabindex,target,title,translate,type,usemap,' +
-    'valign,value,vspace,width');
-// NB: This currently consciously doesn't support SVG. SVG sanitization has had several security
-// issues in the past, so it seems safer to leave it out if possible. If support for binding SVG via
-// innerHTML is required, SVG attributes should be added here.
-// NB: Sanitization does not allow <form> elements or other active elements (<button> etc). Those
-// can be sanitized, but they increase security surface area without a legitimate use case, so they
-// are left out here.
-var VALID_ATTRS = /*@__PURE__*/ merge(URI_ATTRS, SRCSET_ATTRS, HTML_ATTRS);
-/**
- * SanitizingHtmlSerializer serializes a DOM fragment, stripping out any unsafe elements and unsafe
- * attributes.
- */
-var SanitizingHtmlSerializer = /*@__PURE__*/ (function () {
-    function SanitizingHtmlSerializer() {
-        this.sanitizedSomething = false;
-        this.buf = [];
-        this.DOM = getDOM();
-    }
-    /**
-     * @param {?} el
-     * @return {?}
-     */
-    SanitizingHtmlSerializer.prototype.sanitizeChildren = /**
-     * @param {?} el
-     * @return {?}
-     */
-        function (el) {
-            // This cannot use a TreeWalker, as it has to run on Angular's various DOM adapters.
-            // However this code never accesses properties off of `document` before deleting its contents
-            // again, so it shouldn't be vulnerable to DOM clobbering.
-            var /** @type {?} */ current = ((this.DOM.firstChild(el)));
-            while (current) {
-                if (this.DOM.isElementNode(current)) {
-                    this.startElement(/** @type {?} */ (current));
-                }
-                else if (this.DOM.isTextNode(current)) {
-                    this.chars(/** @type {?} */ ((this.DOM.nodeValue(current))));
-                }
-                else {
-                    // Strip non-element, non-text nodes.
-                    this.sanitizedSomething = true;
-                }
-                if (this.DOM.firstChild(current)) {
-                    current = /** @type {?} */ ((this.DOM.firstChild(current)));
-                    continue;
-                }
-                while (current) {
-                    // Leaving the element. Walk up and to the right, closing tags as we go.
-                    if (this.DOM.isElementNode(current)) {
-                        this.endElement(/** @type {?} */ (current));
-                    }
-                    var /** @type {?} */ next = this.checkClobberedElement(current, /** @type {?} */ ((this.DOM.nextSibling(current))));
-                    if (next) {
-                        current = next;
-                        break;
-                    }
-                    current = this.checkClobberedElement(current, /** @type {?} */ ((this.DOM.parentElement(current))));
-                }
-            }
-            return this.buf.join('');
-        };
-    /**
-     * @param {?} element
-     * @return {?}
-     */
-    SanitizingHtmlSerializer.prototype.startElement = /**
-     * @param {?} element
-     * @return {?}
-     */
-        function (element) {
-            var _this = this;
-            var /** @type {?} */ tagName = this.DOM.nodeName(element).toLowerCase();
-            if (!VALID_ELEMENTS.hasOwnProperty(tagName)) {
-                this.sanitizedSomething = true;
-                return;
-            }
-            this.buf.push('<');
-            this.buf.push(tagName);
-            this.DOM.attributeMap(element).forEach(function (value, attrName) {
-                var /** @type {?} */ lower = attrName.toLowerCase();
-                if (!VALID_ATTRS.hasOwnProperty(lower)) {
-                    _this.sanitizedSomething = true;
-                    return;
-                }
-                // TODO(martinprobst): Special case image URIs for data:image/...
-                if (URI_ATTRS[lower])
-                    value = sanitizeUrl(value);
-                if (SRCSET_ATTRS[lower])
-                    value = sanitizeSrcset(value);
-                _this.buf.push(' ');
-                _this.buf.push(attrName);
-                _this.buf.push('="');
-                _this.buf.push(encodeEntities(value));
-                _this.buf.push('"');
-            });
-            this.buf.push('>');
-        };
-    /**
-     * @param {?} current
-     * @return {?}
-     */
-    SanitizingHtmlSerializer.prototype.endElement = /**
-     * @param {?} current
-     * @return {?}
-     */
-        function (current) {
-            var /** @type {?} */ tagName = this.DOM.nodeName(current).toLowerCase();
-            if (VALID_ELEMENTS.hasOwnProperty(tagName) && !VOID_ELEMENTS.hasOwnProperty(tagName)) {
-                this.buf.push('</');
-                this.buf.push(tagName);
-                this.buf.push('>');
-            }
-        };
-    /**
-     * @param {?} chars
-     * @return {?}
-     */
-    SanitizingHtmlSerializer.prototype.chars = /**
-     * @param {?} chars
-     * @return {?}
-     */
-        function (chars) { this.buf.push(encodeEntities(chars)); };
-    /**
-     * @param {?} node
-     * @param {?} nextNode
-     * @return {?}
-     */
-    SanitizingHtmlSerializer.prototype.checkClobberedElement = /**
-     * @param {?} node
-     * @param {?} nextNode
-     * @return {?}
-     */
-        function (node, nextNode) {
-            if (nextNode && this.DOM.contains(node, nextNode)) {
-                throw new Error("Failed to sanitize html because the element is clobbered: " + this.DOM.getOuterHTML(node));
-            }
-            return nextNode;
-        };
-    return SanitizingHtmlSerializer;
-}());
-// Regular Expressions for parsing tags and attributes
-var SURROGATE_PAIR_REGEXP = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
-// ! to ~ is the ASCII range.
-var NON_ALPHANUMERIC_REGEXP = /([^\#-~ |!])/g;
-/**
- * Escapes all potentially dangerous characters, so that the
- * resulting string can be safely inserted into attribute or
- * element text.
- * @param {?} value
- * @return {?}
- */
-function encodeEntities(value) {
-    return value.replace(/&/g, '&amp;')
-        .replace(SURROGATE_PAIR_REGEXP, function (match) {
-        var /** @type {?} */ hi = match.charCodeAt(0);
-        var /** @type {?} */ low = match.charCodeAt(1);
-        return '&#' + (((hi - 0xD800) * 0x400) + (low - 0xDC00) + 0x10000) + ';';
-    })
-        .replace(NON_ALPHANUMERIC_REGEXP, function (match) { return '&#' + match.charCodeAt(0) + ';'; })
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-var inertBodyHelper;
-/**
- * Sanitizes the given unsafe, untrusted HTML fragment, and returns HTML text that is safe to add to
- * the DOM in a browser environment.
- * @param {?} defaultDoc
- * @param {?} unsafeHtmlInput
- * @return {?}
- */
-function sanitizeHtml(defaultDoc, unsafeHtmlInput) {
-    var /** @type {?} */ DOM = getDOM();
-    var /** @type {?} */ inertBodyElement = null;
-    try {
-        inertBodyHelper = inertBodyHelper || new InertBodyHelper(defaultDoc, DOM);
-        // Make sure unsafeHtml is actually a string (TypeScript types are not enforced at runtime).
-        var /** @type {?} */ unsafeHtml = unsafeHtmlInput ? String(unsafeHtmlInput) : '';
-        inertBodyElement = inertBodyHelper.getInertBodyElement(unsafeHtml);
-        // mXSS protection. Repeatedly parse the document to make sure it stabilizes, so that a browser
-        // trying to auto-correct incorrect HTML cannot cause formerly inert HTML to become dangerous.
-        var /** @type {?} */ mXSSAttempts = 5;
-        var /** @type {?} */ parsedHtml = unsafeHtml;
-        do {
-            if (mXSSAttempts === 0) {
-                throw new Error('Failed to sanitize html because the input is unstable');
-            }
-            mXSSAttempts--;
-            unsafeHtml = parsedHtml;
-            parsedHtml = DOM.getInnerHTML(inertBodyElement);
-            inertBodyElement = inertBodyHelper.getInertBodyElement(unsafeHtml);
-        } while (unsafeHtml !== parsedHtml);
-        var /** @type {?} */ sanitizer = new SanitizingHtmlSerializer();
-        var /** @type {?} */ safeHtml = sanitizer.sanitizeChildren(DOM.getTemplateContent(inertBodyElement) || inertBodyElement);
-        if (Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["isDevMode"])() && sanitizer.sanitizedSomething) {
-            DOM.log('WARNING: sanitizing HTML stripped some content (see http://g.co/ng/security#xss).');
-        }
-        return safeHtml;
-    }
-    finally {
-        // In case anything goes wrong, clear out inertElement to reset the entire DOM structure.
-        if (inertBodyElement) {
-            var /** @type {?} */ parent_1 = DOM.getTemplateContent(inertBodyElement) || inertBodyElement;
-            for (var _i = 0, _a = DOM.childNodesAsList(parent_1); _i < _a.length; _i++) {
-                var child = _a[_i];
-                DOM.removeChild(parent_1, child);
-            }
-        }
-    }
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * Regular expression for safe style values.
- *
- * Quotes (" and ') are allowed, but a check must be done elsewhere to ensure they're balanced.
- *
- * ',' allows multiple values to be assigned to the same property (e.g. background-attachment or
- * font-family) and hence could allow multiple values to get injected, but that should pose no risk
- * of XSS.
- *
- * The function expression checks only for XSS safety, not for CSS validity.
- *
- * This regular expression was taken from the Closure sanitization library, and augmented for
- * transformation values.
- */
-var VALUES = '[-,."\'%_!# a-zA-Z0-9]+';
-var TRANSFORMATION_FNS = '(?:matrix|translate|scale|rotate|skew|perspective)(?:X|Y|3d)?';
-var COLOR_FNS = '(?:rgb|hsl)a?';
-var GRADIENTS = '(?:repeating-)?(?:linear|radial)-gradient';
-var CSS3_FNS = '(?:calc|attr)';
-var FN_ARGS = '\\([-0-9.%, #a-zA-Z]+\\)';
-var SAFE_STYLE_VALUE = /*@__PURE__*/ new RegExp("^(" + VALUES + "|" +
-    ("(?:" + TRANSFORMATION_FNS + "|" + COLOR_FNS + "|" + GRADIENTS + "|" + CSS3_FNS + ")") +
-    (FN_ARGS + ")$"), 'g');
-/**
- * Matches a `url(...)` value with an arbitrary argument as long as it does
- * not contain parentheses.
- *
- * The URL value still needs to be sanitized separately.
- *
- * `url(...)` values are a very common use case, e.g. for `background-image`. With carefully crafted
- * CSS style rules, it is possible to construct an information leak with `url` values in CSS, e.g.
- * by observing whether scroll bars are displayed, or character ranges used by a font face
- * definition.
- *
- * Angular only allows binding CSS values (as opposed to entire CSS rules), so it is unlikely that
- * binding a URL value without further cooperation from the page will cause an information leak, and
- * if so, it is just a leak, not a full blown XSS vulnerability.
- *
- * Given the common use case, low likelihood of attack vector, and low impact of an attack, this
- * code is permissive and allows URLs that sanitize otherwise.
- */
-var URL_RE = /^url\(([^)]+)\)$/;
-/**
- * Checks that quotes (" and ') are properly balanced inside a string. Assumes
- * that neither escape (\) nor any other character that could result in
- * breaking out of a string parsing context are allowed;
- * see http://www.w3.org/TR/css3-syntax/#string-token-diagram.
- *
- * This code was taken from the Closure sanitization library.
- * @param {?} value
- * @return {?}
- */
-function hasBalancedQuotes(value) {
-    var /** @type {?} */ outsideSingle = true;
-    var /** @type {?} */ outsideDouble = true;
-    for (var /** @type {?} */ i = 0; i < value.length; i++) {
-        var /** @type {?} */ c = value.charAt(i);
-        if (c === '\'' && outsideDouble) {
-            outsideSingle = !outsideSingle;
-        }
-        else if (c === '"' && outsideSingle) {
-            outsideDouble = !outsideDouble;
-        }
-    }
-    return outsideSingle && outsideDouble;
-}
-/**
- * Sanitizes the given untrusted CSS style property value (i.e. not an entire object, just a single
- * value) and returns a value that is safe to use in a browser environment.
- * @param {?} value
- * @return {?}
- */
-function sanitizeStyle(value) {
-    value = String(value).trim(); // Make sure it's actually a string.
-    if (!value)
-        return '';
-    // Single url(...) values are supported, but only for URLs that sanitize cleanly. See above for
-    // reasoning behind this.
-    var /** @type {?} */ urlMatch = value.match(URL_RE);
-    if ((urlMatch && sanitizeUrl(urlMatch[1]) === urlMatch[1]) ||
-        value.match(SAFE_STYLE_VALUE) && hasBalancedQuotes(value)) {
-        return value; // Safe style values.
-    }
-    if (Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["isDevMode"])()) {
-        getDOM().log("WARNING: sanitizing unsafe style value " + value + " (see http://g.co/ng/security#xss).");
-    }
-    return 'unsafe';
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
  * Marker interface for a value that's safe to use in a particular context.
  *
  * \@stable
@@ -43317,12 +43016,12 @@ var DomSanitizerImpl = /*@__PURE__*/ (function (_super) {
                     if (value instanceof SafeHtmlImpl)
                         return value.changingThisBreaksApplicationSecurity;
                     this.checkNotSafeValue(value, 'HTML');
-                    return sanitizeHtml(this._doc, String(value));
+                    return Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["ɵ_sanitizeHtml"])(this._doc, String(value));
                 case __WEBPACK_IMPORTED_MODULE_1__angular_core__["SecurityContext"].STYLE:
                     if (value instanceof SafeStyleImpl)
                         return value.changingThisBreaksApplicationSecurity;
                     this.checkNotSafeValue(value, 'Style');
-                    return sanitizeStyle(/** @type {?} */ (value));
+                    return Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["ɵ_sanitizeStyle"])(/** @type {?} */ (value));
                 case __WEBPACK_IMPORTED_MODULE_1__angular_core__["SecurityContext"].SCRIPT:
                     if (value instanceof SafeScriptImpl)
                         return value.changingThisBreaksApplicationSecurity;
@@ -43334,7 +43033,7 @@ var DomSanitizerImpl = /*@__PURE__*/ (function (_super) {
                         return value.changingThisBreaksApplicationSecurity;
                     }
                     this.checkNotSafeValue(value, 'URL');
-                    return sanitizeUrl(String(value));
+                    return Object(__WEBPACK_IMPORTED_MODULE_1__angular_core__["ɵ_sanitizeUrl"])(String(value));
                 case __WEBPACK_IMPORTED_MODULE_1__angular_core__["SecurityContext"].RESOURCE_URL:
                     if (value instanceof SafeResourceUrlImpl) {
                         return value.changingThisBreaksApplicationSecurity;
@@ -44130,7 +43829,7 @@ var By = /*@__PURE__*/ (function () {
 /**
  * \@stable
  */
-var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_1__angular_core__["Version"]('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_1__angular_core__["Version"]('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -44859,7 +44558,7 @@ var PageScrollInstance = /*@__PURE__*/ (function () {
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_angular_oauth2_oidc__ = /*@__PURE__*/__webpack_require__("TJTN");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_angular_oauth2_oidc___default = /*@__PURE__*/__webpack_require__.n(__WEBPACK_IMPORTED_MODULE_4_angular_oauth2_oidc__);
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_5_ngxs__ = /*@__PURE__*/__webpack_require__("+cq5");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6__auth_events__ = __webpack_require__("xfY+");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6__auth_actions__ = __webpack_require__("H5BQ");
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     return new (P || (P = Promise))(function (resolve, reject) {
         function fulfilled(value) { try {
@@ -44955,8 +44654,8 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 
 
 var LoginComponent = /*@__PURE__*/ (function () {
-    function LoginComponent(fb, ngxs, oauthService, ropcService, router, data, dialogRef) {
-        this.ngxs = ngxs;
+    function LoginComponent(fb, store, oauthService, ropcService, router, data, dialogRef) {
+        this.store = store;
         this.oauthService = oauthService;
         this.ropcService = ropcService;
         this.router = router;
@@ -44973,16 +44672,16 @@ var LoginComponent = /*@__PURE__*/ (function () {
     }
     LoginComponent.prototype.initSSO = function () {
         var _this = this;
-        this.ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_6__auth_events__["c" /* ChangeAuthMode */](__WEBPACK_IMPORTED_MODULE_6__auth_events__["a" /* AuthMode */].ImplicitFLow)).subscribe(function () {
+        this.store.dispatch(new __WEBPACK_IMPORTED_MODULE_6__auth_actions__["c" /* ChangeAuthMode */](__WEBPACK_IMPORTED_MODULE_6__auth_actions__["a" /* AuthMode */].ImplicitFLow)).subscribe(function () {
             _this.oauthService.initImplicitFlow();
-            console.log("initSSO");
+            console.log('initSSO');
         });
     };
     LoginComponent.prototype.onSubmit = function (values) {
         var _this = this;
         if (this.loginForm.invalid)
             return;
-        this.ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_6__auth_events__["c" /* ChangeAuthMode */](__WEBPACK_IMPORTED_MODULE_6__auth_events__["a" /* AuthMode */].PasswordFlow)).subscribe(function () {
+        this.store.dispatch(new __WEBPACK_IMPORTED_MODULE_6__auth_actions__["c" /* ChangeAuthMode */](__WEBPACK_IMPORTED_MODULE_6__auth_actions__["a" /* AuthMode */].PasswordFlow)).subscribe(function () {
             return __awaiter(_this, void 0, void 0, function () {
                 var profile, error_1;
                 return __generator(this, function (_a) {
@@ -45803,7 +45502,7 @@ var __assign = (this && this.__assign) || Object.assign || function(t) {
 };
 
 var base = document.querySelector('base');
-var baseUrl = base && base.href || window.location.origin + '/';
+var baseUrl = (base && base.href) || window.location.origin + '/';
 var authConfig = {
     // Url of the Identity Provider
     issuer: __WEBPACK_IMPORTED_MODULE_0__env_environment__["a" /* environment */].auth.issuer,
@@ -45824,7 +45523,7 @@ var authConfigImplicit = __assign({}, authConfig, {
     // Activate Session Checks: (use only for non-ROPC Flow)
     sessionChecksEnabled: true, useIdTokenHintForSilentRefresh: true,
     // FIXME: use it for debugging only.
-    timeoutFactor: __WEBPACK_IMPORTED_MODULE_0__env_environment__["a" /* environment */].production ? 0.75 : 0.010 });
+    timeoutFactor: __WEBPACK_IMPORTED_MODULE_0__env_environment__["a" /* environment */].production ? 0.75 : 0.01 });
 var authConfigPassword = __assign({}, authConfig, {
     //`oidc` should be `true`(default) for ImplicitFlow, `false` for Resource Owner Password Credentials (ROPC) Flow
     oidc: false });
@@ -63147,7 +62846,7 @@ var MatTableDataSource = /*@__PURE__*/ (function (_super) {
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "p", function() { return AnimationGroupPlayer; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "q", function() { return ɵPRE_STYLE; });
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -63369,6 +63068,38 @@ var AUTO_STYLE = '*';
  * <!-- somewhere inside of my-component-tpl.html -->
  * <div [\@myAnimationTrigger]="myStatusExp">...</div>
  * ```
+ *
+ * ### Using an inline function
+ * The `transition` animation method also supports reading an inline function which can decide
+ * if its associated animation should be run.
+ *
+ * ```
+ * // this method will be run each time the `myAnimationTrigger`
+ * // trigger value changes...
+ * function myInlineMatcherFn(fromState: string, toState: string, element: any, params: {[key:
+ * string]: any}): boolean {
+ *   // notice that `element` and `params` are also available here
+ *   return toState == 'yes-please-animate';
+ * }
+ *
+ * \@Component({
+ *   selector: 'my-component',
+ *   templateUrl: 'my-component-tpl.html',
+ *   animations: [
+ *     trigger('myAnimationTrigger', [
+ *       transition(myInlineMatcherFn, [
+ *         // the animation sequence code
+ *       ]),
+ *     ])
+ *   ]
+ * })
+ * class MyComponent {
+ *   myStatusExp = "yes-please-animate";
+ * }
+ * ```
+ *
+ * The inline method will be run each time the trigger
+ * value changes
  *
  * ## Disable Animations
  * A special animation control binding called `\@.disabled` can be placed on an element which will
@@ -64861,22 +64592,24 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ViewEncapsulation", function() { return ViewEncapsulation; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Version", function() { return Version; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "VERSION", function() { return VERSION; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "defineInjectable", function() { return defineInjectable; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Injectable", function() { return Injectable; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "forwardRef", function() { return forwardRef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "resolveForwardRef", function() { return resolveForwardRef; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Injectable", function() { return Injectable; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "inject", function() { return inject; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "INJECTOR", function() { return INJECTOR; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Injector", function() { return Injector; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ReflectiveInjector", function() { return ReflectiveInjector; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "createInjector", function() { return createInjector; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ResolvedReflectiveFactory", function() { return ResolvedReflectiveFactory; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ReflectiveKey", function() { return ReflectiveKey; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "InjectionToken", function() { return InjectionToken; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "APP_ROOT_SCOPE", function() { return APP_ROOT_SCOPE; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Inject", function() { return Inject; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Optional", function() { return Optional; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Self", function() { return Self; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "SkipSelf", function() { return SkipSelf; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Host", function() { return Host; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "defineInjectable", function() { return defineInjectable; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "defineInjector", function() { return defineInjector; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "NgZone", function() { return NgZone; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "RenderComponentType", function() { return RenderComponentType; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "Renderer", function() { return Renderer; });
@@ -64919,10 +64652,14 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵisDefaultChangeDetectionStrategy", function() { return isDefaultChangeDetectionStrategy; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵConsole", function() { return Console; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsetCurrentInjector", function() { return setCurrentInjector; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵAPP_ROOT", function() { return APP_ROOT; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵComponentFactory", function() { return ComponentFactory; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵCodegenComponentFactoryResolver", function() { return CodegenComponentFactoryResolver; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵReflectionCapabilities", function() { return ReflectionCapabilities; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵRenderDebugInfo", function() { return RenderDebugInfo; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵ_sanitizeHtml", function() { return _sanitizeHtml; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵ_sanitizeStyle", function() { return _sanitizeStyle; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵ_sanitizeUrl", function() { return _sanitizeUrl; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵglobal", function() { return _global; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵlooseIdentical", function() { return looseIdentical; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵstringify", function() { return stringify; });
@@ -64938,7 +64675,7 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵdefinePipe", function() { return definePipe; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵdetectChanges", function() { return detectChanges; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵrenderComponent", function() { return renderComponent; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵinject", function() { return inject$1; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵdirectiveInject", function() { return directiveInject; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵinjectTemplateRef", function() { return injectTemplateRef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵinjectViewContainerRef", function() { return injectViewContainerRef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵinjectChangeDetectorRef", function() { return injectChangeDetectorRef; });
@@ -64986,14 +64723,25 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵpD", function() { return projectionDef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵa", function() { return elementAttribute; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵs", function() { return elementStyle; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsn", function() { return elementStyleNamed; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵk", function() { return elementClass; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵkn", function() { return elementClassNamed; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵt", function() { return textBinding; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵv", function() { return embeddedViewEnd; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵr", function() { return directiveRefresh; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵst", function() { return store; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵld", function() { return load; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵPp", function() { return pipe; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbypassSanitizationTrustHtml", function() { return bypassSanitizationTrustHtml; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbypassSanitizationTrustStyle", function() { return bypassSanitizationTrustStyle; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbypassSanitizationTrustScript", function() { return bypassSanitizationTrustScript; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbypassSanitizationTrustUrl", function() { return bypassSanitizationTrustUrl; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbypassSanitizationTrustResourceUrl", function() { return bypassSanitizationTrustResourceUrl; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsanitizeHtml", function() { return sanitizeHtml; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsanitizeStyle", function() { return sanitizeStyle; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsanitizeUrl", function() { return sanitizeUrl; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵsanitizeResourceUrl", function() { return sanitizeResourceUrl; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵregisterModuleFactory", function() { return registerModuleFactory; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵEMPTY_ARRAY", function() { return EMPTY_ARRAY$1; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵEMPTY_ARRAY", function() { return EMPTY_ARRAY$2; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵEMPTY_MAP", function() { return EMPTY_MAP; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵand", function() { return anchorDef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵccf", function() { return createComponentFactory; });
@@ -65018,31 +64766,14 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵted", function() { return textDef; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵunv", function() { return unwrapValue; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵvid", function() { return viewDef; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AUTO_STYLE", function() { return AUTO_STYLE; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "trigger", function() { return trigger$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "animate", function() { return animate$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "group", function() { return group$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "sequence", function() { return sequence$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "style", function() { return style$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "state", function() { return state$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "keyframes", function() { return keyframes$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "transition", function() { return transition$$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbq", function() { return animate$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbr", function() { return group$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbv", function() { return keyframes$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbs", function() { return sequence$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbu", function() { return state$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbt", function() { return style$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbw", function() { return transition$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵbp", function() { return trigger$1; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵn", function() { return _iterableDiffersFactory; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵo", function() { return _keyValueDiffersFactory; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵq", function() { return _localeFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵo", function() { return _iterableDiffersFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵq", function() { return _keyValueDiffersFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵr", function() { return _localeFactory; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵi", function() { return _appIdRandomProviderFactory; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵj", function() { return defaultIterableDiffers; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵk", function() { return defaultKeyValueDiffers; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵl", function() { return DefaultIterableDifferFactory; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵm", function() { return DefaultKeyValueDifferFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵl", function() { return defaultKeyValueDiffers; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵm", function() { return DefaultIterableDifferFactory; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵn", function() { return DefaultKeyValueDifferFactory; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵf", function() { return ReflectiveInjector_; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵg", function() { return ReflectiveDependency; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "ɵh", function() { return resolveReflectiveProviders; });
@@ -65074,7 +64805,7 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_4_rxjs_Subject__ = /*@__PURE__*/__webpack_require__("g5jc");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_5_rxjs_Subscription__ = /*@__PURE__*/__webpack_require__("VwZZ");
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -65097,22 +64828,115 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
  * found in the LICENSE file at https://angular.io/license
  */
 /**
- * \@whatItDoes Represents a type that a Component or other object is instances of.
+ * Information about how a type or `InjectionToken` interfaces with the DI system.
  *
- * \@description
+ * At a minimum, this includes a `factory` which defines how to create the given type `T`, possibly
+ * requesting injection of other types if necessary.
  *
- * An example of a `Type` is `MyCustomComponent` class, which in JavaScript is be represented by
- * the `MyCustomComponent` constructor function.
+ * Optionally, a `providedIn` parameter specifies that the given type belongs to a particular
+ * `InjectorDef`, `NgModule`, or a special scope (e.g. `'root'`). A value of `null` indicates
+ * that the injectable does not belong to any scope.
  *
- * \@stable
+ * This type is typically generated by the Angular compiler, but can be hand-written if needed.
+ *
+ * \@experimental
+ * @record
+ * @template T
  */
-var Type = Function;
 /**
- * @param {?} v
+ * Information about the providers to be included in an `Injector` as well as how the given type
+ * which carries the information should be created by the DI system.
+ *
+ * An `InjectorDef` can import other types which have `InjectorDefs`, forming a deep nested
+ * structure of providers with a defined priority (identically to how `NgModule`s also have
+ * an import/dependency structure).
+ *
+ * \@experimental
+ * @record
+ * @template T
+ */
+/**
+ * A `Type` which has an `InjectableDef` static field.
+ *
+ * `InjectableDefType`s contain their own Dependency Injection metadata and are usable in an
+ * `InjectorDef`-based `StaticInjector.
+ *
+ * \@experimental
+ * @record
+ * @template T
+ */
+/**
+ * A type which has an `InjectorDef` static field.
+ *
+ * `InjectorDefTypes` can be used to configure a `StaticInjector`.
+ *
+ * \@experimental
+ * @record
+ * @template T
+ */
+/**
+ * Describes the `InjectorDef` equivalent of a `ModuleWithProviders`, an `InjectorDefType` with an
+ * associated array of providers.
+ *
+ * Objects of this type can be listed in the imports section of an `InjectorDef`.
+ *
+ * \@experimental
+ * @record
+ * @template T
+ */
+/**
+ * Construct an `InjectableDef` which defines how a token will be constructed by the DI system, and
+ * in which injectors (if any) it will be available.
+ *
+ * This should be assigned to a static `ngInjectableDef` field on a type, which will then be an
+ * `InjectableType`.
+ *
+ * Options:
+ * * `providedIn` determines which injectors will include the injectable, by either associating it
+ *   with an `\@NgModule` or other `InjectorType`, or by specifying that this injectable should be
+ *   provided in the `'root'` injector, which will be the application-level injector in most apps.
+ * * `factory` gives the zero argument function which will create an instance of the injectable.
+ *   The factory can call `inject` to access the `Injector` and request injection of dependencies.
+ *
+ * \@experimental
+ * @template T
+ * @param {?} opts
  * @return {?}
  */
-function isType(v) {
-    return typeof v === 'function';
+function defineInjectable(opts) {
+    return {
+        providedIn: ((opts.providedIn)) || null,
+        factory: opts.factory,
+    };
+}
+/**
+ * Construct an `InjectorDef` which configures an injector.
+ *
+ * This should be assigned to a static `ngInjectorDef` field on a type, which will then be an
+ * `InjectorType`.
+ *
+ * Options:
+ *
+ * * `factory`: an `InjectorType` is an instantiable type, so a zero argument `factory` function to
+ *   create the type must be provided. If that factory function needs to inject arguments, it can
+ *   use the `inject` function.
+ * * `providers`: an optional array of providers to add to the injector. Each provider must
+ *   either have a factory or point to a type which has an `ngInjectableDef` static property (the
+ *   type must be an `InjectableType`).
+ * * `imports`: an optional array of imports of other `InjectorType`s or `InjectorTypeWithModule`s
+ *   whose providers will also be added to the injector. Locally provided types will override
+ *   providers from imports.
+ *
+ * \@experimental
+ * @param {?} options
+ * @return {?}
+ */
+function defineInjector(options) {
+    return {
+        factory: options.factory,
+        providers: options.providers || [],
+        imports: options.imports || [],
+    };
 }
 /**
  * @fileoverview added by tsickle
@@ -65125,84 +64949,75 @@ function isType(v) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
-var __window = typeof window !== 'undefined' && window;
-var __self = typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined' &&
-    self instanceof WorkerGlobalScope && self;
-var __global = typeof global !== 'undefined' && global;
-var _global = __window || __global || __self;
-var promise = /*@__PURE__*/ Promise.resolve(0);
-var _symbolIterator = null;
 /**
- * @return {?}
+ * Creates a token that can be used in a DI Provider.
+ *
+ * Use an `InjectionToken` whenever the type you are injecting is not reified (does not have a
+ * runtime representation) such as when injecting an interface, callable type, array or
+ * parametrized type.
+ *
+ * `InjectionToken` is parameterized on `T` which is the type of object which will be returned by
+ * the `Injector`. This provides additional level of type safety.
+ *
+ * ```
+ * interface MyInterface {...}
+ * var myInterface = injector.get(new InjectionToken<MyInterface>('SomeToken'));
+ * // myInterface is inferred to be MyInterface.
+ * ```
+ *
+ * When creating an `InjectionToken`, you can optionally specify a factory function which returns
+ * (possibly by creating) a default value of the parameterized type `T`. This sets up the
+ * `InjectionToken` using this factory as a provider as if it was defined explicitly in the
+ * application's root injector. If the factory function, which takes zero arguments, needs to inject
+ * dependencies, it can do so using the `inject` function. See below for an example.
+ *
+ * Additionally, if a `factory` is specified you can also specify the `providedIn` option, which
+ * overrides the above behavior and marks the token as belonging to a particular `\@NgModule`. As
+ * mentioned above, `'root'` is the default value for `providedIn`.
+ *
+ * ### Example
+ *
+ * #### Tree-shakeable InjectionToken
+ *
+ * {\@example core/di/ts/injector_spec.ts region='ShakeableInjectionToken'}
+ *
+ * #### Plain InjectionToken
+ *
+ * {\@example core/di/ts/injector_spec.ts region='InjectionToken'}
+ *
+ * \@stable
+ * @template T
  */
-function getSymbolIterator() {
-    if (!_symbolIterator) {
-        var /** @type {?} */ Symbol_1 = _global['Symbol'];
-        if (Symbol_1 && Symbol_1.iterator) {
-            _symbolIterator = Symbol_1.iterator;
+var InjectionToken = /*@__PURE__*/ (function () {
+    function InjectionToken(_desc, options) {
+        this._desc = _desc;
+        /**
+         * \@internal
+         */
+        this.ngMetadataName = 'InjectionToken';
+        if (options !== undefined) {
+            /** @nocollapse */ this.ngInjectableDef = defineInjectable({
+                providedIn: options.providedIn || 'root',
+                factory: options.factory,
+            });
         }
         else {
-            // es6-shim specific logic
-            var /** @type {?} */ keys = Object.getOwnPropertyNames(Map.prototype);
-            for (var /** @type {?} */ i = 0; i < keys.length; ++i) {
-                var /** @type {?} */ key = keys[i];
-                if (key !== 'entries' && key !== 'size' &&
-                    ((Map)).prototype[key] === Map.prototype['entries']) {
-                    _symbolIterator = key;
-                }
-            }
+            /** @nocollapse */ this.ngInjectableDef = undefined;
         }
     }
-    return _symbolIterator;
-}
+    /**
+     * @return {?}
+     */
+    InjectionToken.prototype.toString = /**
+     * @return {?}
+     */
+        function () { return "InjectionToken " + this._desc; };
+    return InjectionToken;
+}());
 /**
- * @param {?} fn
- * @return {?}
+ * @record
+ * @template T
  */
-function scheduleMicroTask(fn) {
-    if (typeof Zone === 'undefined') {
-        // use promise to schedule microTask instead of use Zone
-        promise.then(function () { fn && fn.apply(null, null); });
-    }
-    else {
-        Zone.current.scheduleMicroTask('scheduleMicrotask', fn);
-    }
-}
-/**
- * @param {?} a
- * @param {?} b
- * @return {?}
- */
-function looseIdentical(a, b) {
-    return a === b || typeof a === 'number' && typeof b === 'number' && isNaN(a) && isNaN(b);
-}
-/**
- * @param {?} token
- * @return {?}
- */
-function stringify(token) {
-    if (typeof token === 'string') {
-        return token;
-    }
-    if (token instanceof Array) {
-        return '[' + token.map(stringify).join(', ') + ']';
-    }
-    if (token == null) {
-        return '' + token;
-    }
-    if (token.overriddenName) {
-        return "" + token.overriddenName;
-    }
-    if (token.name) {
-        return "" + token.name;
-    }
-    var /** @type {?} */ res = token.toString();
-    if (res == null) {
-        return '' + res;
-    }
-    var /** @type {?} */ newLineIndex = res.indexOf('\n');
-    return newLineIndex === -1 ? res : res.substring(0, newLineIndex);
-}
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -65389,6 +65204,468 @@ function makePropDecorator(name, props, parentClass) {
     PropDecoratorFactory.prototype.ngMetadataName = name;
     ((PropDecoratorFactory)).annotationCls = PropDecoratorFactory;
     return PropDecoratorFactory;
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * This token can be used to create a virtual provider that will populate the
+ * `entryComponents` fields of components and ng modules based on its `useValue`.
+ * All components that are referenced in the `useValue` value (either directly
+ * or in a nested array or map) will be added to the `entryComponents` property.
+ *
+ * ### Example
+ * The following example shows how the router can populate the `entryComponents`
+ * field of an NgModule based on the router configuration which refers
+ * to components.
+ *
+ * ```typescript
+ * // helper function inside the router
+ * function provideRoutes(routes) {
+ *   return [
+ *     {provide: ROUTES, useValue: routes},
+ *     {provide: ANALYZE_FOR_ENTRY_COMPONENTS, useValue: routes, multi: true}
+ *   ];
+ * }
+ *
+ * // user code
+ * let routes = [
+ *   {path: '/root', component: RootComp},
+ *   {path: '/teams', component: TeamsComp}
+ * ];
+ *
+ * \@NgModule({
+ *   providers: [provideRoutes(routes)]
+ * })
+ * class ModuleWithRoutes {}
+ * ```
+ *
+ * \@experimental
+ */
+var ANALYZE_FOR_ENTRY_COMPONENTS = /*@__PURE__*/ new InjectionToken('AnalyzeForEntryComponents');
+/**
+ * Type of the Attribute decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Attribute decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Attribute = /*@__PURE__*/ makeParamDecorator('Attribute', function (attributeName) { return ({ attributeName: attributeName }); });
+/**
+ * Base class for query metadata.
+ *
+ * See {\@link ContentChildren}, {\@link ContentChild}, {\@link ViewChildren}, {\@link ViewChild} for
+ * more information.
+ *
+ * \@stable
+ * @abstract
+ */
+var Query = /*@__PURE__*/ (function () {
+    function Query() {
+    }
+    return Query;
+}());
+/**
+ * Type of the ContentChildren decorator / constructor function.
+ *
+ * See {\@link ContentChildren}.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * ContentChildren decorator and metadata.
+ *
+ *  \@stable
+ *  \@Annotation
+ */
+var ContentChildren = /*@__PURE__*/ makePropDecorator('ContentChildren', function (selector, data) {
+    if (data === void 0) {
+        data = {};
+    }
+    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: false, isViewQuery: false, descendants: false }, data));
+}, Query);
+/**
+ * Type of the ContentChild decorator / constructor function.
+ *
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * ContentChild decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var ContentChild = /*@__PURE__*/ makePropDecorator('ContentChild', function (selector, data) {
+    if (data === void 0) {
+        data = {};
+    }
+    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: true, isViewQuery: false, descendants: true }, data));
+}, Query);
+/**
+ * Type of the ViewChildren decorator / constructor function.
+ *
+ * See {\@link ViewChildren}.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * ViewChildren decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var ViewChildren = /*@__PURE__*/ makePropDecorator('ViewChildren', function (selector, data) {
+    if (data === void 0) {
+        data = {};
+    }
+    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: false, isViewQuery: true, descendants: true }, data));
+}, Query);
+/**
+ * Type of the ViewChild decorator / constructor function.
+ *
+ * See {\@link ViewChild}
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * ViewChild decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var ViewChild = /*@__PURE__*/ makePropDecorator('ViewChild', function (selector, data) {
+    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: true, isViewQuery: true, descendants: true }, data));
+}, Query);
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/** @enum {number} */
+var ChangeDetectionStrategy = /*@__PURE__*/ (function () {
+    var ChangeDetectionStrategy = {
+        /**
+           * `OnPush` means that the change detector's mode will be initially set to `CheckOnce`.
+           */
+        OnPush: 0,
+        /**
+           * `Default` means that the change detector's mode will be initially set to `CheckAlways`.
+           */
+        Default: 1,
+    };
+    ChangeDetectionStrategy[ChangeDetectionStrategy.OnPush] = "OnPush";
+    ChangeDetectionStrategy[ChangeDetectionStrategy.Default] = "Default";
+    return ChangeDetectionStrategy;
+}());
+/** @enum {number} */
+var ChangeDetectorStatus = /*@__PURE__*/ (function () {
+    var ChangeDetectorStatus = {
+        /**
+           * `CheckOnce` means that after calling detectChanges the mode of the change detector
+           * will become `Checked`.
+           */
+        CheckOnce: 0,
+        /**
+           * `Checked` means that the change detector should be skipped until its mode changes to
+           * `CheckOnce`.
+           */
+        Checked: 1,
+        /**
+           * `CheckAlways` means that after calling detectChanges the mode of the change detector
+           * will remain `CheckAlways`.
+           */
+        CheckAlways: 2,
+        /**
+           * `Detached` means that the change detector sub tree is not a part of the main tree and
+           * should be skipped.
+           */
+        Detached: 3,
+        /**
+           * `Errored` means that the change detector encountered an error checking a binding
+           * or calling a directive lifecycle method and is now in an inconsistent state. Change
+           * detectors in this state will no longer detect changes.
+           */
+        Errored: 4,
+        /**
+           * `Destroyed` means that the change detector is destroyed.
+           */
+        Destroyed: 5,
+    };
+    ChangeDetectorStatus[ChangeDetectorStatus.CheckOnce] = "CheckOnce";
+    ChangeDetectorStatus[ChangeDetectorStatus.Checked] = "Checked";
+    ChangeDetectorStatus[ChangeDetectorStatus.CheckAlways] = "CheckAlways";
+    ChangeDetectorStatus[ChangeDetectorStatus.Detached] = "Detached";
+    ChangeDetectorStatus[ChangeDetectorStatus.Errored] = "Errored";
+    ChangeDetectorStatus[ChangeDetectorStatus.Destroyed] = "Destroyed";
+    return ChangeDetectorStatus;
+}());
+/**
+ * @param {?} changeDetectionStrategy
+ * @return {?}
+ */
+function isDefaultChangeDetectionStrategy(changeDetectionStrategy) {
+    return changeDetectionStrategy == null ||
+        changeDetectionStrategy === ChangeDetectionStrategy.Default;
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * Type of the Directive decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Directive decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Directive = /*@__PURE__*/ makeDecorator('Directive', function (dir) {
+    if (dir === void 0) {
+        dir = {};
+    }
+    return dir;
+});
+/**
+ * Type of the Component decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Component decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Component = /*@__PURE__*/ makeDecorator('Component', function (c) {
+    if (c === void 0) {
+        c = {};
+    }
+    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ changeDetection: ChangeDetectionStrategy.Default }, c));
+}, Directive);
+/**
+ * Type of the Pipe decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Pipe decorator and metadata.
+ *
+ * Use the `\@Pipe` annotation to declare that a given class is a pipe. A pipe
+ * class must also implement {\@link PipeTransform} interface.
+ *
+ * To use the pipe include a reference to the pipe class in
+ * {\@link NgModule#declarations}.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Pipe = /*@__PURE__*/ makeDecorator('Pipe', function (p) { return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ pure: true }, p)); });
+/**
+ * Type of the Input decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Input decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Input = /*@__PURE__*/ makePropDecorator('Input', function (bindingPropertyName) { return ({ bindingPropertyName: bindingPropertyName }); });
+/**
+ * Type of the Output decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * Output decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var Output = /*@__PURE__*/ makePropDecorator('Output', function (bindingPropertyName) { return ({ bindingPropertyName: bindingPropertyName }); });
+/**
+ * Type of the HostBinding decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * HostBinding decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var HostBinding = /*@__PURE__*/ makePropDecorator('HostBinding', function (hostPropertyName) { return ({ hostPropertyName: hostPropertyName }); });
+/**
+ * Type of the HostListener decorator / constructor function.
+ *
+ * \@stable
+ * @record
+ */
+/**
+ * HostListener decorator and metadata.
+ *
+ * \@stable
+ * \@Annotation
+ */
+var HostListener = /*@__PURE__*/ makePropDecorator('HostListener', function (eventName, args) { return ({ eventName: eventName, args: args }); });
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * \@whatItDoes Represents a type that a Component or other object is instances of.
+ *
+ * \@description
+ *
+ * An example of a `Type` is `MyCustomComponent` class, which in JavaScript is be represented by
+ * the `MyCustomComponent` constructor function.
+ *
+ * \@stable
+ */
+var Type = Function;
+/**
+ * @param {?} v
+ * @return {?}
+ */
+function isType(v) {
+    return typeof v === 'function';
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+var __window = typeof window !== 'undefined' && window;
+var __self = typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined' &&
+    self instanceof WorkerGlobalScope && self;
+var __global = typeof global !== 'undefined' && global;
+var _global = __window || __global || __self;
+var promise = /*@__PURE__*/ Promise.resolve(0);
+var _symbolIterator = null;
+/**
+ * @return {?}
+ */
+function getSymbolIterator() {
+    if (!_symbolIterator) {
+        var /** @type {?} */ Symbol_1 = _global['Symbol'];
+        if (Symbol_1 && Symbol_1.iterator) {
+            _symbolIterator = Symbol_1.iterator;
+        }
+        else {
+            // es6-shim specific logic
+            var /** @type {?} */ keys = Object.getOwnPropertyNames(Map.prototype);
+            for (var /** @type {?} */ i = 0; i < keys.length; ++i) {
+                var /** @type {?} */ key = keys[i];
+                if (key !== 'entries' && key !== 'size' &&
+                    ((Map)).prototype[key] === Map.prototype['entries']) {
+                    _symbolIterator = key;
+                }
+            }
+        }
+    }
+    return _symbolIterator;
+}
+/**
+ * @param {?} fn
+ * @return {?}
+ */
+function scheduleMicroTask(fn) {
+    if (typeof Zone === 'undefined') {
+        // use promise to schedule microTask instead of use Zone
+        promise.then(function () { fn && fn.apply(null, null); });
+    }
+    else {
+        Zone.current.scheduleMicroTask('scheduleMicrotask', fn);
+    }
+}
+/**
+ * @param {?} a
+ * @param {?} b
+ * @return {?}
+ */
+function looseIdentical(a, b) {
+    return a === b || typeof a === 'number' && typeof b === 'number' && isNaN(a) && isNaN(b);
+}
+/**
+ * @param {?} token
+ * @return {?}
+ */
+function stringify(token) {
+    if (typeof token === 'string') {
+        return token;
+    }
+    if (token instanceof Array) {
+        return '[' + token.map(stringify).join(', ') + ']';
+    }
+    if (token == null) {
+        return '' + token;
+    }
+    if (token.overriddenName) {
+        return "" + token.overriddenName;
+    }
+    if (token.name) {
+        return "" + token.name;
+    }
+    var /** @type {?} */ res = token.toString();
+    if (res == null) {
+        return '' + res;
+    }
+    var /** @type {?} */ newLineIndex = res.indexOf('\n');
+    return newLineIndex === -1 ? res : res.substring(0, newLineIndex);
 }
 /**
  * @fileoverview added by tsickle
@@ -65978,15 +66255,24 @@ var Host = /*@__PURE__*/ makeParamDecorator('Host');
 var SOURCE = '__source';
 var _THROW_IF_NOT_FOUND = /*@__PURE__*/ new Object();
 var THROW_IF_NOT_FOUND = _THROW_IF_NOT_FOUND;
-var _NullInjector = /*@__PURE__*/ (function () {
-    function _NullInjector() {
+/**
+ * An InjectionToken that gets the current `Injector` for `createInjector()`-style injectors.
+ *
+ * Requesting this token instead of `Injector` allows `StaticInjector` to be tree-shaken from a
+ * project.
+ *
+ * \@experimental
+ */
+var INJECTOR = /*@__PURE__*/ new InjectionToken('INJECTOR');
+var NullInjector = /*@__PURE__*/ (function () {
+    function NullInjector() {
     }
     /**
      * @param {?} token
      * @param {?=} notFoundValue
      * @return {?}
      */
-    _NullInjector.prototype.get = /**
+    NullInjector.prototype.get = /**
      * @param {?} token
      * @param {?=} notFoundValue
      * @return {?}
@@ -66000,7 +66286,7 @@ var _NullInjector = /*@__PURE__*/ (function () {
             }
             return notFoundValue;
         };
-    return _NullInjector;
+    return NullInjector;
 }());
 /**
  * \@whatItDoes Injector interface
@@ -66062,7 +66348,11 @@ var Injector = /*@__PURE__*/ (function () {
             }
         };
     Injector.THROW_IF_NOT_FOUND = _THROW_IF_NOT_FOUND;
-    Injector.NULL = new _NullInjector();
+    Injector.NULL = new NullInjector();
+    /** @nocollapse */ Injector.ngInjectableDef = defineInjectable({
+        providedIn: /** @type {?} */ ('any'),
+        factory: function () { return inject(INJECTOR); },
+    });
     return Injector;
 }());
 var IDENT = function (value) {
@@ -66074,8 +66364,7 @@ var MULTI_PROVIDER_FN = function () {
     return Array.prototype.slice.call(arguments);
 };
 var GET_PROPERTY_NAME$1 = ({});
-var ɵ2 = GET_PROPERTY_NAME$1;
-var USE_VALUE$1 = /*@__PURE__*/ getClosureSafeProperty$1({ provide: String, useValue: ɵ2 });
+var USE_VALUE$1 = /*@__PURE__*/ getClosureSafeProperty$1({ provide: String, useValue: GET_PROPERTY_NAME$1 });
 var NG_TOKEN_PATH = 'ngTokenPath';
 var NG_TEMP_TOKEN_PATH = 'ngTempTokenPath';
 var NULL_INJECTOR = Injector.NULL;
@@ -66093,6 +66382,7 @@ var StaticInjector = /*@__PURE__*/ (function () {
         this.source = source;
         var /** @type {?} */ records = this._records = new Map();
         records.set(Injector, /** @type {?} */ ({ token: Injector, fn: IDENT, deps: EMPTY, value: this, useNew: false }));
+        records.set(INJECTOR, /** @type {?} */ ({ token: Injector, fn: IDENT, deps: EMPTY, value: this, useNew: false }));
         recursivelyProcessProviders(records, providers);
     }
     /**
@@ -66537,25 +66827,15 @@ function convertInjectableProviderToFactory(type, provider) {
     }
 }
 /**
- * Define injectable
- *
- * \@experimental
- * @param {?} opts
- * @return {?}
- */
-function defineInjectable(opts) {
-    return opts;
-}
-/**
  * Injectable decorator and metadata.
  *
  * \@stable
  * \@Annotation
  */
 var Injectable = /*@__PURE__*/ makeDecorator('Injectable', undefined, undefined, undefined, function (injectableType, options) {
-    if (options && options.scope) {
-        ((injectableType)).ngInjectableDef = defineInjectable({
-            scope: options.scope,
+    if (options && options.providedIn !== undefined) {
+        /** @nocollapse */ injectableType.ngInjectableDef = defineInjectable({
+            providedIn: options.providedIn,
             factory: convertInjectableProviderToFactory(injectableType, options)
         });
     }
@@ -66565,410 +66845,8 @@ var Injectable = /*@__PURE__*/ makeDecorator('Injectable', undefined, undefined,
  *
  * \@experimental
  * @record
+ * @template T
  */
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * Creates a token that can be used in a DI Provider.
- *
- * Use an `InjectionToken` whenever the type you are injecting is not reified (does not have a
- * runtime representation) such as when injecting an interface, callable type, array or
- * parametrized type.
- *
- * `InjectionToken` is parameterized on `T` which is the type of object which will be returned by
- * the `Injector`. This provides additional level of type safety.
- *
- * ```
- * interface MyInterface {...}
- * var myInterface = injector.get(new InjectionToken<MyInterface>('SomeToken'));
- * // myInterface is inferred to be MyInterface.
- * ```
- *
- * ### Example
- *
- * {\@example core/di/ts/injector_spec.ts region='InjectionToken'}
- *
- * \@stable
- */
-var InjectionToken = /*@__PURE__*/ (function () {
-    function InjectionToken(_desc, options) {
-        this._desc = _desc;
-        /**
-         * \@internal
-         */
-        this.ngMetadataName = 'InjectionToken';
-        if (options !== undefined) {
-            this.ngInjectableDef = defineInjectable({
-                scope: options.scope,
-                factory: options.factory,
-            });
-        }
-        else {
-            this.ngInjectableDef = undefined;
-        }
-    }
-    /**
-     * @return {?}
-     */
-    InjectionToken.prototype.toString = /**
-     * @return {?}
-     */
-        function () { return "InjectionToken " + this._desc; };
-    return InjectionToken;
-}());
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * This token can be used to create a virtual provider that will populate the
- * `entryComponents` fields of components and ng modules based on its `useValue`.
- * All components that are referenced in the `useValue` value (either directly
- * or in a nested array or map) will be added to the `entryComponents` property.
- *
- * ### Example
- * The following example shows how the router can populate the `entryComponents`
- * field of an NgModule based on the router configuration which refers
- * to components.
- *
- * ```typescript
- * // helper function inside the router
- * function provideRoutes(routes) {
- *   return [
- *     {provide: ROUTES, useValue: routes},
- *     {provide: ANALYZE_FOR_ENTRY_COMPONENTS, useValue: routes, multi: true}
- *   ];
- * }
- *
- * // user code
- * let routes = [
- *   {path: '/root', component: RootComp},
- *   {path: '/teams', component: TeamsComp}
- * ];
- *
- * \@NgModule({
- *   providers: [provideRoutes(routes)]
- * })
- * class ModuleWithRoutes {}
- * ```
- *
- * \@experimental
- */
-var ANALYZE_FOR_ENTRY_COMPONENTS = /*@__PURE__*/ new InjectionToken('AnalyzeForEntryComponents');
-/**
- * Type of the Attribute decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Attribute decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var Attribute = /*@__PURE__*/ makeParamDecorator('Attribute', function (attributeName) { return ({ attributeName: attributeName }); });
-/**
- * Base class for query metadata.
- *
- * See {\@link ContentChildren}, {\@link ContentChild}, {\@link ViewChildren}, {\@link ViewChild} for
- * more information.
- *
- * \@stable
- * @abstract
- */
-var Query = /*@__PURE__*/ (function () {
-    function Query() {
-    }
-    return Query;
-}());
-/**
- * Type of the ContentChildren decorator / constructor function.
- *
- * See {\@link ContentChildren}.
- *
- * \@stable
- * @record
- */
-/**
- * ContentChildren decorator and metadata.
- *
- *  \@stable
- *  \@Annotation
- */
-var ContentChildren = /*@__PURE__*/ makePropDecorator('ContentChildren', function (selector, data) {
-    if (data === void 0) {
-        data = {};
-    }
-    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: false, isViewQuery: false, descendants: false }, data));
-}, Query);
-/**
- * Type of the ContentChild decorator / constructor function.
- *
- *
- * \@stable
- * @record
- */
-/**
- * ContentChild decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var ContentChild = /*@__PURE__*/ makePropDecorator('ContentChild', function (selector, data) {
-    if (data === void 0) {
-        data = {};
-    }
-    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: true, isViewQuery: false, descendants: true }, data));
-}, Query);
-/**
- * Type of the ViewChildren decorator / constructor function.
- *
- * See {\@link ViewChildren}.
- *
- * \@stable
- * @record
- */
-/**
- * ViewChildren decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var ViewChildren = /*@__PURE__*/ makePropDecorator('ViewChildren', function (selector, data) {
-    if (data === void 0) {
-        data = {};
-    }
-    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: false, isViewQuery: true, descendants: true }, data));
-}, Query);
-/**
- * Type of the ViewChild decorator / constructor function.
- *
- * See {\@link ViewChild}
- *
- * \@stable
- * @record
- */
-/**
- * ViewChild decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var ViewChild = /*@__PURE__*/ makePropDecorator('ViewChild', function (selector, data) {
-    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ selector: selector, first: true, isViewQuery: true, descendants: true }, data));
-}, Query);
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/** @enum {number} */
-var ChangeDetectionStrategy = /*@__PURE__*/ (function () {
-    var ChangeDetectionStrategy = {
-        /**
-           * `OnPush` means that the change detector's mode will be initially set to `CheckOnce`.
-           */
-        OnPush: 0,
-        /**
-           * `Default` means that the change detector's mode will be initially set to `CheckAlways`.
-           */
-        Default: 1,
-    };
-    ChangeDetectionStrategy[ChangeDetectionStrategy.OnPush] = "OnPush";
-    ChangeDetectionStrategy[ChangeDetectionStrategy.Default] = "Default";
-    return ChangeDetectionStrategy;
-}());
-/** @enum {number} */
-var ChangeDetectorStatus = /*@__PURE__*/ (function () {
-    var ChangeDetectorStatus = {
-        /**
-           * `CheckOnce` means that after calling detectChanges the mode of the change detector
-           * will become `Checked`.
-           */
-        CheckOnce: 0,
-        /**
-           * `Checked` means that the change detector should be skipped until its mode changes to
-           * `CheckOnce`.
-           */
-        Checked: 1,
-        /**
-           * `CheckAlways` means that after calling detectChanges the mode of the change detector
-           * will remain `CheckAlways`.
-           */
-        CheckAlways: 2,
-        /**
-           * `Detached` means that the change detector sub tree is not a part of the main tree and
-           * should be skipped.
-           */
-        Detached: 3,
-        /**
-           * `Errored` means that the change detector encountered an error checking a binding
-           * or calling a directive lifecycle method and is now in an inconsistent state. Change
-           * detectors in this state will no longer detect changes.
-           */
-        Errored: 4,
-        /**
-           * `Destroyed` means that the change detector is destroyed.
-           */
-        Destroyed: 5,
-    };
-    ChangeDetectorStatus[ChangeDetectorStatus.CheckOnce] = "CheckOnce";
-    ChangeDetectorStatus[ChangeDetectorStatus.Checked] = "Checked";
-    ChangeDetectorStatus[ChangeDetectorStatus.CheckAlways] = "CheckAlways";
-    ChangeDetectorStatus[ChangeDetectorStatus.Detached] = "Detached";
-    ChangeDetectorStatus[ChangeDetectorStatus.Errored] = "Errored";
-    ChangeDetectorStatus[ChangeDetectorStatus.Destroyed] = "Destroyed";
-    return ChangeDetectorStatus;
-}());
-/**
- * @param {?} changeDetectionStrategy
- * @return {?}
- */
-function isDefaultChangeDetectionStrategy(changeDetectionStrategy) {
-    return changeDetectionStrategy == null ||
-        changeDetectionStrategy === ChangeDetectionStrategy.Default;
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * Type of the Directive decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Directive decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var Directive = /*@__PURE__*/ makeDecorator('Directive', function (dir) {
-    if (dir === void 0) {
-        dir = {};
-    }
-    return dir;
-});
-/**
- * Type of the Component decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Component decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var Component = /*@__PURE__*/ makeDecorator('Component', function (c) {
-    if (c === void 0) {
-        c = {};
-    }
-    return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ changeDetection: ChangeDetectionStrategy.Default }, c));
-}, Directive);
-/**
- * Type of the Pipe decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Pipe decorator and metadata.
- *
- * Use the `\@Pipe` annotation to declare that a given class is a pipe. A pipe
- * class must also implement {\@link PipeTransform} interface.
- *
- * To use the pipe include a reference to the pipe class in
- * {\@link NgModule#declarations}.
- *
- * \@stable
- * \@Annotation
- */
-var Pipe = /*@__PURE__*/ makeDecorator('Pipe', function (p) { return (Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__assign"])({ pure: true }, p)); });
-/**
- * Type of the Input decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Input decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var Input = /*@__PURE__*/ makePropDecorator('Input', function (bindingPropertyName) { return ({ bindingPropertyName: bindingPropertyName }); });
-/**
- * Type of the Output decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * Output decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var Output = /*@__PURE__*/ makePropDecorator('Output', function (bindingPropertyName) { return ({ bindingPropertyName: bindingPropertyName }); });
-/**
- * Type of the HostBinding decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * HostBinding decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var HostBinding = /*@__PURE__*/ makePropDecorator('HostBinding', function (hostPropertyName) { return ({ hostPropertyName: hostPropertyName }); });
-/**
- * Type of the HostListener decorator / constructor function.
- *
- * \@stable
- * @record
- */
-/**
- * HostListener decorator and metadata.
- *
- * \@stable
- * \@Annotation
- */
-var HostListener = /*@__PURE__*/ makePropDecorator('HostListener', function (eventName, args) { return ({ eventName: eventName, args: args }); });
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -67023,7 +66901,17 @@ var NO_ERRORS_SCHEMA = {
  * \@stable
  * \@Annotation
  */
-var NgModule = /*@__PURE__*/ makeDecorator('NgModule', function (ngModule) { return ngModule; });
+var NgModule = /*@__PURE__*/ makeDecorator('NgModule', function (ngModule) { return ngModule; }, undefined, undefined, function (moduleType, metadata) {
+    var /** @type {?} */ imports = (metadata && metadata.imports) || [];
+    if (metadata && metadata.exports) {
+        imports = imports.concat([metadata.exports]);
+    }
+    moduleType.ngInjectorDef = defineInjector({
+        factory: convertInjectableProviderToFactory(moduleType, { useClass: moduleType }),
+        providers: metadata && metadata.providers,
+        imports: imports,
+    });
+});
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -67103,7 +66991,7 @@ var Version = /*@__PURE__*/ (function () {
 /**
  * \@stable
  */
-var VERSION = /*@__PURE__*/ new Version('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new Version('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -68738,17 +68626,479 @@ function _mapProviders(injector, fn) {
  * found in the LICENSE file at https://angular.io/license
  */
 /**
- * A scope which targets the root injector.
+ * An internal token whose presence in an injector indicates that the injector should treat itself
+ * as a root scoped injector when processing requests for unknown tokens which may indicate
+ * they are provided in the root scope.
+ */
+var APP_ROOT = /*@__PURE__*/ new InjectionToken('The presence of this token marks an injector as being the root injector.');
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
  *
- * When specified as the `scope` parameter to `\@Injectable` or `InjectionToken`, this special
- * scope indicates the provider for the service or token being configured belongs in the root
- * injector. This is loosely equivalent to the convention of having a `forRoot()` static
- * function within a module that configures the provider, and expecting users to only import that
- * module via its `forRoot()` function in the root injector.
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * Marker which indicates that a value has not yet been created from the factory function.
+ */
+var NOT_YET = {};
+/**
+ * Marker which indicates that the factory function for a token is in the process of being called.
+ *
+ * If the injector is asked to inject a token with its value set to CIRCULAR, that indicates
+ * injection of a dependency has recursively attempted to inject the original token, and there is
+ * a circular dependency among the providers.
+ */
+var CIRCULAR$1 = {};
+var EMPTY_ARRAY$1 = ([]);
+/**
+ * A lazily initialized NullInjector.
+ */
+var NULL_INJECTOR$1 = undefined;
+/**
+ * @return {?}
+ */
+function getNullInjector() {
+    if (NULL_INJECTOR$1 === undefined) {
+        NULL_INJECTOR$1 = new NullInjector();
+    }
+    return NULL_INJECTOR$1;
+}
+/**
+ * Create a new `Injector` which is configured using `InjectorDefType`s.
  *
  * \@experimental
+ * @param {?} defType
+ * @param {?=} parent
+ * @return {?}
  */
-var APP_ROOT_SCOPE = /*@__PURE__*/ (new InjectionToken('The presence of this token marks an injector as being the root injector.'));
+function createInjector(defType, parent) {
+    if (parent === void 0) {
+        parent = null;
+    }
+    parent = parent || getNullInjector();
+    return new R3Injector(defType, parent);
+}
+var R3Injector = /*@__PURE__*/ (function () {
+    function R3Injector(def, parent) {
+        var _this = this;
+        this.parent = parent;
+        /**
+         * Map of tokens to records which contain the instances of those tokens.
+         */
+        this.records = new Map();
+        /**
+         * The transitive set of `InjectorDefType`s which define this injector.
+         */
+        this.injectorDefTypes = new Set();
+        /**
+         * Set of values instantiated by this injector which contain `ngOnDestroy` lifecycle hooks.
+         */
+        this.onDestroy = new Set();
+        /**
+         * Flag indicating that this injector was previously destroyed.
+         */
+        this.destroyed = false;
+        // Start off by creating Records for every provider declared in every InjectorDefType
+        // included transitively in `def`.
+        deepForEach([def], function (injectorDef) { return _this.processInjectorType(injectorDef, new Set()); });
+        // Make sure the INJECTOR token provides this injector.
+        this.records.set(INJECTOR, makeRecord(undefined, this));
+        // Detect whether this injector has the APP_ROOT_SCOPE token and thus should provide
+        // any injectable scoped to APP_ROOT_SCOPE.
+        this.isRootInjector = this.records.has(APP_ROOT);
+        // Eagerly instantiate the InjectorDefType classes themselves.
+        this.injectorDefTypes.forEach(function (defType) { return _this.get(defType); });
+    }
+    /**
+     * Destroy the injector and release references to every instance or provider associated with it.
+     *
+     * Also calls the `OnDestroy` lifecycle hooks of every instance that was created for which a
+     * hook was found.
+     */
+    /**
+     * Destroy the injector and release references to every instance or provider associated with it.
+     *
+     * Also calls the `OnDestroy` lifecycle hooks of every instance that was created for which a
+     * hook was found.
+     * @return {?}
+     */
+    R3Injector.prototype.destroy = /**
+     * Destroy the injector and release references to every instance or provider associated with it.
+     *
+     * Also calls the `OnDestroy` lifecycle hooks of every instance that was created for which a
+     * hook was found.
+     * @return {?}
+     */
+        function () {
+            this.assertNotDestroyed();
+            // Set destroyed = true first, in case lifecycle hooks re-enter destroy().
+            this.destroyed = true;
+            try {
+                // Call all the lifecycle hooks.
+                this.onDestroy.forEach(function (service) { return service.ngOnDestroy(); });
+            }
+            finally {
+                // Release all references.
+                this.records.clear();
+                this.onDestroy.clear();
+                this.injectorDefTypes.clear();
+            }
+        };
+    /**
+     * @template T
+     * @param {?} token
+     * @param {?=} notFoundValue
+     * @param {?=} flags
+     * @return {?}
+     */
+    R3Injector.prototype.get = /**
+     * @template T
+     * @param {?} token
+     * @param {?=} notFoundValue
+     * @param {?=} flags
+     * @return {?}
+     */
+        function (token, notFoundValue, flags) {
+            if (notFoundValue === void 0) {
+                notFoundValue = THROW_IF_NOT_FOUND;
+            }
+            if (flags === void 0) {
+                flags = 0 /* Default */;
+            }
+            this.assertNotDestroyed();
+            // Set the injection context.
+            var /** @type {?} */ previousInjector = setCurrentInjector(this);
+            try {
+                // Check for the SkipSelf flag.
+                if (!(flags & 1 /* SkipSelf */)) {
+                    // SkipSelf isn't set, check if the record belongs to this injector.
+                    var /** @type {?} */ record = this.records.get(token);
+                    if (record === undefined) {
+                        // No record, but maybe the token is scoped to this injector. Look for an ngInjectableDef
+                        // with a scope matching this injector.
+                        var /** @type {?} */ def = couldBeInjectableType(token) &&
+                            ((token)).ngInjectableDef ||
+                            undefined;
+                        if (def !== undefined && this.injectableDefInScope(def)) {
+                            // Found an ngInjectableDef and it's scoped to this injector. Pretend as if it was here
+                            // all along.
+                            record = injectableDefRecord(token);
+                            this.records.set(token, record);
+                        }
+                    }
+                    // If a record was found, get the instance for it and return it.
+                    if (record !== undefined) {
+                        return this.hydrate(token, record);
+                    }
+                }
+                // Select the next injector based on the Self flag - if self is set, the next injector is
+                // the NullInjector, otherwise it's the parent.
+                var /** @type {?} */ next = !(flags & 2 /* Self */) ? this.parent : getNullInjector();
+                return this.parent.get(token, notFoundValue);
+            }
+            finally {
+                // Lastly, clean up the state by restoring the previous injector.
+                setCurrentInjector(previousInjector);
+            }
+        };
+    /**
+     * @return {?}
+     */
+    R3Injector.prototype.assertNotDestroyed = /**
+     * @return {?}
+     */
+        function () {
+            if (this.destroyed) {
+                throw new Error('Injector has already been destroyed.');
+            }
+        };
+    /**
+     * Add an `InjectorDefType` or `InjectorDefTypeWithProviders` and all of its transitive providers
+     * to this injector.
+     * @param {?} defOrWrappedDef
+     * @param {?} parents
+     * @return {?}
+     */
+    R3Injector.prototype.processInjectorType = /**
+     * Add an `InjectorDefType` or `InjectorDefTypeWithProviders` and all of its transitive providers
+     * to this injector.
+     * @param {?} defOrWrappedDef
+     * @param {?} parents
+     * @return {?}
+     */
+        function (defOrWrappedDef, parents) {
+            var _this = this;
+            defOrWrappedDef = resolveForwardRef(defOrWrappedDef);
+            // Either the defOrWrappedDef is an InjectorDefType (with ngInjectorDef) or an
+            // InjectorDefTypeWithProviders (aka ModuleWithProviders). Detecting either is a megamorphic
+            // read, so care is taken to only do the read once.
+            // First attempt to read the ngInjectorDef.
+            var /** @type {?} */ def = (((defOrWrappedDef)).ngInjectorDef);
+            // If that's not present, then attempt to read ngModule from the InjectorDefTypeWithProviders.
+            var /** @type {?} */ ngModule = (def == null) && ((defOrWrappedDef)).ngModule || undefined;
+            // Determine the InjectorDefType. In the case where `defOrWrappedDef` is an `InjectorDefType`,
+            // then this is easy. In the case of an InjectorDefTypeWithProviders, then the definition type
+            // is the `ngModule`.
+            var /** @type {?} */ defType = (ngModule === undefined) ? ((defOrWrappedDef)) : ngModule;
+            // If defOrWrappedType was an InjectorDefTypeWithProviders, then .providers may hold some
+            // extra providers.
+            var /** @type {?} */ providers = (ngModule !== undefined) && ((defOrWrappedDef)).providers ||
+                EMPTY_ARRAY$1;
+            // Finally, if defOrWrappedType was an `InjectorDefTypeWithProviders`, then the actual
+            // `InjectorDef` is on its `ngModule`.
+            if (ngModule !== undefined) {
+                def = ngModule.ngInjectorDef;
+            }
+            // If no definition was found, throw.
+            if (def == null) {
+                throw new Error("Type " + stringify(defType) + " is missing an ngInjectorDef definition.");
+            }
+            // Check for circular dependencies.
+            if (parents.has(defType)) {
+                throw new Error("Circular dependency: type " + stringify(defType) + " ends up importing itself.");
+            }
+            // Track the InjectorDefType and add a provider for it.
+            this.injectorDefTypes.add(defType);
+            this.records.set(defType, makeRecord(def.factory));
+            // Add providers in the same way that @NgModule resolution did:
+            // First, include providers from any imports.
+            if (def.imports != null) {
+                // Before processing defType's imports, add it to the set of parents. This way, if it ends
+                // up deeply importing itself, this can be detected.
+                parents.add(defType);
+                try {
+                    deepForEach(def.imports, function (imported) { return _this.processInjectorType(imported, parents); });
+                }
+                finally {
+                    // Remove it from the parents set when finished.
+                    parents.delete(defType);
+                }
+            }
+            // Next, include providers listed on the definition itself.
+            if (def.providers != null) {
+                deepForEach(def.providers, function (provider) { return _this.processProvider(provider); });
+            }
+            // Finally, include providers from an InjectorDefTypeWithProviders if there was one.
+            deepForEach(providers, function (provider) { return _this.processProvider(provider); });
+        };
+    /**
+     * Process a `SingleProvider` and add it.
+     * @param {?} provider
+     * @return {?}
+     */
+    R3Injector.prototype.processProvider = /**
+     * Process a `SingleProvider` and add it.
+     * @param {?} provider
+     * @return {?}
+     */
+        function (provider) {
+            // Determine the token from the provider. Either it's its own token, or has a {provide: ...}
+            // property.
+            provider = resolveForwardRef(provider);
+            var /** @type {?} */ token = isTypeProvider(provider) ? provider : resolveForwardRef(provider.provide);
+            // Construct a `Record` for the provider.
+            var /** @type {?} */ record = providerToRecord(provider);
+            if (!isTypeProvider(provider) && provider.multi === true) {
+                // If the provider indicates that it's a multi-provider, process it specially.
+                // First check whether it's been defined already.
+                var /** @type {?} */ multiRecord_1 = this.records.get(token);
+                if (multiRecord_1) {
+                    // It has. Throw a nice error if
+                    if (multiRecord_1.multi === undefined) {
+                        throw new Error("Mixed multi-provider for " + token + ".");
+                    }
+                }
+                else {
+                    token = provider;
+                    multiRecord_1 = makeRecord(undefined, NOT_YET, true);
+                    multiRecord_1.factory = function () { return injectArgs(/** @type {?} */ ((((multiRecord_1)).multi))); };
+                    this.records.set(token, multiRecord_1);
+                }
+                token = provider; /** @type {?} */
+                ((multiRecord_1.multi)).push(provider);
+            }
+            var /** @type {?} */ existing = this.records.get(token);
+            if (existing && existing.multi !== undefined) {
+                throw new Error("Mixed multi-provider for " + token);
+            }
+            this.records.set(token, record);
+        };
+    /**
+     * @template T
+     * @param {?} token
+     * @param {?} record
+     * @return {?}
+     */
+    R3Injector.prototype.hydrate = /**
+     * @template T
+     * @param {?} token
+     * @param {?} record
+     * @return {?}
+     */
+        function (token, record) {
+            if (record.value === CIRCULAR$1) {
+                throw new Error("Circular dep for " + stringify(token));
+            }
+            else if (record.value === NOT_YET) {
+                record.value = CIRCULAR$1;
+                record.value = /** @type {?} */ ((record.factory))();
+            }
+            if (typeof record.value === 'object' && record.value && hasOnDestroy(record.value)) {
+                this.onDestroy.add(record.value);
+            }
+            return /** @type {?} */ (record.value);
+        };
+    /**
+     * @param {?} def
+     * @return {?}
+     */
+    R3Injector.prototype.injectableDefInScope = /**
+     * @param {?} def
+     * @return {?}
+     */
+        function (def) {
+            if (!def.providedIn) {
+                return false;
+            }
+            else if (typeof def.providedIn === 'string') {
+                return def.providedIn === 'any' || (def.providedIn === 'root' && this.isRootInjector);
+            }
+            else {
+                return this.injectorDefTypes.has(def.providedIn);
+            }
+        };
+    return R3Injector;
+}());
+/**
+ * @param {?} token
+ * @return {?}
+ */
+function injectableDefRecord(token) {
+    var /** @type {?} */ def = ((token)).ngInjectableDef;
+    if (def === undefined) {
+        throw new Error("Type " + stringify(token) + " is missing an ngInjectableDef definition.");
+    }
+    return makeRecord(def.factory);
+}
+/**
+ * @param {?} provider
+ * @return {?}
+ */
+function providerToRecord(provider) {
+    var /** @type {?} */ token = resolveForwardRef(provider);
+    var /** @type {?} */ value = NOT_YET;
+    var /** @type {?} */ factory = undefined;
+    if (isTypeProvider(provider)) {
+        return injectableDefRecord(provider);
+    }
+    else {
+        token = resolveForwardRef(provider.provide);
+        if (isValueProvider(provider)) {
+            value = provider.useValue;
+        }
+        else if (isExistingProvider(provider)) {
+            factory = function () { return inject(provider.useExisting); };
+        }
+        else if (isFactoryProvider(provider)) {
+            factory = function () { return provider.useFactory.apply(provider, injectArgs(provider.deps || [])); };
+        }
+        else {
+            var /** @type {?} */ classRef_1 = ((provider)).useClass || token;
+            if (hasDeps(provider)) {
+                factory = function () { return new ((classRef_1).bind.apply((classRef_1), [void 0].concat(injectArgs(provider.deps))))(); };
+            }
+            else {
+                return injectableDefRecord(classRef_1);
+            }
+        }
+    }
+    return makeRecord(factory, value);
+}
+/**
+ * @template T
+ * @param {?} factory
+ * @param {?=} value
+ * @param {?=} multi
+ * @return {?}
+ */
+function makeRecord(factory, value, multi) {
+    if (value === void 0) {
+        value = NOT_YET;
+    }
+    if (multi === void 0) {
+        multi = false;
+    }
+    return {
+        factory: factory,
+        value: value,
+        multi: multi ? [] : undefined,
+    };
+}
+/**
+ * @template T
+ * @param {?} input
+ * @param {?} fn
+ * @return {?}
+ */
+function deepForEach(input, fn) {
+    input.forEach(function (value) { return Array.isArray(value) ? deepForEach(value, fn) : fn(value); });
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function isValueProvider(value) {
+    return USE_VALUE$1 in value;
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function isExistingProvider(value) {
+    return !!((value)).useExisting;
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function isFactoryProvider(value) {
+    return !!((value)).useFactory;
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function isTypeProvider(value) {
+    return typeof value === 'function';
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function hasDeps(value) {
+    return !!((value)).deps;
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function hasOnDestroy(value) {
+    return typeof value === 'object' && value != null && ((value)).ngOnDestroy &&
+        typeof ((value)).ngOnDestroy === 'function';
+}
+/**
+ * @param {?} value
+ * @return {?}
+ */
+function couldBeInjectableType(value) {
+    return (typeof value === 'function') ||
+        (typeof value === 'object' && value instanceof InjectionToken);
+}
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -68987,6 +69337,7 @@ var Console = /*@__PURE__*/ (function () {
  * Combination of NgModuleFactory and ComponentFactorys.
  *
  * \@experimental
+ * @template T
  */
 var ModuleWithComponentFactories = /*@__PURE__*/ (function () {
     function ModuleWithComponentFactories(ngModuleFactory, componentFactories) {
@@ -69149,6 +69500,7 @@ var CompilerFactory = /*@__PURE__*/ (function () {
  * method.
  * \@stable
  * @abstract
+ * @template C
  */
 var ComponentRef = /*@__PURE__*/ (function () {
     function ComponentRef() {
@@ -69158,6 +69510,7 @@ var ComponentRef = /*@__PURE__*/ (function () {
 /**
  * \@stable
  * @abstract
+ * @template C
  */
 var ComponentFactory = /*@__PURE__*/ (function () {
     function ComponentFactory() {
@@ -69249,6 +69602,9 @@ var CodegenComponentFactoryResolver = /*@__PURE__*/ (function () {
         };
     return CodegenComponentFactoryResolver;
 }());
+/**
+ * @template C
+ */
 var ComponentFactoryBoundToModule = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(ComponentFactoryBoundToModule, _super);
     function ComponentFactoryBoundToModule(factory, ngModule) {
@@ -69300,6 +69656,7 @@ var ComponentFactoryBoundToModule = /*@__PURE__*/ (function (_super) {
  *
  * \@stable
  * @abstract
+ * @template T
  */
 var NgModuleRef = /*@__PURE__*/ (function () {
     function NgModuleRef() {
@@ -69308,10 +69665,12 @@ var NgModuleRef = /*@__PURE__*/ (function () {
 }());
 /**
  * @record
+ * @template T
  */
 /**
  * \@experimental
  * @abstract
+ * @template T
  */
 var NgModuleFactory = /*@__PURE__*/ (function () {
     function NgModuleFactory() {
@@ -69535,6 +69894,7 @@ var wtfEndTimeRange = wtfEnabled ? endTimeRange : function (r) { return null; };
  *
  * Once a reference implementation of the spec is available, switch to it.
  * \@stable
+ * @template T
  */
 var EventEmitter = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(EventEmitter, _super);
@@ -69733,6 +70093,9 @@ var NgZone = /*@__PURE__*/ (function () {
         self._outer = self._inner = Zone.current;
         if (((Zone))['wtfZoneSpec']) {
             self._inner = self._inner.fork(((Zone))['wtfZoneSpec']);
+        }
+        if (((Zone))['TaskTrackingZoneSpec']) {
+            self._inner = self._inner.fork(new ((((Zone))['TaskTrackingZoneSpec'])));
         }
         if (enableLongStackTrace && ((Zone))['longStackTraceZoneSpec']) {
             self._inner = self._inner.fork(((Zone))['longStackTraceZoneSpec']);
@@ -70110,6 +70473,9 @@ var NoopNgZone = /*@__PURE__*/ (function () {
  * found in the LICENSE file at https://angular.io/license
  */
 /**
+ * @record
+ */
+/**
  * The Testability service provides testing hooks that can be accessed from
  * the browser and by services such as Protractor. Each bootstrapped Angular
  * application on the page will have an instance of Testability.
@@ -70117,14 +70483,9 @@ var NoopNgZone = /*@__PURE__*/ (function () {
  */
 var Testability = /*@__PURE__*/ (function () {
     function Testability(_ngZone) {
+        var _this = this;
         this._ngZone = _ngZone;
-        /**
-         * \@internal
-         */
         this._pendingCount = 0;
-        /**
-         * \@internal
-         */
         this._isZoneStable = true;
         /**
          * Whether any work was done since the last 'whenStable' callback. This is
@@ -70133,19 +70494,14 @@ var Testability = /*@__PURE__*/ (function () {
          * \@internal
          */
         this._didWork = false;
-        /**
-         * \@internal
-         */
         this._callbacks = [];
         this._watchAngularEvents();
+        _ngZone.run(function () { _this.taskTrackingZone = Zone.current.get('TaskTrackingZone'); });
     }
-    /** @internal */
     /**
-     * \@internal
      * @return {?}
      */
     Testability.prototype._watchAngularEvents = /**
-     * \@internal
      * @return {?}
      */
         function () {
@@ -70170,13 +70526,16 @@ var Testability = /*@__PURE__*/ (function () {
         };
     /**
      * Increases the number of pending request
+     * @deprecated pending requests are now tracked with zones.
      */
     /**
      * Increases the number of pending request
+     * @deprecated pending requests are now tracked with zones.
      * @return {?}
      */
     Testability.prototype.increasePendingRequestCount = /**
      * Increases the number of pending request
+     * @deprecated pending requests are now tracked with zones.
      * @return {?}
      */
         function () {
@@ -70186,13 +70545,16 @@ var Testability = /*@__PURE__*/ (function () {
         };
     /**
      * Decreases the number of pending request
+     * @deprecated pending requests are now tracked with zones
      */
     /**
      * Decreases the number of pending request
+     * @deprecated pending requests are now tracked with zones
      * @return {?}
      */
     Testability.prototype.decreasePendingRequestCount = /**
      * Decreases the number of pending request
+     * @deprecated pending requests are now tracked with zones
      * @return {?}
      */
         function () {
@@ -70215,15 +70577,12 @@ var Testability = /*@__PURE__*/ (function () {
      * @return {?}
      */
         function () {
-            return this._isZoneStable && this._pendingCount == 0 && !this._ngZone.hasPendingMacrotasks;
+            return this._isZoneStable && this._pendingCount === 0 && !this._ngZone.hasPendingMacrotasks;
         };
-    /** @internal */
     /**
-     * \@internal
      * @return {?}
      */
     Testability.prototype._runCallbacksIfReady = /**
-     * \@internal
      * @return {?}
      */
         function () {
@@ -70232,43 +70591,132 @@ var Testability = /*@__PURE__*/ (function () {
                 // Schedules the call backs in a new frame so that it is always async.
                 scheduleMicroTask(function () {
                     while (_this._callbacks.length !== 0) {
-                        (((_this._callbacks.pop())))(_this._didWork);
+                        var /** @type {?} */ cb = ((_this._callbacks.pop()));
+                        clearTimeout(cb.timeoutId);
+                        cb.doneCb(_this._didWork);
                     }
                     _this._didWork = false;
                 });
             }
             else {
-                // Not Ready
+                // Still not stable, send updates.
+                var /** @type {?} */ pending_1 = this.getPendingTasks();
+                this._callbacks = this._callbacks.filter(function (cb) {
+                    if (cb.updateCb && cb.updateCb(pending_1)) {
+                        clearTimeout(cb.timeoutId);
+                        return false;
+                    }
+                    return true;
+                });
                 this._didWork = true;
             }
         };
     /**
-     * Run callback when the application is stable
-     * @param callback function to be called after the application is stable
+     * @return {?}
+     */
+    Testability.prototype.getPendingTasks = /**
+     * @return {?}
+     */
+        function () {
+            if (!this.taskTrackingZone) {
+                return [];
+            }
+            return this.taskTrackingZone.macroTasks.map(function (t) {
+                return {
+                    source: t.source,
+                    isPeriodic: t.data.isPeriodic,
+                    delay: t.data.delay,
+                    // From TaskTrackingZone:
+                    // https://github.com/angular/zone.js/blob/master/lib/zone-spec/task-tracking.ts#L40
+                    creationLocation: /** @type {?} */ (((t)).creationLocation),
+                    // Added by Zones for XHRs
+                    // https://github.com/angular/zone.js/blob/master/lib/browser/browser.ts#L133
+                    xhr: ((t.data)).target
+                };
+            });
+        };
+    /**
+     * @param {?} cb
+     * @param {?=} timeout
+     * @param {?=} updateCb
+     * @return {?}
+     */
+    Testability.prototype.addCallback = /**
+     * @param {?} cb
+     * @param {?=} timeout
+     * @param {?=} updateCb
+     * @return {?}
+     */
+        function (cb, timeout, updateCb) {
+            var _this = this;
+            var /** @type {?} */ timeoutId = -1;
+            if (timeout && timeout > 0) {
+                timeoutId = setTimeout(function () {
+                    _this._callbacks = _this._callbacks.filter(function (cb) { return cb.timeoutId !== timeoutId; });
+                    cb(_this._didWork, _this.getPendingTasks());
+                }, timeout);
+            }
+            this._callbacks.push(/** @type {?} */ ({ doneCb: cb, timeoutId: timeoutId, updateCb: updateCb }));
+        };
+    /**
+     * Wait for the application to be stable with a timeout. If the timeout is reached before that
+     * happens, the callback receives a list of the macro tasks that were pending, otherwise null.
+     *
+     * @param doneCb The callback to invoke when Angular is stable or the timeout expires
+     *    whichever comes first.
+     * @param timeout Optional. The maximum time to wait for Angular to become stable. If not
+     *    specified, whenStable() will wait forever.
+     * @param updateCb Optional. If specified, this callback will be invoked whenever the set of
+     *    pending macrotasks changes. If this callback returns true doneCb will not be invoked
+     *    and no further updates will be issued.
      */
     /**
-     * Run callback when the application is stable
-     * @param {?} callback function to be called after the application is stable
+     * Wait for the application to be stable with a timeout. If the timeout is reached before that
+     * happens, the callback receives a list of the macro tasks that were pending, otherwise null.
+     *
+     * @param {?} doneCb The callback to invoke when Angular is stable or the timeout expires
+     *    whichever comes first.
+     * @param {?=} timeout Optional. The maximum time to wait for Angular to become stable. If not
+     *    specified, whenStable() will wait forever.
+     * @param {?=} updateCb Optional. If specified, this callback will be invoked whenever the set of
+     *    pending macrotasks changes. If this callback returns true doneCb will not be invoked
+     *    and no further updates will be issued.
      * @return {?}
      */
     Testability.prototype.whenStable = /**
-     * Run callback when the application is stable
-     * @param {?} callback function to be called after the application is stable
+     * Wait for the application to be stable with a timeout. If the timeout is reached before that
+     * happens, the callback receives a list of the macro tasks that were pending, otherwise null.
+     *
+     * @param {?} doneCb The callback to invoke when Angular is stable or the timeout expires
+     *    whichever comes first.
+     * @param {?=} timeout Optional. The maximum time to wait for Angular to become stable. If not
+     *    specified, whenStable() will wait forever.
+     * @param {?=} updateCb Optional. If specified, this callback will be invoked whenever the set of
+     *    pending macrotasks changes. If this callback returns true doneCb will not be invoked
+     *    and no further updates will be issued.
      * @return {?}
      */
-        function (callback) {
-            this._callbacks.push(callback);
+        function (doneCb, timeout, updateCb) {
+            if (updateCb && !this.taskTrackingZone) {
+                throw new Error('Task tracking zone is required when passing an update callback to ' +
+                    'whenStable(). Is "zone.js/dist/task-tracking.js" loaded?');
+            }
+            // These arguments are 'Function' above to keep the public API simple.
+            this.addCallback(/** @type {?} */ (doneCb), timeout, /** @type {?} */ (updateCb));
             this._runCallbacksIfReady();
         };
     /**
      * Get the number of pending requests
+     * @deprecated pending requests are now tracked with zones
      */
     /**
      * Get the number of pending requests
+     * @deprecated pending requests are now tracked with zones
      * @return {?}
      */
     Testability.prototype.getPendingRequestCount = /**
      * Get the number of pending requests
+     * @deprecated pending requests are now tracked with zones
      * @return {?}
      */
         function () { return this._pendingCount; };
@@ -71411,6 +71859,7 @@ var Renderer2 = /*@__PURE__*/ (function () {
  * [Security Guide](http://g.co/ng/security).
  *
  * \@stable
+ * @template T
  */
 var ElementRef = /*@__PURE__*/ (function () {
     function ElementRef(nativeElement) {
@@ -71505,6 +71954,7 @@ function getModuleFactory(id) {
  * }
  * ```
  * \@stable
+ * @template T
  */
 var QueryList = /*@__PURE__*/ (function () {
     function QueryList() {
@@ -71833,6 +72283,7 @@ function checkNotEmpty(value, modulePath, exportName) {
  * createEmbeddedView}, which will create the View and attach it to the View Container.
  * \@stable
  * @abstract
+ * @template C
  */
 var TemplateRef = /*@__PURE__*/ (function () {
     function TemplateRef() {
@@ -71970,6 +72421,7 @@ var ViewRef = /*@__PURE__*/ (function (_super) {
  * ```
  * \@experimental
  * @abstract
+ * @template C
  */
 var EmbeddedViewRef = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(EmbeddedViewRef, _super);
@@ -72294,6 +72746,7 @@ function removeDebugNodeFromIndex(node) {
  *
  * \@experimental All debugging apis are currently experimental.
  * @record
+ * @template T
  */
 /**
  * @fileoverview added by tsickle
@@ -72519,6 +72972,7 @@ var DefaultIterableDifferFactory = /*@__PURE__*/ (function () {
 var trackByIdentity = function (index, item) { return item; };
 /**
  * @deprecated v4.0.0 - Should not be part of public API.
+ * @template V
  */
 var DefaultIterableDiffer = /*@__PURE__*/ (function () {
     function DefaultIterableDiffer(trackByFn) {
@@ -73328,6 +73782,7 @@ var DefaultIterableDiffer = /*@__PURE__*/ (function () {
 }());
 /**
  * \@stable
+ * @template V
  */
 var IterableChangeRecord_ = /*@__PURE__*/ (function () {
     function IterableChangeRecord_(item, trackById) {
@@ -73378,6 +73833,9 @@ var IterableChangeRecord_ = /*@__PURE__*/ (function () {
     }
     return IterableChangeRecord_;
 }());
+/**
+ * @template V
+ */
 var _DuplicateItemRecordList = /*@__PURE__*/ (function () {
     function _DuplicateItemRecordList() {
         /**
@@ -73493,6 +73951,9 @@ var _DuplicateItemRecordList = /*@__PURE__*/ (function () {
         };
     return _DuplicateItemRecordList;
 }());
+/**
+ * @template V
+ */
 var _DuplicateMap = /*@__PURE__*/ (function () {
     function _DuplicateMap() {
         this.map = new Map();
@@ -73617,6 +74078,9 @@ function getPreviousIndex(item, addRemoveOffset, moveOffsets) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+/**
+ * @template K, V
+ */
 var DefaultKeyValueDifferFactory = /*@__PURE__*/ (function () {
     function DefaultKeyValueDifferFactory() {
     }
@@ -73640,6 +74104,9 @@ var DefaultKeyValueDifferFactory = /*@__PURE__*/ (function () {
         function () { return new DefaultKeyValueDiffer(); };
     return DefaultKeyValueDifferFactory;
 }());
+/**
+ * @template K, V
+ */
 var DefaultKeyValueDiffer = /*@__PURE__*/ (function () {
     function DefaultKeyValueDiffer() {
         this._records = new Map();
@@ -74000,6 +74467,7 @@ var DefaultKeyValueDiffer = /*@__PURE__*/ (function () {
 }());
 /**
  * \@stable
+ * @template K, V
  */
 var KeyValueChangeRecord_ = /*@__PURE__*/ (function () {
     function KeyValueChangeRecord_(key) {
@@ -74050,6 +74518,7 @@ var KeyValueChangeRecord_ = /*@__PURE__*/ (function () {
  *
  * \@stable
  * @record
+ * @template V
  */
 /**
  * An object describing the changes in the `Iterable` collection since last time
@@ -74057,16 +74526,19 @@ var KeyValueChangeRecord_ = /*@__PURE__*/ (function () {
  *
  * \@stable
  * @record
+ * @template V
  */
 /**
  * Record representing the item change information.
  *
  * \@stable
  * @record
+ * @template V
  */
 /**
  * @deprecated v4.0.0 - Use IterableChangeRecord instead.
  * @record
+ * @template V
  */
 /**
  * An optional function passed into {\@link NgForOf} that defines how to track
@@ -74074,6 +74546,7 @@ var KeyValueChangeRecord_ = /*@__PURE__*/ (function () {
  *
  * \@stable
  * @record
+ * @template T
  */
 /**
  * Provides a factory for {\@link IterableDiffer}.
@@ -74225,6 +74698,7 @@ function getTypeNameForDebugging(type) {
  *
  * \@stable
  * @record
+ * @template K, V
  */
 /**
  * An object describing the changes in the `Map` or `{[k:string]: string}` since last time
@@ -74232,12 +74706,14 @@ function getTypeNameForDebugging(type) {
  *
  * \@stable
  * @record
+ * @template K, V
  */
 /**
  * Record representing the item change information.
  *
  * \@stable
  * @record
+ * @template K, V
  */
 /**
  * Provides a factory for {\@link KeyValueDiffer}.
@@ -74566,6 +75042,665 @@ var ApplicationModule = /*@__PURE__*/ (function () {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+/**
+ * This helper class is used to get hold of an inert tree of DOM elements containing dirty HTML
+ * that needs sanitizing.
+ * Depending upon browser support we must use one of three strategies for doing this.
+ * Support: Safari 10.x -> XHR strategy
+ * Support: Firefox -> DomParser strategy
+ * Default: InertDocument strategy
+ */
+var InertBodyHelper = /*@__PURE__*/ (function () {
+    function InertBodyHelper(defaultDoc) {
+        this.defaultDoc = defaultDoc;
+        this.inertDocument = this.defaultDoc.implementation.createHTMLDocument('sanitization-inert');
+        this.inertBodyElement = this.inertDocument.body;
+        if (this.inertBodyElement == null) {
+            // usually there should be only one body element in the document, but IE doesn't have any, so
+            // we need to create one.
+            var /** @type {?} */ inertHtml = this.inertDocument.createElement('html');
+            this.inertDocument.appendChild(inertHtml);
+            this.inertBodyElement = this.inertDocument.createElement('body');
+            inertHtml.appendChild(this.inertBodyElement);
+        }
+        this.inertBodyElement.innerHTML = '<svg><g onload="this.parentNode.remove()"></g></svg>';
+        if (this.inertBodyElement.querySelector && !this.inertBodyElement.querySelector('svg')) {
+            // We just hit the Safari 10.1 bug - which allows JS to run inside the SVG G element
+            // so use the XHR strategy.
+            this.getInertBodyElement = this.getInertBodyElement_XHR;
+            return;
+        }
+        this.inertBodyElement.innerHTML =
+            '<svg><p><style><img src="</style><img src=x onerror=alert(1)//">';
+        if (this.inertBodyElement.querySelector && this.inertBodyElement.querySelector('svg img')) {
+            // We just hit the Firefox bug - which prevents the inner img JS from being sanitized
+            // so use the DOMParser strategy, if it is available.
+            // If the DOMParser is not available then we are not in Firefox (Server/WebWorker?) so we
+            // fall through to the default strategy below.
+            if (isDOMParserAvailable()) {
+                this.getInertBodyElement = this.getInertBodyElement_DOMParser;
+                return;
+            }
+        }
+        // None of the bugs were hit so it is safe for us to use the default InertDocument strategy
+        this.getInertBodyElement = this.getInertBodyElement_InertDocument;
+    }
+    /**
+     * Use XHR to create and fill an inert body element (on Safari 10.1)
+     * See
+     * https://github.com/cure53/DOMPurify/blob/a992d3a75031cb8bb032e5ea8399ba972bdf9a65/src/purify.js#L439-L449
+     * @param {?} html
+     * @return {?}
+     */
+    InertBodyHelper.prototype.getInertBodyElement_XHR = /**
+     * Use XHR to create and fill an inert body element (on Safari 10.1)
+     * See
+     * https://github.com/cure53/DOMPurify/blob/a992d3a75031cb8bb032e5ea8399ba972bdf9a65/src/purify.js#L439-L449
+     * @param {?} html
+     * @return {?}
+     */
+        function (html) {
+            // We add these extra elements to ensure that the rest of the content is parsed as expected
+            // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the
+            // `<head>` tag.
+            html = '<body><remove></remove>' + html + '</body>';
+            try {
+                html = encodeURI(html);
+            }
+            catch (e) {
+                return null;
+            }
+            var /** @type {?} */ xhr = new XMLHttpRequest();
+            xhr.responseType = 'document';
+            xhr.open('GET', 'data:text/html;charset=utf-8,' + html, false);
+            xhr.send(null);
+            var /** @type {?} */ body = xhr.response.body;
+            body.removeChild(/** @type {?} */ ((body.firstChild)));
+            return body;
+        };
+    /**
+     * Use DOMParser to create and fill an inert body element (on Firefox)
+     * See https://github.com/cure53/DOMPurify/releases/tag/0.6.7
+     *
+     * @param {?} html
+     * @return {?}
+     */
+    InertBodyHelper.prototype.getInertBodyElement_DOMParser = /**
+     * Use DOMParser to create and fill an inert body element (on Firefox)
+     * See https://github.com/cure53/DOMPurify/releases/tag/0.6.7
+     *
+     * @param {?} html
+     * @return {?}
+     */
+        function (html) {
+            // We add these extra elements to ensure that the rest of the content is parsed as expected
+            // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the
+            // `<head>` tag.
+            html = '<body><remove></remove>' + html + '</body>';
+            try {
+                var /** @type {?} */ body = (new ((window))
+                    .DOMParser()
+                    .parseFromString(html, 'text/html')
+                    .body);
+                body.removeChild(/** @type {?} */ ((body.firstChild)));
+                return body;
+            }
+            catch (e) {
+                return null;
+            }
+        };
+    /**
+     * Use an HTML5 `template` element, if supported, or an inert body element created via
+     * `createHtmlDocument` to create and fill an inert DOM element.
+     * This is the default sane strategy to use if the browser does not require one of the specialised
+     * strategies above.
+     * @param {?} html
+     * @return {?}
+     */
+    InertBodyHelper.prototype.getInertBodyElement_InertDocument = /**
+     * Use an HTML5 `template` element, if supported, or an inert body element created via
+     * `createHtmlDocument` to create and fill an inert DOM element.
+     * This is the default sane strategy to use if the browser does not require one of the specialised
+     * strategies above.
+     * @param {?} html
+     * @return {?}
+     */
+        function (html) {
+            // Prefer using <template> element if supported.
+            var /** @type {?} */ templateEl = this.inertDocument.createElement('template');
+            if ('content' in templateEl) {
+                templateEl.innerHTML = html;
+                return templateEl;
+            }
+            this.inertBodyElement.innerHTML = html;
+            // Support: IE 9-11 only
+            // strip custom-namespaced attributes on IE<=11
+            if (((this.defaultDoc)).documentMode) {
+                this.stripCustomNsAttrs(this.inertBodyElement);
+            }
+            return this.inertBodyElement;
+        };
+    /**
+     * When IE9-11 comes across an unknown namespaced attribute e.g. 'xlink:foo' it adds 'xmlns:ns1'
+     * attribute to declare ns1 namespace and prefixes the attribute with 'ns1' (e.g.
+     * 'ns1:xlink:foo').
+     *
+     * This is undesirable since we don't want to allow any of these custom attributes. This method
+     * strips them all.
+     * @param {?} el
+     * @return {?}
+     */
+    InertBodyHelper.prototype.stripCustomNsAttrs = /**
+     * When IE9-11 comes across an unknown namespaced attribute e.g. 'xlink:foo' it adds 'xmlns:ns1'
+     * attribute to declare ns1 namespace and prefixes the attribute with 'ns1' (e.g.
+     * 'ns1:xlink:foo').
+     *
+     * This is undesirable since we don't want to allow any of these custom attributes. This method
+     * strips them all.
+     * @param {?} el
+     * @return {?}
+     */
+        function (el) {
+            var /** @type {?} */ elAttrs = el.attributes;
+            // loop backwards so that we can support removals.
+            for (var /** @type {?} */ i = elAttrs.length - 1; 0 < i; i--) {
+                var /** @type {?} */ attrib = elAttrs.item(i);
+                var /** @type {?} */ attrName = attrib.name;
+                if (attrName === 'xmlns:ns1' || attrName.indexOf('ns1:') === 0) {
+                    el.removeAttribute(attrName);
+                }
+            }
+            var /** @type {?} */ childNode = el.firstChild;
+            while (childNode) {
+                if (childNode.nodeType === Node.ELEMENT_NODE)
+                    this.stripCustomNsAttrs(/** @type {?} */ (childNode));
+                childNode = childNode.nextSibling;
+            }
+        };
+    return InertBodyHelper;
+}());
+/**
+ * We need to determine whether the DOMParser exists in the global context.
+ * The try-catch is because, on some browsers, trying to access this property
+ * on window can actually throw an error.
+ *
+ * @suppress {uselessCode}
+ * @return {?}
+ */
+function isDOMParserAvailable() {
+    try {
+        return !!((window)).DOMParser;
+    }
+    catch (e) {
+        return false;
+    }
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * A pattern that recognizes a commonly useful subset of URLs that are safe.
+ *
+ * This regular expression matches a subset of URLs that will not cause script
+ * execution if used in URL context within a HTML document. Specifically, this
+ * regular expression matches if (comment from here on and regex copied from
+ * Soy's EscapingConventions):
+ * (1) Either a protocol in a whitelist (http, https, mailto or ftp).
+ * (2) or no protocol.  A protocol must be followed by a colon. The below
+ *     allows that by allowing colons only after one of the characters [/?#].
+ *     A colon after a hash (#) must be in the fragment.
+ *     Otherwise, a colon after a (?) must be in a query.
+ *     Otherwise, a colon after a single solidus (/) must be in a path.
+ *     Otherwise, a colon after a double solidus (//) must be in the authority
+ *     (before port).
+ *
+ * The pattern disallows &, used in HTML entity declarations before
+ * one of the characters in [/?#]. This disallows HTML entities used in the
+ * protocol name, which should never happen, e.g. "h&#116;tp" for "http".
+ * It also disallows HTML entities in the first path part of a relative path,
+ * e.g. "foo&lt;bar/baz".  Our existing escaping functions should not produce
+ * that. More importantly, it disallows masking of a colon,
+ * e.g. "javascript&#58;...".
+ *
+ * This regular expression was taken from the Closure sanitization library.
+ */
+var SAFE_URL_PATTERN = /^(?:(?:https?|mailto|ftp|tel|file):|[^&:/?#]*(?:[/?#]|$))/gi;
+/**
+ * A pattern that matches safe data URLs. Only matches image, video and audio types.
+ */
+var DATA_URL_PATTERN = /^data:(?:image\/(?:bmp|gif|jpeg|jpg|png|tiff|webp)|video\/(?:mpeg|mp4|ogg|webm)|audio\/(?:mp3|oga|ogg|opus));base64,[a-z0-9+\/]+=*$/i;
+/**
+ * @param {?} url
+ * @return {?}
+ */
+function _sanitizeUrl(url) {
+    url = String(url);
+    if (url.match(SAFE_URL_PATTERN) || url.match(DATA_URL_PATTERN))
+        return url;
+    if (isDevMode()) {
+        console.warn("WARNING: sanitizing unsafe URL value " + url + " (see http://g.co/ng/security#xss)");
+    }
+    return 'unsafe:' + url;
+}
+/**
+ * @param {?} srcset
+ * @return {?}
+ */
+function sanitizeSrcset(srcset) {
+    srcset = String(srcset);
+    return srcset.split(',').map(function (srcset) { return _sanitizeUrl(srcset.trim()); }).join(', ');
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * @param {?} tags
+ * @return {?}
+ */
+function tagSet(tags) {
+    var /** @type {?} */ res = {};
+    for (var _i = 0, _a = tags.split(','); _i < _a.length; _i++) {
+        var t = _a[_i];
+        res[t] = true;
+    }
+    return res;
+}
+/**
+ * @param {...?} sets
+ * @return {?}
+ */
+function merge$1() {
+    var sets = [];
+    for (var _i = 0; _i < arguments.length; _i++) {
+        sets[_i] = arguments[_i];
+    }
+    var /** @type {?} */ res = {};
+    for (var _a = 0, sets_1 = sets; _a < sets_1.length; _a++) {
+        var s = sets_1[_a];
+        for (var /** @type {?} */ v in s) {
+            if (s.hasOwnProperty(v))
+                res[v] = true;
+        }
+    }
+    return res;
+}
+// Good source of info about elements and attributes
+// http://dev.w3.org/html5/spec/Overview.html#semantics
+// http://simon.html5.org/html-elements
+// Safe Void Elements - HTML5
+// http://dev.w3.org/html5/spec/Overview.html#void-elements
+var VOID_ELEMENTS = /*@__PURE__*/ tagSet('area,br,col,hr,img,wbr');
+// Elements that you can, intentionally, leave open (and which close themselves)
+// http://dev.w3.org/html5/spec/Overview.html#optional-tags
+var OPTIONAL_END_TAG_BLOCK_ELEMENTS = /*@__PURE__*/ tagSet('colgroup,dd,dt,li,p,tbody,td,tfoot,th,thead,tr');
+var OPTIONAL_END_TAG_INLINE_ELEMENTS = /*@__PURE__*/ tagSet('rp,rt');
+var OPTIONAL_END_TAG_ELEMENTS = /*@__PURE__*/ merge$1(OPTIONAL_END_TAG_INLINE_ELEMENTS, OPTIONAL_END_TAG_BLOCK_ELEMENTS);
+// Safe Block Elements - HTML5
+var BLOCK_ELEMENTS = /*@__PURE__*/ merge$1(OPTIONAL_END_TAG_BLOCK_ELEMENTS, /*@__PURE__*/ tagSet('address,article,' +
+    'aside,blockquote,caption,center,del,details,dialog,dir,div,dl,figure,figcaption,footer,h1,h2,h3,h4,h5,' +
+    'h6,header,hgroup,hr,ins,main,map,menu,nav,ol,pre,section,summary,table,ul'));
+// Inline Elements - HTML5
+var INLINE_ELEMENTS = /*@__PURE__*/ merge$1(OPTIONAL_END_TAG_INLINE_ELEMENTS, /*@__PURE__*/ tagSet('a,abbr,acronym,audio,b,' +
+    'bdi,bdo,big,br,cite,code,del,dfn,em,font,i,img,ins,kbd,label,map,mark,picture,q,ruby,rp,rt,s,' +
+    'samp,small,source,span,strike,strong,sub,sup,time,track,tt,u,var,video'));
+var VALID_ELEMENTS = /*@__PURE__*/ merge$1(VOID_ELEMENTS, BLOCK_ELEMENTS, INLINE_ELEMENTS, OPTIONAL_END_TAG_ELEMENTS);
+// Attributes that have href and hence need to be sanitized
+var URI_ATTRS = /*@__PURE__*/ tagSet('background,cite,href,itemtype,longdesc,poster,src,xlink:href');
+// Attributes that have special href set hence need to be sanitized
+var SRCSET_ATTRS = /*@__PURE__*/ tagSet('srcset');
+var HTML_ATTRS = /*@__PURE__*/ tagSet('abbr,accesskey,align,alt,autoplay,axis,bgcolor,border,cellpadding,cellspacing,class,clear,color,cols,colspan,' +
+    'compact,controls,coords,datetime,default,dir,download,face,headers,height,hidden,hreflang,hspace,' +
+    'ismap,itemscope,itemprop,kind,label,lang,language,loop,media,muted,nohref,nowrap,open,preload,rel,rev,role,rows,rowspan,rules,' +
+    'scope,scrolling,shape,size,sizes,span,srclang,start,summary,tabindex,target,title,translate,type,usemap,' +
+    'valign,value,vspace,width');
+// NB: This currently consciously doesn't support SVG. SVG sanitization has had several security
+// issues in the past, so it seems safer to leave it out if possible. If support for binding SVG via
+// innerHTML is required, SVG attributes should be added here.
+// NB: Sanitization does not allow <form> elements or other active elements (<button> etc). Those
+// can be sanitized, but they increase security surface area without a legitimate use case, so they
+// are left out here.
+var VALID_ATTRS = /*@__PURE__*/ merge$1(URI_ATTRS, SRCSET_ATTRS, HTML_ATTRS);
+/**
+ * SanitizingHtmlSerializer serializes a DOM fragment, stripping out any unsafe elements and unsafe
+ * attributes.
+ */
+var SanitizingHtmlSerializer = /*@__PURE__*/ (function () {
+    function SanitizingHtmlSerializer() {
+        this.sanitizedSomething = false;
+        this.buf = [];
+    }
+    /**
+     * @param {?} el
+     * @return {?}
+     */
+    SanitizingHtmlSerializer.prototype.sanitizeChildren = /**
+     * @param {?} el
+     * @return {?}
+     */
+        function (el) {
+            // This cannot use a TreeWalker, as it has to run on Angular's various DOM adapters.
+            // However this code never accesses properties off of `document` before deleting its contents
+            // again, so it shouldn't be vulnerable to DOM clobbering.
+            var /** @type {?} */ current = ((el.firstChild));
+            while (current) {
+                if (current.nodeType === Node.ELEMENT_NODE) {
+                    this.startElement(/** @type {?} */ (current));
+                }
+                else if (current.nodeType === Node.TEXT_NODE) {
+                    this.chars(/** @type {?} */ ((current.nodeValue)));
+                }
+                else {
+                    // Strip non-element, non-text nodes.
+                    this.sanitizedSomething = true;
+                }
+                if (current.firstChild) {
+                    current = /** @type {?} */ ((current.firstChild));
+                    continue;
+                }
+                while (current) {
+                    // Leaving the element. Walk up and to the right, closing tags as we go.
+                    if (current.nodeType === Node.ELEMENT_NODE) {
+                        this.endElement(/** @type {?} */ (current));
+                    }
+                    var /** @type {?} */ next = this.checkClobberedElement(current, /** @type {?} */ ((current.nextSibling)));
+                    if (next) {
+                        current = next;
+                        break;
+                    }
+                    current = this.checkClobberedElement(current, /** @type {?} */ ((current.parentNode)));
+                }
+            }
+            return this.buf.join('');
+        };
+    /**
+     * @param {?} element
+     * @return {?}
+     */
+    SanitizingHtmlSerializer.prototype.startElement = /**
+     * @param {?} element
+     * @return {?}
+     */
+        function (element) {
+            var /** @type {?} */ tagName = element.nodeName.toLowerCase();
+            if (!VALID_ELEMENTS.hasOwnProperty(tagName)) {
+                this.sanitizedSomething = true;
+                return;
+            }
+            this.buf.push('<');
+            this.buf.push(tagName);
+            var /** @type {?} */ elAttrs = element.attributes;
+            for (var /** @type {?} */ i = 0; i < elAttrs.length; i++) {
+                var /** @type {?} */ elAttr = elAttrs.item(i);
+                var /** @type {?} */ attrName = elAttr.name;
+                var /** @type {?} */ lower = attrName.toLowerCase();
+                if (!VALID_ATTRS.hasOwnProperty(lower)) {
+                    this.sanitizedSomething = true;
+                    continue;
+                }
+                var /** @type {?} */ value = elAttr.value;
+                // TODO(martinprobst): Special case image URIs for data:image/...
+                if (URI_ATTRS[lower])
+                    value = _sanitizeUrl(value);
+                if (SRCSET_ATTRS[lower])
+                    value = sanitizeSrcset(value);
+                this.buf.push(' ', attrName, '="', encodeEntities(value), '"');
+            }
+            this.buf.push('>');
+        };
+    /**
+     * @param {?} current
+     * @return {?}
+     */
+    SanitizingHtmlSerializer.prototype.endElement = /**
+     * @param {?} current
+     * @return {?}
+     */
+        function (current) {
+            var /** @type {?} */ tagName = current.nodeName.toLowerCase();
+            if (VALID_ELEMENTS.hasOwnProperty(tagName) && !VOID_ELEMENTS.hasOwnProperty(tagName)) {
+                this.buf.push('</');
+                this.buf.push(tagName);
+                this.buf.push('>');
+            }
+        };
+    /**
+     * @param {?} chars
+     * @return {?}
+     */
+    SanitizingHtmlSerializer.prototype.chars = /**
+     * @param {?} chars
+     * @return {?}
+     */
+        function (chars) { this.buf.push(encodeEntities(chars)); };
+    /**
+     * @param {?} node
+     * @param {?} nextNode
+     * @return {?}
+     */
+    SanitizingHtmlSerializer.prototype.checkClobberedElement = /**
+     * @param {?} node
+     * @param {?} nextNode
+     * @return {?}
+     */
+        function (node, nextNode) {
+            if (nextNode &&
+                (node.compareDocumentPosition(nextNode) &
+                    Node.DOCUMENT_POSITION_CONTAINED_BY) === Node.DOCUMENT_POSITION_CONTAINED_BY) {
+                throw new Error("Failed to sanitize html because the element is clobbered: " + (((node))).outerHTML);
+            }
+            return nextNode;
+        };
+    return SanitizingHtmlSerializer;
+}());
+// Regular Expressions for parsing tags and attributes
+var SURROGATE_PAIR_REGEXP = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+// ! to ~ is the ASCII range.
+var NON_ALPHANUMERIC_REGEXP = /([^\#-~ |!])/g;
+/**
+ * Escapes all potentially dangerous characters, so that the
+ * resulting string can be safely inserted into attribute or
+ * element text.
+ * @param {?} value
+ * @return {?}
+ */
+function encodeEntities(value) {
+    return value.replace(/&/g, '&amp;')
+        .replace(SURROGATE_PAIR_REGEXP, function (match) {
+        var /** @type {?} */ hi = match.charCodeAt(0);
+        var /** @type {?} */ low = match.charCodeAt(1);
+        return '&#' + (((hi - 0xD800) * 0x400) + (low - 0xDC00) + 0x10000) + ';';
+    })
+        .replace(NON_ALPHANUMERIC_REGEXP, function (match) { return '&#' + match.charCodeAt(0) + ';'; })
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+var inertBodyHelper;
+/**
+ * Sanitizes the given unsafe, untrusted HTML fragment, and returns HTML text that is safe to add to
+ * the DOM in a browser environment.
+ * @param {?} defaultDoc
+ * @param {?} unsafeHtmlInput
+ * @return {?}
+ */
+function _sanitizeHtml(defaultDoc, unsafeHtmlInput) {
+    var /** @type {?} */ inertBodyElement = null;
+    try {
+        inertBodyHelper = inertBodyHelper || new InertBodyHelper(defaultDoc);
+        // Make sure unsafeHtml is actually a string (TypeScript types are not enforced at runtime).
+        var /** @type {?} */ unsafeHtml = unsafeHtmlInput ? String(unsafeHtmlInput) : '';
+        inertBodyElement = inertBodyHelper.getInertBodyElement(unsafeHtml);
+        // mXSS protection. Repeatedly parse the document to make sure it stabilizes, so that a browser
+        // trying to auto-correct incorrect HTML cannot cause formerly inert HTML to become dangerous.
+        var /** @type {?} */ mXSSAttempts = 5;
+        var /** @type {?} */ parsedHtml = unsafeHtml;
+        do {
+            if (mXSSAttempts === 0) {
+                throw new Error('Failed to sanitize html because the input is unstable');
+            }
+            mXSSAttempts--;
+            unsafeHtml = parsedHtml;
+            parsedHtml = /** @type {?} */ ((inertBodyElement)).innerHTML;
+            inertBodyElement = inertBodyHelper.getInertBodyElement(unsafeHtml);
+        } while (unsafeHtml !== parsedHtml);
+        var /** @type {?} */ sanitizer = new SanitizingHtmlSerializer();
+        var /** @type {?} */ safeHtml = sanitizer.sanitizeChildren(/** @type {?} */ (getTemplateContent(/** @type {?} */ ((inertBodyElement)))) || inertBodyElement);
+        if (isDevMode() && sanitizer.sanitizedSomething) {
+            console.warn('WARNING: sanitizing HTML stripped some content (see http://g.co/ng/security#xss).');
+        }
+        return safeHtml;
+    }
+    finally {
+        // In case anything goes wrong, clear out inertElement to reset the entire DOM structure.
+        if (inertBodyElement) {
+            var /** @type {?} */ parent_1 = getTemplateContent(inertBodyElement) || inertBodyElement;
+            while (parent_1.firstChild) {
+                parent_1.removeChild(parent_1.firstChild);
+            }
+        }
+    }
+}
+/**
+ * @param {?} el
+ * @return {?}
+ */
+function getTemplateContent(el) {
+    return 'content' in ((el /** Microsoft/TypeScript#21517 */) /** Microsoft/TypeScript#21517 */) && isTemplateElement(el) ?
+        el.content :
+        null;
+}
+/**
+ * @param {?} el
+ * @return {?}
+ */
+function isTemplateElement(el) {
+    return el.nodeType === Node.ELEMENT_NODE && el.nodeName === 'TEMPLATE';
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * Regular expression for safe style values.
+ *
+ * Quotes (" and ') are allowed, but a check must be done elsewhere to ensure they're balanced.
+ *
+ * ',' allows multiple values to be assigned to the same property (e.g. background-attachment or
+ * font-family) and hence could allow multiple values to get injected, but that should pose no risk
+ * of XSS.
+ *
+ * The function expression checks only for XSS safety, not for CSS validity.
+ *
+ * This regular expression was taken from the Closure sanitization library, and augmented for
+ * transformation values.
+ */
+var VALUES = '[-,."\'%_!# a-zA-Z0-9]+';
+var TRANSFORMATION_FNS = '(?:matrix|translate|scale|rotate|skew|perspective)(?:X|Y|3d)?';
+var COLOR_FNS = '(?:rgb|hsl)a?';
+var GRADIENTS = '(?:repeating-)?(?:linear|radial)-gradient';
+var CSS3_FNS = '(?:calc|attr)';
+var FN_ARGS = '\\([-0-9.%, #a-zA-Z]+\\)';
+var SAFE_STYLE_VALUE = /*@__PURE__*/ new RegExp("^(" + VALUES + "|" +
+    ("(?:" + TRANSFORMATION_FNS + "|" + COLOR_FNS + "|" + GRADIENTS + "|" + CSS3_FNS + ")") +
+    (FN_ARGS + ")$"), 'g');
+/**
+ * Matches a `url(...)` value with an arbitrary argument as long as it does
+ * not contain parentheses.
+ *
+ * The URL value still needs to be sanitized separately.
+ *
+ * `url(...)` values are a very common use case, e.g. for `background-image`. With carefully crafted
+ * CSS style rules, it is possible to construct an information leak with `url` values in CSS, e.g.
+ * by observing whether scroll bars are displayed, or character ranges used by a font face
+ * definition.
+ *
+ * Angular only allows binding CSS values (as opposed to entire CSS rules), so it is unlikely that
+ * binding a URL value without further cooperation from the page will cause an information leak, and
+ * if so, it is just a leak, not a full blown XSS vulnerability.
+ *
+ * Given the common use case, low likelihood of attack vector, and low impact of an attack, this
+ * code is permissive and allows URLs that sanitize otherwise.
+ */
+var URL_RE = /^url\(([^)]+)\)$/;
+/**
+ * Checks that quotes (" and ') are properly balanced inside a string. Assumes
+ * that neither escape (\) nor any other character that could result in
+ * breaking out of a string parsing context are allowed;
+ * see http://www.w3.org/TR/css3-syntax/#string-token-diagram.
+ *
+ * This code was taken from the Closure sanitization library.
+ * @param {?} value
+ * @return {?}
+ */
+function hasBalancedQuotes(value) {
+    var /** @type {?} */ outsideSingle = true;
+    var /** @type {?} */ outsideDouble = true;
+    for (var /** @type {?} */ i = 0; i < value.length; i++) {
+        var /** @type {?} */ c = value.charAt(i);
+        if (c === '\'' && outsideDouble) {
+            outsideSingle = !outsideSingle;
+        }
+        else if (c === '"' && outsideSingle) {
+            outsideDouble = !outsideDouble;
+        }
+    }
+    return outsideSingle && outsideDouble;
+}
+/**
+ * Sanitizes the given untrusted CSS style property value (i.e. not an entire object, just a single
+ * value) and returns a value that is safe to use in a browser environment.
+ * @param {?} value
+ * @return {?}
+ */
+function _sanitizeStyle(value) {
+    value = String(value).trim(); // Make sure it's actually a string.
+    if (!value)
+        return '';
+    // Single url(...) values are supported, but only for URLs that sanitize cleanly. See above for
+    // reasoning behind this.
+    var /** @type {?} */ urlMatch = value.match(URL_RE);
+    if ((urlMatch && _sanitizeUrl(urlMatch[1]) === urlMatch[1]) ||
+        value.match(SAFE_STYLE_VALUE) && hasBalancedQuotes(value)) {
+        return value; // Safe style values.
+    }
+    if (isDevMode()) {
+        console.warn("WARNING: sanitizing unsafe style value " + value + " (see http://g.co/ng/security#xss).");
+    }
+    return 'unsafe';
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
 /** @enum {number} */
 var SecurityContext = /*@__PURE__*/ (function () {
     var SecurityContext = {
@@ -74606,12 +75741,14 @@ var Sanitizer = /*@__PURE__*/ (function () {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+// unsupported: template constraints.
 /**
  * Factory for ViewDefinitions/NgModuleDefinitions.
  * We use a function so we can reexeute it in case an error happens and use the given logger
  * function to log the error from the definition of the node, which is shown in all browser
  * logs.
  * @record
+ * @template D
  */
 /**
  * Function to call console.error at the right source location. This is an indirection
@@ -74619,8 +75756,10 @@ var Sanitizer = /*@__PURE__*/ (function () {
  * `console.error`.
  * @record
  */
+// unsupported: template constraints.
 /**
  * @record
+ * @template DF
  */
 /**
  * @record
@@ -74648,9 +75787,6 @@ var Sanitizer = /*@__PURE__*/ (function () {
  *
  * Note: We use one type for all nodes so that loops that loop over all nodes
  * of a ViewDefinition stay monomorphic!
- * @record
- */
-/**
  * @record
  */
 /**
@@ -75481,7 +76617,7 @@ function inlineInterpolate(valueCount, c0, a1, c1, a2, c2, a3, c3, a4, c4, a5, c
 function _toStringWithNull(v) {
     return v != null ? v.toString() : '';
 }
-var EMPTY_ARRAY$1 = [];
+var EMPTY_ARRAY$2 = [];
 var EMPTY_MAP = {};
 /**
  * @fileoverview added by tsickle
@@ -75890,11 +77026,6 @@ var UNDEFINED_VALUE = /*@__PURE__*/ new Object();
 var InjectorRefTokenKey$1 = /*@__PURE__*/ tokenKey(Injector);
 var NgModuleRefTokenKey = /*@__PURE__*/ tokenKey(NgModuleRef);
 /**
- * @param {?} scope
- * @param {?} factory
- * @return {?}
- */
-/**
  * @param {?} flags
  * @param {?} token
  * @param {?} value
@@ -75923,7 +77054,7 @@ function moduleDef(providers) {
     var /** @type {?} */ isRoot = false;
     for (var /** @type {?} */ i = 0; i < providers.length; i++) {
         var /** @type {?} */ provider = providers[i];
-        if (provider.token === APP_ROOT_SCOPE) {
+        if (provider.token === APP_ROOT) {
             isRoot = true;
         }
         if (provider.flags & 1073741824 /* TypeNgModule */) {
@@ -75990,12 +77121,12 @@ function resolveNgModuleDep(data, depDef, notFoundValue) {
         return providerInstance === UNDEFINED_VALUE ? undefined : providerInstance;
     }
     else if (depDef.token.ngInjectableDef && targetsModule(data, depDef.token.ngInjectableDef)) {
-        var /** @type {?} */ injectableDef_1 = (depDef.token.ngInjectableDef);
+        var /** @type {?} */ injectableDef = (depDef.token.ngInjectableDef);
         var /** @type {?} */ key = tokenKey$$1;
         var /** @type {?} */ index = data._providers.length;
         data._def.providersByKey[depDef.tokenKey] = {
             flags: 1024 /* TypeFactoryProvider */ | 4096 /* LazyProvider */,
-            value: injectableDef_1.factory,
+            value: injectableDef.factory,
             deps: [], index: index,
             token: depDef.token,
         };
@@ -76025,8 +77156,8 @@ function moduleTransitivelyPresent(ngModule, scope) {
  * @return {?}
  */
 function targetsModule(ngModule, def) {
-    return def.scope != null && (moduleTransitivelyPresent(ngModule, def.scope) ||
-        def.scope === APP_ROOT_SCOPE && ngModule._def.isRoot);
+    return def.providedIn != null && (moduleTransitivelyPresent(ngModule, def.providedIn) ||
+        def.providedIn === 'root' && ngModule._def.isRoot);
 }
 /**
  * @param {?} ngModule
@@ -76870,7 +78001,7 @@ var TemplateRef_ = /*@__PURE__*/ (function (_super) {
  * @param {?} elDef
  * @return {?}
  */
-function createInjector(view, elDef) {
+function createInjector$1(view, elDef) {
     return new Injector_(view, elDef);
 }
 var Injector_ = /*@__PURE__*/ (function () {
@@ -77723,7 +78854,7 @@ function resolveDep(view, elDef, allowPrivateServices, depDef, notFoundValue) {
                     return createChangeDetectorRef(cdView);
                 }
                 case InjectorRefTokenKey:
-                    return createInjector(searchView, elDef);
+                    return createInjector$1(searchView, elDef);
                 default:
                     var /** @type {?} */ providerDef_1 = (((allowPrivateServices ? /** @type {?} */ ((elDef.element)).allProviders : /** @type {?} */ ((elDef.element)).publicProviders)))[tokenKey$$1];
                     if (providerDef_1) {
@@ -79572,6 +80703,7 @@ function debugCreateNgModuleRef(moduleType, parentInjector, bootstrapComponents,
     return createNgModuleRef(moduleType, parentInjector, bootstrapComponents, defWithOverride);
 }
 var providerOverrides = /*@__PURE__*/ new Map();
+var providerOverridesWithScope = /*@__PURE__*/ new Map();
 var viewDefOverrides = /*@__PURE__*/ new Map();
 /**
  * @param {?} override
@@ -79579,6 +80711,10 @@ var viewDefOverrides = /*@__PURE__*/ new Map();
  */
 function debugOverrideProvider(override) {
     providerOverrides.set(override.token, override);
+    if (typeof override.token === 'function' && override.token.ngInjectableDef &&
+        typeof override.token.ngInjectableDef.providedIn === 'function') {
+        providerOverridesWithScope.set(/** @type {?} */ (override.token), override);
+    }
 }
 /**
  * @param {?} comp
@@ -79595,6 +80731,7 @@ function debugOverrideComponentView(comp, compFactory) {
  */
 function debugClearOverrides() {
     providerOverrides.clear();
+    providerOverridesWithScope.clear();
     viewDefOverrides.clear();
 }
 /**
@@ -79691,6 +80828,14 @@ function applyProviderOverridesToNgModule(def) {
                 hasDeprecatedOverrides = hasDeprecatedOverrides || override.deprecatedBehavior;
             }
         });
+        def.modules.forEach(function (module) {
+            providerOverridesWithScope.forEach(function (override, token) {
+                if (token.ngInjectableDef.providedIn === module) {
+                    hasOverrides = true;
+                    hasDeprecatedOverrides = hasDeprecatedOverrides || override.deprecatedBehavior;
+                }
+            });
+        });
         return { hasOverrides: hasOverrides, hasDeprecatedOverrides: hasDeprecatedOverrides };
     }
     /**
@@ -79712,6 +80857,22 @@ function applyProviderOverridesToNgModule(def) {
                 provider.deps = splitDepsDsl(override.deps);
                 provider.value = override.value;
             }
+        }
+        if (providerOverridesWithScope.size > 0) {
+            var /** @type {?} */ moduleSet_1 = new Set(def.modules);
+            providerOverridesWithScope.forEach(function (override, token) {
+                if (moduleSet_1.has(token.ngInjectableDef.providedIn)) {
+                    var /** @type {?} */ provider = {
+                        token: token,
+                        flags: override.flags | (hasDeprecatedOverrides ? 4096 /* LazyProvider */ : 0 /* None */),
+                        deps: splitDepsDsl(override.deps),
+                        value: override.value,
+                        index: def.providers.length,
+                    };
+                    def.providers.push(provider);
+                    def.providersByKey[tokenKey(token)] = provider;
+                }
+            });
         }
     }
 }
@@ -80048,7 +81209,7 @@ var DebugContext_ = /*@__PURE__*/ (function () {
     Object.defineProperty(DebugContext_.prototype, "injector", {
         get: /**
          * @return {?}
-         */ function () { return createInjector(this.elView, this.elDef); },
+         */ function () { return createInjector$1(this.elView, this.elDef); },
         enumerable: true,
         configurable: true
     });
@@ -80834,93 +81995,6 @@ function throwError(msg) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
-if (typeof ngDevMode == 'undefined') {
-    if (typeof window != 'undefined')
-        ((window)).ngDevMode = true;
-    if (typeof self != 'undefined')
-        ((self)).ngDevMode = true;
-    if (typeof global != 'undefined')
-        ((global)).ngDevMode = true;
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * Linked list of projected nodes (using the pNextOrParent property).
- * @record
- */
-var NG_PROJECT_AS_ATTR_NAME = 'ngProjectAs';
-// Note: This hack is necessary so we don't erroneously get a circular dependency
-// failure based on types.
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
-/**
- * @param {?} node
- * @param {?} type
- * @return {?}
- */
-function assertNodeType(node, type) {
-    assertNotNull(node, 'should be called with a node');
-    assertEqual(node.flags & 3 /* TYPE_MASK */, type, "should be a " + typeName(type));
-}
-/**
- * @param {?} node
- * @param {...?} types
- * @return {?}
- */
-function assertNodeOfPossibleTypes(node) {
-    var types = [];
-    for (var _i = 1; _i < arguments.length; _i++) {
-        types[_i - 1] = arguments[_i];
-    }
-    assertNotNull(node, 'should be called with a node');
-    var /** @type {?} */ nodeType = node.flags & 3;
-    var /** @type {?} */ found = types.some(function (type) { return nodeType === type; });
-    assertEqual(found, true, "Should be one of " + types.map(typeName).join(', '));
-}
-/**
- * @param {?} type
- * @return {?}
- */
-function typeName(type) {
-    if (type == 1 /* Projection */)
-        return 'Projection';
-    if (type == 0 /* Container */)
-        return 'Container';
-    if (type == 2 /* View */)
-        return 'View';
-    if (type == 3 /* Element */)
-        return 'Element';
-    return '<unknown>';
-}
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
 /**
  * If this is the first template pass, any ngOnInit or ngDoCheck hooks will be queued into
  * TView.initHooks during directiveCreate.
@@ -81024,22 +82098,7 @@ function queueDestroyHooks(def, tView, i) {
 function executeInitHooks(currentView, tView, creationMode) {
     if (currentView.lifecycleStage === 1 /* INIT */) {
         executeHooks(currentView.data, tView.initHooks, tView.checkHooks, creationMode);
-        currentView.lifecycleStage = 2 /* CONTENT_INIT */;
-    }
-}
-/**
- * Calls all afterContentInit and afterContentChecked hooks for the view, then splices
- * out afterContentInit hooks to prep for the next run in update mode.
- *
- * @param {?} currentView The current view
- * @param {?} tView
- * @param {?} creationMode
- * @return {?}
- */
-function executeContentHooks(currentView, tView, creationMode) {
-    if (currentView.lifecycleStage < 3 /* VIEW_INIT */) {
-        executeHooks(currentView.data, tView.contentHooks, tView.contentCheckHooks, creationMode);
-        currentView.lifecycleStage = 3 /* VIEW_INIT */;
+        currentView.lifecycleStage = 2 /* AFTER_INIT */;
     }
 }
 /**
@@ -81069,6 +82128,93 @@ function callHooks(data, arr) {
     for (var /** @type {?} */ i = 0; i < arr.length; i += 2) {
         ((arr[i | 1])).call(data[(arr[i])]);
     }
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+if (typeof ngDevMode == 'undefined') {
+    if (typeof window != 'undefined')
+        ((window)).ngDevMode = true;
+    if (typeof self != 'undefined')
+        ((self)).ngDevMode = true;
+    if (typeof global != 'undefined')
+        ((global)).ngDevMode = true;
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * Linked list of projected nodes (using the pNextOrParent property).
+ * @record
+ */
+var NG_PROJECT_AS_ATTR_NAME = 'ngProjectAs';
+// Note: This hack is necessary so we don't erroneously get a circular dependency
+// failure based on types.
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * @param {?} node
+ * @param {?} type
+ * @return {?}
+ */
+function assertNodeType(node, type) {
+    assertNotNull(node, 'should be called with a node');
+    assertEqual(node.flags & 3 /* TYPE_MASK */, type, "should be a " + typeName(type));
+}
+/**
+ * @param {?} node
+ * @param {...?} types
+ * @return {?}
+ */
+function assertNodeOfPossibleTypes(node) {
+    var types = [];
+    for (var _i = 1; _i < arguments.length; _i++) {
+        types[_i - 1] = arguments[_i];
+    }
+    assertNotNull(node, 'should be called with a node');
+    var /** @type {?} */ nodeType = node.flags & 3;
+    var /** @type {?} */ found = types.some(function (type) { return nodeType === type; });
+    assertEqual(found, true, "Should be one of " + types.map(typeName).join(', '));
+}
+/**
+ * @param {?} type
+ * @return {?}
+ */
+function typeName(type) {
+    if (type == 1 /* Projection */)
+        return 'Projection';
+    if (type == 0 /* Container */)
+        return 'Container';
+    if (type == 2 /* View */)
+        return 'View';
+    if (type == 3 /* Element */)
+        return 'Element';
+    return '<unknown>';
 }
 /**
  * @fileoverview added by tsickle
@@ -81517,16 +82663,12 @@ function insertView(container, newView, index) {
         // This is a new view, we need to add it to the children.
         setViewNext(views[index - 1], newView);
     }
-    if (index < views.length && views[index].data.id !== newView.data.id) {
-        // View ID change replace the view.
+    if (index < views.length) {
         setViewNext(newView, views[index]);
         views.splice(index, 0, newView);
     }
-    else if (index >= views.length) {
+    else {
         views.push(newView);
-    }
-    if (state.nextIndex <= index) {
-        state.nextIndex++;
     }
     // If the container's renderParent is null, we know that it is a root node of its own parent view
     // and we should wait until that parent processes its nodes (otherwise, we will insert this view's
@@ -82061,7 +83203,7 @@ function getCreationMode() {
     return creationMode;
 }
 /**
- * An array of nodes (text, element, container, etc), their bindings, and
+ * An array of nodes (text, element, container, etc), pipes, their bindings, and
  * any local variables that need to be stored between invocations.
  */
 var data;
@@ -82087,6 +83229,12 @@ var bindingIndex;
  * 2nd index is: context for function
  */
 var cleanup;
+/**
+ * In this mode, any changes in bindings will throw an ExpressionChangedAfterChecked error.
+ *
+ * Necessary to support ChangeDetectorRef.checkNoChanges().
+ */
+var checkNoChangesMode = false;
 /**
  * Swap the current state with a new state.
  *
@@ -82122,12 +83270,38 @@ function enterView(newView, host) {
  * @return {?}
  */
 function leaveView(newView) {
-    executeHooks(currentView.data, currentView.tView.viewHooks, currentView.tView.viewCheckHooks, creationMode);
+    if (!checkNoChangesMode) {
+        executeHooks(currentView.data, currentView.tView.viewHooks, currentView.tView.viewCheckHooks, creationMode);
+    }
     // Views should be clean and in update mode after being checked, so these bits are cleared
     currentView.flags &= ~(1 /* CreationMode */ | 4 /* Dirty */);
     currentView.lifecycleStage = 1 /* INIT */;
-    currentView.tView.firstTemplatePass = false;
     enterView(newView, null);
+}
+/**
+ * Refreshes the views of child components, triggering any init/content hooks existing.
+ * @return {?}
+ */
+function refreshChildComponents() {
+    executeInitAndContentHooks();
+    // This needs to be set before children are processed to support recursive components
+    currentView.tView.firstTemplatePass = false;
+    var /** @type {?} */ components = currentView.tView.components;
+    if (components != null) {
+        for (var /** @type {?} */ i = 0; i < components.length; i++) {
+            componentRefresh(components[i] + 1, components[i]);
+        }
+    }
+}
+/**
+ * @return {?}
+ */
+function executeInitAndContentHooks() {
+    if (!checkNoChangesMode) {
+        var /** @type {?} */ tView = currentView.tView;
+        executeInitHooks(currentView, tView, creationMode);
+        executeHooks(currentView.data, tView.contentHooks, tView.contentCheckHooks, creationMode);
+    }
 }
 /**
  * @param {?} viewId
@@ -82143,7 +83317,7 @@ function createLView(viewId, renderer, tView, template, context, flags) {
         parent: currentView,
         id: viewId,
         // -1 for component views
-        flags: flags | 1 /* CreationMode */,
+        flags: flags | 1 /* CreationMode */ | 8 /* Attached */,
         node: /** @type {?} */ ((null)),
         // until we initialize it in createNode.
         data: [],
@@ -82267,9 +83441,10 @@ function renderEmbeddedTemplate(viewNode, template, context, renderer) {
         }
         enterView(viewNode.data, viewNode);
         template(context, cm);
+        refreshDynamicChildren();
+        refreshChildComponents();
     }
     finally {
-        refreshDynamicChildren();
         leaveView(/** @type {?} */ ((((currentView)).parent)));
         isParent = _isParent;
         previousOrParentNode = _previousOrParentNode;
@@ -82292,11 +83467,13 @@ function renderComponentOrTemplate(node, hostView, componentOrContext, template)
         }
         if (template) {
             template(/** @type {?} */ ((componentOrContext)), creationMode);
+            refreshChildComponents();
         }
         else {
+            executeInitAndContentHooks();
             // Element was stored at 0 and directive was stored at 1 in renderComponent
             // so to refresh the component, refresh() needs to be called with (1, 0)
-            directiveRefresh(1, 0);
+            componentRefresh(1, 0);
         }
     }
     finally {
@@ -82332,14 +83509,13 @@ function elementStart(index, nameOrComponentType, attrs, directiveTypes, localRe
         ngDevMode &&
             assertNull(currentView.bindingStartIndex, 'elements should be created before any bindings');
         var /** @type {?} */ isHostElement = typeof nameOrComponentType !== 'string';
-        // MEGAMORPHIC: `ngComponentDef` is a megamorphic property access here.
-        // This is OK, since we will refactor this code and store the result in `TView.data`
-        // which means that we will be reading this value only once. We are trading clean/simple
-        // template
-        // code for slight startup(first run) performance. (No impact on subsequent runs)
-        // TODO(misko): refactor this to store the `ComponentDef` in `TView.data`.
-        var /** @type {?} */ hostComponentDef = isHostElement ? ((nameOrComponentType)).ngComponentDef : null;
-        var /** @type {?} */ name_1 = isHostElement ? /** @type {?} */ ((hostComponentDef)).tag : /** @type {?} */ (nameOrComponentType);
+        var /** @type {?} */ hostComponentDef = null;
+        var /** @type {?} */ name_1 = (nameOrComponentType);
+        if (isHostElement) {
+            hostComponentDef = currentView.tView.firstTemplatePass ?
+                ((nameOrComponentType)).ngComponentDef : /** @type {?} */ (tData[index + 1]);
+            name_1 = /** @type {?} */ ((hostComponentDef)).tag;
+        }
         if (name_1 === null) {
             // TODO: future support for nameless components.
             throw 'for now name is required';
@@ -82355,12 +83531,10 @@ function elementStart(index, nameOrComponentType, attrs, directiveTypes, localRe
             // Only component views should be added to the view tree directly. Embedded views are
             // accessed through their containers because they may be removed / re-added later.
             node = createLNode(index, 3 /* Element */, native, componentView);
-            // TODO(misko): implement code which caches the local reference resolution
-            var /** @type {?} */ queryName = hack_findQueryName(hostComponentDef, localRefs, '');
             if (node.tNode == null) {
+                var /** @type {?} */ localNames = findMatchingLocalNames(hostComponentDef, localRefs, isHostElement ? index + 1 : -1, '');
                 ngDevMode && assertDataInRange(index - 1);
-                node.tNode = tData[index] =
-                    createTNode(name_1, attrs || null, null, hostComponentDef ? null : queryName);
+                node.tNode = tData[index] = createTNode(name_1, attrs || null, null, localNames);
             }
             if (attrs)
                 setUpAttributes(native, attrs);
@@ -82369,13 +83543,24 @@ function elementStart(index, nameOrComponentType, attrs, directiveTypes, localRe
                 // TODO(mhevery): This assumes that the directives come in correct order, which
                 // is not guaranteed. Must be refactored to take it into account.
                 var /** @type {?} */ instance = hostComponentDef.n();
-                directiveCreate(++index, instance, hostComponentDef, queryName);
+                storeComponentIndex(index);
+                directiveCreate(++index, instance, hostComponentDef, null);
                 initChangeDetectorIfExisting(node.nodeInjector, instance);
             }
             hack_declareDirectives(index, directiveTypes, localRefs);
         }
     }
     return native;
+}
+/**
+ * Stores index of component so it will be queued for refresh during change detection.
+ * @param {?} index
+ * @return {?}
+ */
+function storeComponentIndex(index) {
+    if (currentView.tView.firstTemplatePass) {
+        (currentView.tView.components || (currentView.tView.components = [])).push(index);
+    }
 }
 /**
  * Sets the context for a ChangeDetectorRef to the given instance.
@@ -82389,8 +83574,8 @@ function initChangeDetectorIfExisting(injector, instance) {
     }
 }
 /**
- * This function instantiates a directive with a correct queryName. It is a hack since we should
- * compute the query value only once and store it with the template (rather than on each invocation)
+ * This function instantiates the given directives. It is a hack since it assumes the directives
+ * come in the correct order for DI.
  * @param {?} index
  * @param {?} directiveTypes
  * @param {?} localRefs
@@ -82401,38 +83586,39 @@ function hack_declareDirectives(index, directiveTypes, localRefs) {
         // TODO(mhevery): This assumes that the directives come in correct order, which
         // is not guaranteed. Must be refactored to take it into account.
         for (var /** @type {?} */ i = 0; i < directiveTypes.length; i++) {
-            // MEGAMORPHIC: `ngDirectiveDef` is a megamorphic property access here.
-            // This is OK, since we will refactor this code and store the result in `TView.data`
-            // which means that we will be reading this value only once. We are trading clean/simple
-            // template
-            // code for slight startup(first run) performance. (No impact on subsequent runs)
-            // TODO(misko): refactor this to store the `DirectiveDef` in `TView.data`.
+            index++;
             var /** @type {?} */ directiveType = directiveTypes[i];
-            var /** @type {?} */ directiveDef = directiveType.ngDirectiveDef;
-            directiveCreate(++index, directiveDef.n(), directiveDef, hack_findQueryName(directiveDef, localRefs));
+            var /** @type {?} */ directiveDef = currentView.tView.firstTemplatePass ? directiveType.ngDirectiveDef : /** @type {?} */ (tData[index]);
+            var /** @type {?} */ localNames = currentView.tView.firstTemplatePass ?
+                findMatchingLocalNames(directiveDef, localRefs, index) :
+                null;
+            directiveCreate(index, directiveDef.n(), directiveDef, localNames);
         }
     }
 }
 /**
- * This function returns the queryName for a directive. It is a hack since we should
- * compute the query value only once and store it with the template (rather than on each invocation)
+ * Finds any local names that match the given directive's exportAs and returns them with directive
+ * index. If the directiveDef is null, it matches against the default '' value instead of
+ * exportAs.
  * @param {?} directiveDef
  * @param {?} localRefs
+ * @param {?} index
  * @param {?=} defaultExport
  * @return {?}
  */
-function hack_findQueryName(directiveDef, localRefs, defaultExport) {
+function findMatchingLocalNames(directiveDef, localRefs, index, defaultExport) {
     var /** @type {?} */ exportAs = directiveDef && directiveDef.exportAs || defaultExport;
+    var /** @type {?} */ matches = null;
     if (exportAs != null && localRefs) {
         for (var /** @type {?} */ i = 0; i < localRefs.length; i = i + 2) {
             var /** @type {?} */ local = localRefs[i];
             var /** @type {?} */ toExportAs = localRefs[i | 1];
             if (toExportAs === exportAs || toExportAs === defaultExport) {
-                return local;
+                (matches || (matches = [])).push(local, index);
             }
         }
     }
-    return null;
+    return matches;
 }
 /**
  * Gets TView from a template function or creates a new TView
@@ -82458,7 +83644,8 @@ function createTView() {
         contentCheckHooks: null,
         viewHooks: null,
         viewCheckHooks: null,
-        destroyHooks: null
+        destroyHooks: null,
+        components: null
     };
 }
 /**
@@ -82602,11 +83789,13 @@ function elementEnd() {
  * Updates the value of removes an attribute on an Element.
  *
  * @param {?} index
- * @param {?} name
- * @param {?} value
+ * @param {?} name name The name of the attribute.
+ * @param {?} value value The attribute is removed when value is `null` or `undefined`.
+ *                  Otherwise the attribute value is set to the stringified value.
+ * @param {?=} sanitizer An optional function used to sanitize the value.
  * @return {?}
  */
-function elementAttribute(index, name, value) {
+function elementAttribute(index, name, value, sanitizer) {
     if (value !== NO_CHANGE) {
         var /** @type {?} */ element = data[index];
         if (value == null) {
@@ -82614,9 +83803,9 @@ function elementAttribute(index, name, value) {
                 element.native.removeAttribute(name);
         }
         else {
-            isProceduralRenderer(renderer) ?
-                renderer.setAttribute(element.native, name, stringify$1(value)) :
-                element.native.setAttribute(name, stringify$1(value));
+            var /** @type {?} */ strValue = sanitizer == null ? stringify$1(value) : sanitizer(value);
+            isProceduralRenderer(renderer) ? renderer.setAttribute(element.native, name, strValue) :
+                element.native.setAttribute(name, strValue);
         }
     }
 }
@@ -82632,9 +83821,10 @@ function elementAttribute(index, name, value) {
  * @param {?} propName Name of property. Because it is going to DOM, this is not subject to
  *        renaming as part of minification.
  * @param {?} value New value to write.
+ * @param {?=} sanitizer An optional function used to sanitize the value.
  * @return {?}
  */
-function elementProperty(index, propName, value) {
+function elementProperty(index, propName, value, sanitizer) {
     if (value === NO_CHANGE)
         return;
     var /** @type {?} */ node = (data[index]);
@@ -82652,6 +83842,9 @@ function elementProperty(index, propName, value) {
         markDirtyIfOnPush(node);
     }
     else {
+        // It is assumed that the sanitizer is only added when the compiler determines that the property
+        // is risky, so sanitization can be done without further checks.
+        value = sanitizer != null ? ((sanitizer(value))) : value;
         var /** @type {?} */ native = node.native;
         isProceduralRenderer(renderer) ? renderer.setProperty(native, propName, value) :
             (native.setProperty ? native.setProperty(propName, value) :
@@ -82664,14 +83857,14 @@ function elementProperty(index, propName, value) {
  * @param {?} tagName
  * @param {?} attrs
  * @param {?} data
- * @param {?} localName
+ * @param {?} localNames A list of local names and their matching indices
  * @return {?} the TNode object
  */
-function createTNode(tagName, attrs, data, localName) {
+function createTNode(tagName, attrs, data, localNames) {
     return {
         tagName: tagName,
         attrs: attrs,
-        localNames: localName ? [localName, -1] : null,
+        localNames: localNames,
         initialInputs: undefined,
         inputs: undefined,
         outputs: undefined,
@@ -82721,7 +83914,7 @@ function generatePropertyAliases(lNodeFlags, direction) {
     return propStore;
 }
 /**
- * Add or remove a class in a classList.
+ * Add or remove a class in a `classList` on a DOM element.
  *
  * This instruction is meant to handle the [class.foo]="exp" case
  *
@@ -82732,30 +83925,100 @@ function generatePropertyAliases(lNodeFlags, direction) {
  * @param {?} value A value indicating if a given class should be added or removed.
  * @return {?}
  */
-/**
- * Update a given style on an Element.
- *
- * @template T
- * @param {?} index Index of the element to change in the data array
- * @param {?} styleName Name of property. Because it is going to DOM this is not subject to
- *        renaming as part of minification.
- * @param {?} value New value to write (null to remove).
- * @param {?=} suffix Suffix to add to style's value (optional).
- * @return {?}
- */
-function elementStyle(index, styleName, value, suffix) {
+function elementClassNamed(index, className, value) {
     if (value !== NO_CHANGE) {
         var /** @type {?} */ lElement = (data[index]);
+        if (value) {
+            isProceduralRenderer(renderer) ? renderer.addClass(lElement.native, className) :
+                lElement.native.classList.add(className);
+        }
+        else {
+            isProceduralRenderer(renderer) ? renderer.removeClass(lElement.native, className) :
+                lElement.native.classList.remove(className);
+        }
+    }
+}
+/**
+ * Set the `className` property on a DOM element.
+ *
+ * This instruction is meant to handle the `[class]="exp"` usage.
+ *
+ * `elementClass` instruction writes the value to the "element's" `className` property.
+ *
+ * @template T
+ * @param {?} index The index of the element to update in the data array
+ * @param {?} value A value indicating a set of classes which should be applied. The method overrides
+ *   any existing classes. The value is stringified (`toString`) before it is applied to the
+ *   element.
+ * @return {?}
+ */
+function elementClass(index, value) {
+    if (value !== NO_CHANGE) {
+        // TODO: This is a naive implementation which simply writes value to the `className`. In the
+        // future
+        // we will add logic here which would work with the animation code.
+        var /** @type {?} */ lElement = data[index];
+        isProceduralRenderer(renderer) ? renderer.setProperty(lElement.native, 'className', value) :
+            lElement.native['className'] = stringify$1(value);
+    }
+}
+/**
+ * @template T
+ * @param {?} index
+ * @param {?} styleName
+ * @param {?} value
+ * @param {?=} suffixOrSanitizer
+ * @return {?}
+ */
+function elementStyleNamed(index, styleName, value, suffixOrSanitizer) {
+    if (value !== NO_CHANGE) {
+        var /** @type {?} */ lElement = data[index];
         if (value == null) {
             isProceduralRenderer(renderer) ?
                 renderer.removeStyle(lElement.native, styleName, RendererStyleFlags3.DashCase) :
-                lElement.native.style.removeProperty(styleName);
+                lElement.native['style'].removeProperty(styleName);
         }
         else {
-            var /** @type {?} */ strValue = suffix ? stringify$1(value) + suffix : stringify$1(value);
+            var /** @type {?} */ strValue = typeof suffixOrSanitizer == 'function' ? suffixOrSanitizer(value) : stringify$1(value);
+            if (typeof suffixOrSanitizer == 'string')
+                strValue = strValue + suffixOrSanitizer;
             isProceduralRenderer(renderer) ?
                 renderer.setStyle(lElement.native, styleName, strValue, RendererStyleFlags3.DashCase) :
-                lElement.native.style.setProperty(styleName, strValue);
+                lElement.native['style'].setProperty(styleName, strValue);
+        }
+    }
+}
+/**
+ * Set the `style` property on a DOM element.
+ *
+ * This instruction is meant to handle the `[style]="exp"` usage.
+ *
+ *
+ * @template T
+ * @param {?} index The index of the element to update in the data array
+ * @param {?} value A value indicating if a given style should be added or removed.
+ *   The expected shape of `value` is an object where keys are style names and the values
+ *   are their corresponding values to set. If value is falsy than the style is remove. An absence
+ *   of style does not cause that style to be removed. `NO_CHANGE` implies that no update should be
+ *   performed.
+ * @return {?}
+ */
+function elementStyle(index, value) {
+    if (value !== NO_CHANGE) {
+        // TODO: This is a naive implementation which simply writes value to the `style`. In the future
+        // we will add logic here which would work with the animation code.
+        var /** @type {?} */ lElement = (data[index]);
+        if (isProceduralRenderer(renderer)) {
+            renderer.setProperty(lElement.native, 'style', value);
+        }
+        else {
+            var /** @type {?} */ style = lElement.native['style'];
+            for (var /** @type {?} */ i = 0, /** @type {?} */ keys = Object.keys(value); i < keys.length; i++) {
+                var /** @type {?} */ styleName = keys[i];
+                var /** @type {?} */ styleValue = ((value))[styleName];
+                styleValue == null ? style.removeProperty(styleName) :
+                    style.setProperty(styleName, styleValue);
+            }
         }
     }
 }
@@ -82817,10 +84080,10 @@ function textBinding(index, value) {
  *        be created or retrieved out of order.
  * @param {?} directive The directive instance.
  * @param {?} directiveDef DirectiveDef object which contains information about the template.
- * @param {?=} queryName Name under which the query can retrieve the directive instance.
+ * @param {?=} localNames Names under which a query can retrieve the directive instance
  * @return {?}
  */
-function directiveCreate(index, directive, directiveDef, queryName) {
+function directiveCreate(index, directive, directiveDef, localNames) {
     var /** @type {?} */ instance;
     ngDevMode &&
         assertNull(currentView.bindingStartIndex, 'directives should be created before any bindings');
@@ -82839,10 +84102,10 @@ function directiveCreate(index, directive, directiveDef, queryName) {
     data[index] = instance = directive;
     if (index >= tData.length) {
         tData[index] = /** @type {?} */ ((directiveDef));
-        if (queryName) {
+        if (localNames) {
             ngDevMode && assertNotNull(previousOrParentNode.tNode, 'previousOrParentNode.tNode');
             var /** @type {?} */ tNode_1 = ((((previousOrParentNode)).tNode));
-            (tNode_1.localNames || (tNode_1.localNames = [])).push(queryName, index);
+            tNode_1.localNames = tNode_1.localNames ? tNode_1.localNames.concat(localNames) : localNames;
         }
     }
     var /** @type {?} */ diPublic = ((directiveDef)).diPublic;
@@ -82945,9 +84208,8 @@ function container(index, directiveTypes, template, tagName, attrs, localRefs) {
     });
     var /** @type {?} */ node = createLNode(index, 0 /* Container */, undefined, lContainer);
     if (node.tNode == null) {
-        // TODO(misko): implement queryName caching
-        var /** @type {?} */ queryName = hack_findQueryName(null, localRefs, '');
-        node.tNode = tData[index] = createTNode(tagName || null, attrs || null, [], queryName || null);
+        var /** @type {?} */ localNames = findMatchingLocalNames(null, localRefs, -1, '');
+        node.tNode = tData[index] = createTNode(tagName || null, attrs || null, [], localNames);
     }
     // Containers are added to the current view tree instead of their embedded views
     // because views can be removed and re-inserted.
@@ -82976,9 +84238,11 @@ function containerRefreshStart(index) {
     isParent = true;
     ((previousOrParentNode)).data.nextIndex = 0;
     ngDevMode && assertSame(((previousOrParentNode)).native, undefined, "the container's native element should not have been set yet.");
-    // We need to execute init hooks here so ngOnInit hooks are called in top level views
-    // before they are called in embedded views (for backwards compatibility).
-    executeInitHooks(currentView, currentView.tView, creationMode);
+    if (!checkNoChangesMode) {
+        // We need to execute init hooks here so ngOnInit hooks are called in top level views
+        // before they are called in embedded views (for backwards compatibility).
+        executeInitHooks(currentView, currentView.tView, creationMode);
+    }
 }
 /**
  * Marks the end of the LContainerNode.
@@ -83000,8 +84264,8 @@ function containerRefreshEnd() {
     container.native = undefined;
     ngDevMode && assertNodeType(container, 0 /* Container */);
     var /** @type {?} */ nextIndex = container.data.nextIndex;
+    // remove extra views at the end of the container
     while (nextIndex < container.data.views.length) {
-        // remove extra view.
         removeView(container, nextIndex);
     }
 }
@@ -83020,6 +84284,35 @@ function refreshDynamicChildren() {
     }
 }
 /**
+ * Looks for a view with a given view block id inside a provided LContainer.
+ * Removes views that need to be deleted in the process.
+ *
+ * @param {?} containerNode where to search for views
+ * @param {?} startIdx starting index in the views array to search from
+ * @param {?} viewBlockId exact view block id to look for
+ * @return {?} index of a found view or -1 if not found
+ */
+function scanForView(containerNode, startIdx, viewBlockId) {
+    var /** @type {?} */ views = containerNode.data.views;
+    for (var /** @type {?} */ i = startIdx; i < views.length; i++) {
+        var /** @type {?} */ viewAtPositionId = views[i].data.id;
+        if (viewAtPositionId === viewBlockId) {
+            return views[i];
+        }
+        else if (viewAtPositionId < viewBlockId) {
+            // found a view that should not be at this position - remove
+            removeView(containerNode, i);
+        }
+        else {
+            // found a view with id grater than the one we are searching for
+            // which means that required view doesn't exist and can't be found at
+            // later positions in the views array - stop the search here
+            break;
+        }
+    }
+    return null;
+}
+/**
  * Marks the start of an embedded view.
  *
  * @param {?} viewBlockId The ID of this view
@@ -83029,14 +84322,12 @@ function embeddedViewStart(viewBlockId) {
     var /** @type {?} */ container = ((isParent ? previousOrParentNode : /** @type {?} */ ((previousOrParentNode.parent))));
     ngDevMode && assertNodeType(container, 0 /* Container */);
     var /** @type {?} */ lContainer = container.data;
-    var /** @type {?} */ views = lContainer.views;
-    var /** @type {?} */ existingView = !creationMode && lContainer.nextIndex < views.length && views[lContainer.nextIndex];
-    var /** @type {?} */ viewUpdateMode = existingView && viewBlockId === ((existingView)).data.id;
-    if (viewUpdateMode) {
-        previousOrParentNode = views[lContainer.nextIndex++];
+    var /** @type {?} */ existingViewNode = scanForView(container, lContainer.nextIndex, viewBlockId);
+    if (existingViewNode) {
+        previousOrParentNode = existingViewNode;
         ngDevMode && assertNodeType(previousOrParentNode, 2 /* View */);
         isParent = true;
-        enterView(((existingView)).data, /** @type {?} */ (previousOrParentNode));
+        enterView(((existingViewNode)).data, /** @type {?} */ (existingViewNode));
     }
     else {
         // When we create a new LView, we always reset the state of the instructions.
@@ -83045,9 +84336,8 @@ function embeddedViewStart(viewBlockId) {
             newView.queries = lContainer.queries.enterView(lContainer.nextIndex);
         }
         enterView(newView, createLNode(null, 2 /* View */, null, newView));
-        lContainer.nextIndex++;
     }
-    return !viewUpdateMode;
+    return !existingViewNode;
 }
 /**
  * Initialize the TView (e.g. static data) for the active embedded view.
@@ -83074,26 +84364,26 @@ function getOrCreateEmbeddedTView(viewIndex, parent) {
  * @return {?}
  */
 function embeddedViewEnd() {
+    refreshChildComponents();
     isParent = false;
     var /** @type {?} */ viewNode = previousOrParentNode = /** @type {?} */ (currentView.node);
-    var /** @type {?} */ container = (previousOrParentNode.parent);
-    if (container) {
+    var /** @type {?} */ containerNode = (previousOrParentNode.parent);
+    if (containerNode) {
         ngDevMode && assertNodeType(viewNode, 2 /* View */);
-        ngDevMode && assertNodeType(container, 0 /* Container */);
-        var /** @type {?} */ containerState = container.data;
-        var /** @type {?} */ previousView = containerState.nextIndex <= containerState.views.length ? /** @type {?} */ (containerState.views[containerState.nextIndex - 1]) :
-            null;
-        var /** @type {?} */ viewIdChanged = previousView == null ? true : previousView.data.id !== viewNode.data.id;
-        if (viewIdChanged) {
-            insertView(container, viewNode, containerState.nextIndex - 1);
+        ngDevMode && assertNodeType(containerNode, 0 /* Container */);
+        var /** @type {?} */ lContainer = containerNode.data;
+        if (creationMode) {
+            // it is a new view, insert it into collection of views for a given container
+            insertView(containerNode, viewNode, lContainer.nextIndex);
         }
+        lContainer.nextIndex++;
     }
     leaveView(/** @type {?} */ ((((currentView)).parent)));
     ngDevMode && assertEqual(isParent, false, 'isParent');
     ngDevMode && assertNodeType(previousOrParentNode, 2 /* View */);
 }
 /**
- * Refreshes the directive, triggering init and content hooks.
+ * Refreshes the directive.
  *
  * When it is a component, it also enters the component's view and processes it to update bindings,
  * queries, etc.
@@ -83103,9 +84393,7 @@ function embeddedViewEnd() {
  * @param {?} elementIndex
  * @return {?}
  */
-function directiveRefresh(directiveIndex, elementIndex) {
-    executeInitHooks(currentView, currentView.tView, creationMode);
-    executeContentHooks(currentView, currentView.tView, creationMode);
+function componentRefresh(directiveIndex, elementIndex) {
     var /** @type {?} */ template = ((tData[directiveIndex])).template;
     if (template != null) {
         ngDevMode && assertDataInRange(elementIndex);
@@ -83114,20 +84402,20 @@ function directiveRefresh(directiveIndex, elementIndex) {
         ngDevMode &&
             assertNotNull(element.data, "Component's host node should have an LView attached.");
         var /** @type {?} */ hostView = ((element.data));
-        // Only CheckAlways components or dirty OnPush components should be checked
-        if (hostView.flags & (2 /* CheckAlways */ | 4 /* Dirty */)) {
+        // Only attached CheckAlways components or attached, dirty OnPush components should be checked
+        if (viewAttached(hostView) && hostView.flags & (2 /* CheckAlways */ | 4 /* Dirty */)) {
             ngDevMode && assertDataInRange(directiveIndex);
-            var /** @type {?} */ directive = getDirectiveInstance(data[directiveIndex]);
-            var /** @type {?} */ oldView = enterView(hostView, element);
-            try {
-                template(directive, creationMode);
-            }
-            finally {
-                refreshDynamicChildren();
-                leaveView(oldView);
-            }
+            detectChangesInternal(hostView, element, getDirectiveInstance(data[directiveIndex]));
         }
     }
+}
+/**
+ * Returns a boolean for whether the view is attached
+ * @param {?} view
+ * @return {?}
+ */
+function viewAttached(view) {
+    return (view.flags & 8 /* Attached */) === 8 /* Attached */;
 }
 /**
  * Instruction to distribute projectable nodes among <ng-content> occurrences in a given template.
@@ -83331,24 +84619,70 @@ function markViewDirty(view) {
     }
     currentView.flags |= 4 /* Dirty */;
     ngDevMode && assertNotNull(/** @type {?} */ ((currentView)).context, 'rootContext');
-    scheduleChangeDetection(/** @type {?} */ (((currentView)).context));
+    scheduleTick(/** @type {?} */ (((currentView)).context));
 }
 /**
- * Given a root context, schedules change detection at that root.
+ * Used to schedule change detection on the whole application.
+ *
+ * Unlike `tick`, `scheduleTick` coalesces multiple calls into one change detection run.
+ * It is usually called indirectly by calling `markDirty` when the view needs to be
+ * re-rendered.
+ *
+ * Typically `scheduleTick` uses `requestAnimationFrame` to coalesce multiple
+ * `scheduleTick` requests. The scheduling function can be overridden in
+ * `renderComponent`'s `scheduler` option.
  * @template T
  * @param {?} rootContext
  * @return {?}
  */
-function scheduleChangeDetection(rootContext) {
+function scheduleTick(rootContext) {
     if (rootContext.clean == _CLEAN_PROMISE) {
         var /** @type {?} */ res_1;
         rootContext.clean = new Promise(function (r) { return res_1 = r; });
         rootContext.scheduler(function () {
-            detectChanges(rootContext.component); /** @type {?} */
+            tick(rootContext.component); /** @type {?} */
             ((res_1))(null);
             rootContext.clean = _CLEAN_PROMISE;
         });
     }
+}
+/**
+ * Used to perform change detection on the whole application.
+ *
+ * This is equivalent to `detectChanges`, but invoked on root component. Additionally, `tick`
+ * executes lifecycle hooks and conditionally checks components based on their
+ * `ChangeDetectionStrategy` and dirtiness.
+ *
+ * The preferred way to trigger change detection is to call `markDirty`. `markDirty` internally
+ * schedules `tick` using a scheduler in order to coalesce multiple `markDirty` calls into a
+ * single change detection run. By default, the scheduler is `requestAnimationFrame`, but can
+ * be changed when calling `renderComponent` and providing the `scheduler` option.
+ * @template T
+ * @param {?} component
+ * @return {?}
+ */
+function tick(component) {
+    var /** @type {?} */ rootView = getRootView(component);
+    var /** @type {?} */ rootComponent = ((rootView.context)).component;
+    var /** @type {?} */ hostNode = _getComponentHostLElementNode(rootComponent);
+    ngDevMode && assertNotNull(hostNode.data, 'Component host node should be attached to an LView');
+    renderComponentOrTemplate(hostNode, rootView, rootComponent);
+}
+/**
+ * Retrieve the root view from any component by walking the parent `LView` until
+ * reaching the root `LView`.
+ *
+ * @param {?} component any component
+ * @return {?}
+ */
+function getRootView(component) {
+    ngDevMode && assertNotNull(component, 'component');
+    var /** @type {?} */ lElementNode = _getComponentHostLElementNode(component);
+    var /** @type {?} */ lView = lElementNode.view;
+    while (lView.parent) {
+        lView = lView.parent;
+    }
+    return lView;
 }
 /**
  * Synchronously perform change detection on a component (and possibly its sub-components).
@@ -83368,7 +84702,66 @@ function scheduleChangeDetection(rootContext) {
 function detectChanges(component) {
     var /** @type {?} */ hostNode = _getComponentHostLElementNode(component);
     ngDevMode && assertNotNull(hostNode.data, 'Component host node should be attached to an LView');
-    renderComponentOrTemplate(hostNode, hostNode.view, component);
+    detectChangesInternal(/** @type {?} */ (hostNode.data), hostNode, component);
+}
+/**
+ * Checks the change detector and its children, and throws if any changes are detected.
+ *
+ * This is used in development mode to verify that running change detection doesn't
+ * introduce other changes.
+ * @template T
+ * @param {?} component
+ * @return {?}
+ */
+function checkNoChanges(component) {
+    checkNoChangesMode = true;
+    try {
+        detectChanges(component);
+    }
+    finally {
+        checkNoChangesMode = false;
+    }
+}
+/**
+ * Throws an ExpressionChangedAfterChecked error if checkNoChanges mode is on.
+ * @param {?} oldValue
+ * @param {?} currValue
+ * @return {?}
+ */
+function throwErrorIfNoChangesMode(oldValue, currValue) {
+    if (checkNoChangesMode) {
+        var /** @type {?} */ msg = "ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: '" + oldValue + "'. Current value: '" + currValue + "'.";
+        if (creationMode) {
+            msg +=
+                " It seems like the view has been created after its parent and its children have been dirty checked." +
+                    " Has it been created in a change detection hook ?";
+        }
+        // TODO: include debug context
+        throw new Error(msg);
+    }
+}
+/**
+ * Checks the view of the component provided. Does not gate on dirty checks or execute doCheck.
+ * @template T
+ * @param {?} hostView
+ * @param {?} hostNode
+ * @param {?} component
+ * @return {?}
+ */
+function detectChangesInternal(hostView, hostNode, component) {
+    var /** @type {?} */ componentIndex = hostNode.flags >> 12;
+    var /** @type {?} */ template = ((hostNode.view.tView.data[componentIndex])).template;
+    var /** @type {?} */ oldView = enterView(hostView, hostNode);
+    if (template != null) {
+        try {
+            template(component, creationMode);
+            refreshDynamicChildren();
+            refreshChildComponents();
+        }
+        finally {
+            leaveView(oldView);
+        }
+    }
 }
 /**
  * Mark the component as dirty (needing change detection).
@@ -83419,6 +84812,7 @@ function bind(value) {
     }
     var /** @type {?} */ changed = value !== NO_CHANGE && isDifferent(data[bindingIndex], value);
     if (changed) {
+        throwErrorIfNoChangesMode(data[bindingIndex], value);
         data[bindingIndex] = value;
     }
     bindingIndex++;
@@ -83665,15 +85059,18 @@ function consumeBinding() {
  */
 function bindingUpdated(value) {
     ngDevMode && assertNotEqual(value, NO_CHANGE, 'Incoming value should never be NO_CHANGE.');
-    if (creationMode || isDifferent(data[bindingIndex], value)) {
-        creationMode && initBindings();
-        data[bindingIndex++] = value;
-        return true;
+    if (creationMode) {
+        initBindings();
+    }
+    else if (isDifferent(data[bindingIndex], value)) {
+        throwErrorIfNoChangesMode(data[bindingIndex], value);
     }
     else {
         bindingIndex++;
         return false;
     }
+    data[bindingIndex++] = value;
+    return true;
 }
 /**
  * Updates binding if changed, then returns the latest value.
@@ -83705,6 +85102,12 @@ function bindingUpdated2(exp1, exp2) {
 function bindingUpdated4(exp1, exp2, exp3, exp4) {
     var /** @type {?} */ different = bindingUpdated2(exp1, exp2);
     return bindingUpdated2(exp3, exp4) || different;
+}
+/**
+ * @return {?}
+ */
+function getTView() {
+    return currentView.tView;
 }
 /**
  * @template T
@@ -83768,8 +85171,12 @@ var CLEAN_PROMISE = _CLEAN_PROMISE;
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+/**
+ * @template T
+ */
 var ViewRef$1 = /*@__PURE__*/ (function () {
-    function ViewRef(context) {
+    function ViewRef(_view, context) {
+        this._view = _view;
         this.context = /** @type {?} */ ((context));
     }
     /** @internal */
@@ -83801,46 +85208,527 @@ var ViewRef$1 = /*@__PURE__*/ (function () {
      */
         function (callback) { notImplemented(); };
     /**
+     * Marks a view and all of its ancestors dirty.
+     *
+     * It also triggers change detection by calling `scheduleTick` internally, which coalesces
+     * multiple `markForCheck` calls to into one change detection run.
+     *
+     * This can be used to ensure an {@link ChangeDetectionStrategy#OnPush OnPush} component is
+     * checked when it needs to be re-rendered but the two normal triggers haven't marked it
+     * dirty (i.e. inputs haven't changed and events haven't fired in the view).
+     *
+     * <!-- TODO: Add a link to a chapter on OnPush components -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-kx7rrw))
+     *
+     * ```typescript
+     * @Component({
+     *   selector: 'my-app',
+     *   template: `Number of ticks: {{numberOfTicks}}`
+     *   changeDetection: ChangeDetectionStrategy.OnPush,
+     * })
+     * class AppComponent {
+     *   numberOfTicks = 0;
+     *
+     *   constructor(private ref: ChangeDetectorRef) {
+     *     setInterval(() => {
+     *       this.numberOfTicks++;
+     *       // the following is required, otherwise the view will not be updated
+     *       this.ref.markForCheck();
+     *     }, 1000);
+     *   }
+     * }
+     * ```
+     */
+    /**
+     * Marks a view and all of its ancestors dirty.
+     *
+     * It also triggers change detection by calling `scheduleTick` internally, which coalesces
+     * multiple `markForCheck` calls to into one change detection run.
+     *
+     * This can be used to ensure an {\@link ChangeDetectionStrategy#OnPush OnPush} component is
+     * checked when it needs to be re-rendered but the two normal triggers haven't marked it
+     * dirty (i.e. inputs haven't changed and events haven't fired in the view).
+     *
+     * <!-- TODO: Add a link to a chapter on OnPush components -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-kx7rrw))
+     *
+     * ```typescript
+     * \@Component({
+     *   selector: 'my-app',
+     *   template: `Number of ticks: {{numberOfTicks}}`
+     *   changeDetection: ChangeDetectionStrategy.OnPush,
+     * })
+     * class AppComponent {
+     *   numberOfTicks = 0;
+     *
+     *   constructor(private ref: ChangeDetectorRef) {
+     *     setInterval(() => {
+     *       this.numberOfTicks++;
+     *       // the following is required, otherwise the view will not be updated
+     *       this.ref.markForCheck();
+     *     }, 1000);
+     *   }
+     * }
+     * ```
      * @return {?}
      */
     ViewRef.prototype.markForCheck = /**
+     * Marks a view and all of its ancestors dirty.
+     *
+     * It also triggers change detection by calling `scheduleTick` internally, which coalesces
+     * multiple `markForCheck` calls to into one change detection run.
+     *
+     * This can be used to ensure an {\@link ChangeDetectionStrategy#OnPush OnPush} component is
+     * checked when it needs to be re-rendered but the two normal triggers haven't marked it
+     * dirty (i.e. inputs haven't changed and events haven't fired in the view).
+     *
+     * <!-- TODO: Add a link to a chapter on OnPush components -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-kx7rrw))
+     *
+     * ```typescript
+     * \@Component({
+     *   selector: 'my-app',
+     *   template: `Number of ticks: {{numberOfTicks}}`
+     *   changeDetection: ChangeDetectionStrategy.OnPush,
+     * })
+     * class AppComponent {
+     *   numberOfTicks = 0;
+     *
+     *   constructor(private ref: ChangeDetectorRef) {
+     *     setInterval(() => {
+     *       this.numberOfTicks++;
+     *       // the following is required, otherwise the view will not be updated
+     *       this.ref.markForCheck();
+     *     }, 1000);
+     *   }
+     * }
+     * ```
      * @return {?}
      */
-        function () { notImplemented(); };
+        function () { markViewDirty(this._view); };
     /**
+     * Detaches the view from the change detection tree.
+     *
+     * Detached views will not be checked during change detection runs until they are
+     * re-attached, even if they are dirty. `detach` can be used in combination with
+     * {@link ChangeDetectorRef#detectChanges detectChanges} to implement local change
+     * detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds. We can do that by detaching
+     * the component's change detector and doing a local check every five seconds.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   // in a real application the returned data will be different every time
+     *   get data() {
+     *     return [1,2,3,4,5];
+     *   }
+     * }
+     *
+     * @Component({
+     *   selector: 'giant-list',
+     *   template: `
+     *     <li *ngFor="let d of dataProvider.data">Data {{d}}</li>
+     *   `,
+     * })
+     * class GiantList {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {
+     *     ref.detach();
+     *     setInterval(() => {
+     *       this.ref.detectChanges();
+     *     }, 5000);
+     *   }
+     * }
+     *
+     * @Component({
+     *   selector: 'app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     <giant-list><giant-list>
+     *   `,
+     * })
+     * class App {
+     * }
+     * ```
+     */
+    /**
+     * Detaches the view from the change detection tree.
+     *
+     * Detached views will not be checked during change detection runs until they are
+     * re-attached, even if they are dirty. `detach` can be used in combination with
+     * {\@link ChangeDetectorRef#detectChanges detectChanges} to implement local change
+     * detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds. We can do that by detaching
+     * the component's change detector and doing a local check every five seconds.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   // in a real application the returned data will be different every time
+     *   get data() {
+     *     return [1,2,3,4,5];
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'giant-list',
+     *   template: `
+     *     <li *ngFor="let d of dataProvider.data">Data {{d}}</li>
+     *   `,
+     * })
+     * class GiantList {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {
+     *     ref.detach();
+     *     setInterval(() => {
+     *       this.ref.detectChanges();
+     *     }, 5000);
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     <giant-list><giant-list>
+     *   `,
+     * })
+     * class App {
+     * }
+     * ```
      * @return {?}
      */
     ViewRef.prototype.detach = /**
+     * Detaches the view from the change detection tree.
+     *
+     * Detached views will not be checked during change detection runs until they are
+     * re-attached, even if they are dirty. `detach` can be used in combination with
+     * {\@link ChangeDetectorRef#detectChanges detectChanges} to implement local change
+     * detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds. We can do that by detaching
+     * the component's change detector and doing a local check every five seconds.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   // in a real application the returned data will be different every time
+     *   get data() {
+     *     return [1,2,3,4,5];
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'giant-list',
+     *   template: `
+     *     <li *ngFor="let d of dataProvider.data">Data {{d}}</li>
+     *   `,
+     * })
+     * class GiantList {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {
+     *     ref.detach();
+     *     setInterval(() => {
+     *       this.ref.detectChanges();
+     *     }, 5000);
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     <giant-list><giant-list>
+     *   `,
+     * })
+     * class App {
+     * }
+     * ```
      * @return {?}
      */
-        function () { notImplemented(); };
+        function () { this._view.flags &= ~8 /* Attached */; };
     /**
-     * @return {?}
+     * Re-attaches a view to the change detection tree.
+     *
+     * This can be used to re-attach views that were previously detached from the tree
+     * using {@link ChangeDetectorRef#detach detach}. Views are attached to the tree by default.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-ymgsxw))
+     *
+     * The following example creates a component displaying `live` data. The component will detach
+     * its change detector from the main change detector tree when the component's live property
+     * is set to false.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   data = 1;
+     *
+     *   constructor() {
+     *     setInterval(() => {
+     *       this.data = this.data * 2;
+     *     }, 500);
+     *   }
+     * }
+     *
+     * @Component({
+     *   selector: 'live-data',
+     *   inputs: ['live'],
+     *   template: 'Data: {{dataProvider.data}}'
+     * })
+     * class LiveData {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {}
+     *
+     *   set live(value) {
+     *     if (value) {
+     *       this.ref.reattach();
+     *     } else {
+     *       this.ref.detach();
+     *     }
+     *   }
+     * }
+     *
+     * @Component({
+     *   selector: 'my-app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     Live Update: <input type="checkbox" [(ngModel)]="live">
+     *     <live-data [live]="live"><live-data>
+     *   `,
+     * })
+     * class AppComponent {
+     *   live = true;
+     * }
+     * ```
      */
-    ViewRef.prototype.detectChanges = /**
-     * @return {?}
-     */
-        function () { notImplemented(); };
     /**
-     * @return {?}
-     */
-    ViewRef.prototype.checkNoChanges = /**
-     * @return {?}
-     */
-        function () { notImplemented(); };
-    /**
+     * Re-attaches a view to the change detection tree.
+     *
+     * This can be used to re-attach views that were previously detached from the tree
+     * using {\@link ChangeDetectorRef#detach detach}. Views are attached to the tree by default.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-ymgsxw))
+     *
+     * The following example creates a component displaying `live` data. The component will detach
+     * its change detector from the main change detector tree when the component's live property
+     * is set to false.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   data = 1;
+     *
+     *   constructor() {
+     *     setInterval(() => {
+     *       this.data = this.data * 2;
+     *     }, 500);
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'live-data',
+     *   inputs: ['live'],
+     *   template: 'Data: {{dataProvider.data}}'
+     * })
+     * class LiveData {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {}
+     *
+     *   set live(value) {
+     *     if (value) {
+     *       this.ref.reattach();
+     *     } else {
+     *       this.ref.detach();
+     *     }
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'my-app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     Live Update: <input type="checkbox" [(ngModel)]="live">
+     *     <live-data [live]="live"><live-data>
+     *   `,
+     * })
+     * class AppComponent {
+     *   live = true;
+     * }
+     * ```
      * @return {?}
      */
     ViewRef.prototype.reattach = /**
+     * Re-attaches a view to the change detection tree.
+     *
+     * This can be used to re-attach views that were previously detached from the tree
+     * using {\@link ChangeDetectorRef#detach detach}. Views are attached to the tree by default.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     *
+     * ### Example ([live demo](https://stackblitz.com/edit/angular-ymgsxw))
+     *
+     * The following example creates a component displaying `live` data. The component will detach
+     * its change detector from the main change detector tree when the component's live property
+     * is set to false.
+     *
+     * ```typescript
+     * class DataProvider {
+     *   data = 1;
+     *
+     *   constructor() {
+     *     setInterval(() => {
+     *       this.data = this.data * 2;
+     *     }, 500);
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'live-data',
+     *   inputs: ['live'],
+     *   template: 'Data: {{dataProvider.data}}'
+     * })
+     * class LiveData {
+     *   constructor(private ref: ChangeDetectorRef, private dataProvider: DataProvider) {}
+     *
+     *   set live(value) {
+     *     if (value) {
+     *       this.ref.reattach();
+     *     } else {
+     *       this.ref.detach();
+     *     }
+     *   }
+     * }
+     *
+     * \@Component({
+     *   selector: 'my-app',
+     *   providers: [DataProvider],
+     *   template: `
+     *     Live Update: <input type="checkbox" [(ngModel)]="live">
+     *     <live-data [live]="live"><live-data>
+     *   `,
+     * })
+     * class AppComponent {
+     *   live = true;
+     * }
+     * ```
      * @return {?}
      */
-        function () { notImplemented(); };
+        function () { this._view.flags |= 8 /* Attached */; };
+    /**
+     * Checks the view and its children.
+     *
+     * This can also be used in combination with {@link ChangeDetectorRef#detach detach} to implement
+     * local change detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine, the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds.
+     *
+     * We can do that by detaching the component's change detector and doing a local change detection
+     * check every five seconds.
+     *
+     * See {@link ChangeDetectorRef#detach detach} for more information.
+     */
+    /**
+     * Checks the view and its children.
+     *
+     * This can also be used in combination with {\@link ChangeDetectorRef#detach detach} to implement
+     * local change detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine, the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds.
+     *
+     * We can do that by detaching the component's change detector and doing a local change detection
+     * check every five seconds.
+     *
+     * See {\@link ChangeDetectorRef#detach detach} for more information.
+     * @return {?}
+     */
+    ViewRef.prototype.detectChanges = /**
+     * Checks the view and its children.
+     *
+     * This can also be used in combination with {\@link ChangeDetectorRef#detach detach} to implement
+     * local change detection checks.
+     *
+     * <!-- TODO: Add a link to a chapter on detach/reattach/local digest -->
+     * <!-- TODO: Add a live demo once ref.detectChanges is merged into master -->
+     *
+     * ### Example
+     *
+     * The following example defines a component with a large list of readonly data.
+     * Imagine, the data changes constantly, many times per second. For performance reasons,
+     * we want to check and update the list every five seconds.
+     *
+     * We can do that by detaching the component's change detector and doing a local change detection
+     * check every five seconds.
+     *
+     * See {\@link ChangeDetectorRef#detach detach} for more information.
+     * @return {?}
+     */
+        function () { detectChanges(this.context); };
+    /**
+     * Checks the change detector and its children, and throws if any changes are detected.
+     *
+     * This is used in development mode to verify that running change detection doesn't
+     * introduce other changes.
+     */
+    /**
+     * Checks the change detector and its children, and throws if any changes are detected.
+     *
+     * This is used in development mode to verify that running change detection doesn't
+     * introduce other changes.
+     * @return {?}
+     */
+    ViewRef.prototype.checkNoChanges = /**
+     * Checks the change detector and its children, and throws if any changes are detected.
+     *
+     * This is used in development mode to verify that running change detection doesn't
+     * introduce other changes.
+     * @return {?}
+     */
+        function () { checkNoChanges(this.context); };
     return ViewRef;
 }());
+/**
+ * @template T
+ */
 var EmbeddedViewRef$1 = /*@__PURE__*/ (function (_super) {
     Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__extends"])(EmbeddedViewRef, _super);
     function EmbeddedViewRef(viewNode, template, context) {
-        var _this = _super.call(this, context) || this;
+        var _this = _super.call(this, viewNode.data, context) || this;
         _this._lViewNode = viewNode;
         return _this;
     }
@@ -83850,16 +85738,18 @@ var EmbeddedViewRef$1 = /*@__PURE__*/ (function (_super) {
  * Creates a ViewRef bundled with destroy functionality.
  *
  * @template T
+ * @param {?} view
  * @param {?} context The context for this view
  * @return {?} The ViewRef
  */
-function createViewRef(context) {
+function createViewRef(view, context) {
     // TODO: add detectChanges back in when implementing ChangeDetectorRef.detectChanges
-    return addDestroyable(new ViewRef$1(context));
+    return addDestroyable(new ViewRef$1(view, context));
 }
 /**
  * Interface for destroy logic. Implemented by addDestroyable.
  * @record
+ * @template T
  */
 /**
  * Decorates an object with destroy logic (implementing the DestroyRef interface)
@@ -83939,18 +85829,36 @@ function renderComponent(componentType, opts) {
         // Create element node at index 0 in data array
         var /** @type {?} */ elementNode = hostElement(hostNode, componentDef);
         // Create directive instance with n() and store at index 1 in data array (el is 0)
-        var /** @type {?} */ instance = componentDef.n();
         component = rootContext.component =
-            getDirectiveInstance(directiveCreate(1, instance, componentDef));
-        initChangeDetectorIfExisting(elementNode.nodeInjector, instance);
+            getDirectiveInstance(directiveCreate(1, componentDef.n(), componentDef));
+        initChangeDetectorIfExisting(elementNode.nodeInjector, component);
     }
     finally {
-        leaveView(oldView);
+        // We must not use leaveView here because it will set creationMode to false too early,
+        // causing init-only hooks not to run. The detectChanges call below will execute
+        // leaveView at the appropriate time in the lifecycle.
+        enterView(oldView, null);
     }
-    opts.features && opts.features.forEach(function (feature) { return feature(component, componentDef); });
-    detectChanges(component);
+    opts.hostFeatures && opts.hostFeatures.forEach(function (feature) { return feature(component, componentDef); });
+    tick(component);
     return component;
 }
+/**
+ * Used to enable lifecycle hooks on the root component.
+ *
+ * Include this feature when calling `renderComponent` if the root component
+ * you are rendering has lifecycle hooks defined. Otherwise, the hooks won't
+ * be called properly.
+ *
+ * Example:
+ *
+ * ```
+ * renderComponent(AppComponent, {features: [RootLifecycleHooks]});
+ * ```
+ * @param {?} component
+ * @param {?} def
+ * @return {?}
+ */
 /**
  * Retrieve the host element of the component.
  *
@@ -84010,7 +85918,7 @@ var NG_ELEMENT_ID = '__NG_ELEMENT_ID__';
  * directives that will share slots, and thus, the fewer false positives when checking for
  * the existence of a directive.
  */
-var BLOOM_SIZE = 128;
+var BLOOM_SIZE = 256;
 /**
  * Counter used to generate unique IDs for directives.
  */
@@ -84030,9 +85938,9 @@ function bloomAdd(injector, type) {
     if (id == null) {
         id = ((type))[NG_ELEMENT_ID] = nextNgElementId++;
     }
-    // We only have BLOOM_SIZE (128) slots in our bloom filter (4 buckets * 32 bits each),
-    // so all unique IDs must be modulo-ed into a number from 0 - 127 to fit into the filter.
-    // This means that after 128, some directives will share slots, leading to some false positives
+    // We only have BLOOM_SIZE (256) slots in our bloom filter (8 buckets * 32 bits each),
+    // so all unique IDs must be modulo-ed into a number from 0 - 255 to fit into the filter.
+    // This means that after 255, some directives will share slots, leading to some false positives
     // when checking for a directive's presence.
     var /** @type {?} */ bloomBit = id % BLOOM_SIZE;
     // Create a mask that targets the specific bit associated with the directive.
@@ -84040,23 +85948,15 @@ function bloomAdd(injector, type) {
     // to bit positions 0 - 31 in a 32 bit integer.
     var /** @type {?} */ mask = 1 << bloomBit;
     // Use the raw bloomBit number to determine which bloom filter bucket we should check
-    // e.g: bf0 = [0 - 31], bf1 = [32 - 63], bf2 = [64 - 95], bf3 = [96 - 127]
-    if (bloomBit < 64) {
-        if (bloomBit < 32) {
-            // Then use the mask to flip on the bit (0-31) associated with the directive in that bucket
-            injector.bf0 |= mask;
-        }
-        else {
-            injector.bf1 |= mask;
-        }
+    // e.g: bf0 = [0 - 31], bf1 = [32 - 63], bf2 = [64 - 95], bf3 = [96 - 127], etc
+    if (bloomBit < 128) {
+        // Then use the mask to flip on the bit (0-31) associated with the directive in that bucket
+        bloomBit < 64 ? (bloomBit < 32 ? (injector.bf0 |= mask) : (injector.bf1 |= mask)) :
+            (bloomBit < 96 ? (injector.bf2 |= mask) : (injector.bf3 |= mask));
     }
     else {
-        if (bloomBit < 96) {
-            injector.bf2 |= mask;
-        }
-        else {
-            injector.bf3 |= mask;
-        }
+        bloomBit < 192 ? (bloomBit < 160 ? (injector.bf4 |= mask) : (injector.bf5 |= mask)) :
+            (bloomBit < 224 ? (injector.bf6 |= mask) : (injector.bf7 |= mask));
     }
 }
 /**
@@ -84085,10 +85985,18 @@ function getOrCreateNodeInjectorForNode(node) {
         bf1: 0,
         bf2: 0,
         bf3: 0,
+        bf4: 0,
+        bf5: 0,
+        bf6: 0,
+        bf7: 0,
         cbf0: parentInjector == null ? 0 : parentInjector.cbf0 | parentInjector.bf0,
         cbf1: parentInjector == null ? 0 : parentInjector.cbf1 | parentInjector.bf1,
         cbf2: parentInjector == null ? 0 : parentInjector.cbf2 | parentInjector.bf2,
         cbf3: parentInjector == null ? 0 : parentInjector.cbf3 | parentInjector.bf3,
+        cbf4: parentInjector == null ? 0 : parentInjector.cbf4 | parentInjector.bf4,
+        cbf5: parentInjector == null ? 0 : parentInjector.cbf5 | parentInjector.bf5,
+        cbf6: parentInjector == null ? 0 : parentInjector.cbf6 | parentInjector.bf6,
+        cbf7: parentInjector == null ? 0 : parentInjector.cbf7 | parentInjector.bf7,
         injector: null,
         templateRef: null,
         viewContainerRef: null,
@@ -84126,7 +86034,7 @@ function diPublic(def) {
     diPublicInInjector(getOrCreateNodeInjector(), def);
 }
 /**
- * Searches for an instance of the given directive type up the injector tree and returns
+ * Searches for an instance of the given type up the injector tree and returns
  * that instance if found.
  *
  * If not found, it will propagate up to the next parent injector until the token
@@ -84139,9 +86047,12 @@ function diPublic(def) {
  *
  *   static ngDirectiveDef = defineDirective({
  *     type: SomeDirective,
- *     factory: () => new SomeDirective(inject(DirectiveA))
+ *     factory: () => new SomeDirective(directiveInject(DirectiveA))
  *   });
  * }
+ *
+ * NOTE: use `directiveInject` with `\@Directive`, `\@Component`, and `\@Pipe`. For
+ * all other injection use `inject` which does not walk the DOM render tree.
  *
  * @template T
  * @param {?} token The directive type to search for
@@ -84149,7 +86060,7 @@ function diPublic(def) {
  * @param {?=} defaultValue
  * @return {?} The instance found
  */
-function inject$1(token, flags, defaultValue) {
+function directiveInject(token, flags, defaultValue) {
     return getOrCreateInjectable(getOrCreateNodeInjector(), token, flags, defaultValue);
 }
 /**
@@ -84251,7 +86162,7 @@ function getOrCreateChangeDetectorRef(di, context) {
     }
     else if ((currentNode.flags & 3 /* TYPE_MASK */) === 3 /* Element */) {
         // if it's an element node with data, it's a component and context will be set later
-        return di.changeDetectorRef = createViewRef(context);
+        return di.changeDetectorRef = createViewRef(/** @type {?} */ (currentNode.data), context);
     }
     return /** @type {?} */ ((null));
 }
@@ -84264,8 +86175,9 @@ function getOrCreateHostChangeDetector(currentNode) {
     var /** @type {?} */ hostNode = getClosestComponentAncestor(currentNode);
     var /** @type {?} */ hostInjector = hostNode.nodeInjector;
     var /** @type {?} */ existingRef = hostInjector && hostInjector.changeDetectorRef;
-    return existingRef ? existingRef :
-        createViewRef(hostNode.view.data[hostNode.flags >> 12 /* INDX_SHIFT */]);
+    return existingRef ?
+        existingRef :
+        createViewRef(/** @type {?} */ (hostNode.data), hostNode.view.data[hostNode.flags >> 12 /* INDX_SHIFT */]);
 }
 /**
  * If the node is an embedded view, traverses up the view tree to return the closest
@@ -84398,26 +86310,42 @@ function bloomFindPossibleInjector(startInjector, bloomBit) {
     // match.
     var /** @type {?} */ injector = startInjector;
     while (injector) {
-        // Our bloom filter size is 128 bits, which is four 32-bit bloom filter buckets:
-        // bf0 = [0 - 31], bf1 = [32 - 63], bf2 = [64 - 95], bf3 = [96 - 127]
+        // Our bloom filter size is 256 bits, which is eight 32-bit bloom filter buckets:
+        // bf0 = [0 - 31], bf1 = [32 - 63], bf2 = [64 - 95], bf3 = [96 - 127], etc.
         // Get the bloom filter value from the appropriate bucket based on the directive's bloomBit.
-        var /** @type {?} */ value = bloomBit < 64 ? (bloomBit < 32 ? injector.bf0 : injector.bf1) :
-            (bloomBit < 96 ? injector.bf2 : injector.bf3);
+        var /** @type {?} */ value = void 0;
+        if (bloomBit < 128) {
+            value = bloomBit < 64 ? (bloomBit < 32 ? injector.bf0 : injector.bf1) :
+                (bloomBit < 96 ? injector.bf2 : injector.bf3);
+        }
+        else {
+            value = bloomBit < 192 ? (bloomBit < 160 ? injector.bf4 : injector.bf5) :
+                (bloomBit < 224 ? injector.bf6 : injector.bf7);
+        }
         // If the bloom filter value has the bit corresponding to the directive's bloomBit flipped on,
         // this injector is a potential match.
         if ((value & mask) === mask) {
             return injector;
         }
         // If the current injector does not have the directive, check the bloom filters for the ancestor
-        // injectors (cbf0 - cbf3). These filters capture *all* ancestor injectors.
-        value = bloomBit < 64 ? (bloomBit < 32 ? injector.cbf0 : injector.cbf1) :
-            (bloomBit < 96 ? injector.cbf2 : injector.cbf3);
+        // injectors (cbf0 - cbf7). These filters capture *all* ancestor injectors.
+        if (bloomBit < 128) {
+            value = bloomBit < 64 ? (bloomBit < 32 ? injector.cbf0 : injector.cbf1) :
+                (bloomBit < 96 ? injector.cbf2 : injector.cbf3);
+        }
+        else {
+            value = bloomBit < 192 ? (bloomBit < 160 ? injector.cbf4 : injector.cbf5) :
+                (bloomBit < 224 ? injector.cbf6 : injector.cbf7);
+        }
         // If the ancestor bloom filter value has the bit corresponding to the directive, traverse up to
         // find the specific injector. If the ancestor bloom filter does not have the bit, we can abort.
         injector = (value & mask) ? injector.parent : null;
     }
     return null;
 }
+/**
+ * @template T
+ */
 var ReadFromInjectorFn = /*@__PURE__*/ (function () {
     function ReadFromInjectorFn(read) {
         this.read = read;
@@ -84556,6 +86484,14 @@ var ViewContainerRef$1 = /*@__PURE__*/ (function () {
             }
             var /** @type {?} */ lView = ((viewRef))._lViewNode;
             insertView(this._node, lView, index);
+            // TODO(pk): this is a temporary index adjustment so imperativelly inserted (through
+            // ViewContainerRef) views
+            // are not removed in the containerRefreshEnd instruction.
+            // The final fix will consist of creating a dedicated container node for views inserted through
+            // ViewContainerRef.
+            // Such container should not be trimmed as it is the case in the containerRefreshEnd
+            // instruction.
+            this._node.data.nextIndex = this._node.data.views.length;
             // If the view is dynamic (has a template), it needs to be counted both at the container
             // level and at the node above the container.
             if (lView.data.template !== null) {
@@ -84625,6 +86561,9 @@ function getOrCreateTemplateRef(di) {
     var /** @type {?} */ data = ((di.node)).data;
     return di.templateRef || (di.templateRef = new TemplateRef$1(getOrCreateElementRef(di), /** @type {?} */ ((data.template)), getRenderer()));
 }
+/**
+ * @template T
+ */
 var TemplateRef$1 = /*@__PURE__*/ (function () {
     function TemplateRef(elementRef, template, _renderer) {
         this._renderer = _renderer;
@@ -84685,9 +86624,7 @@ function defineComponent(componentDefinition) {
         h: componentDefinition.hostBindings || noop$1,
         attributes: componentDefinition.attributes || null,
         inputs: invertObject(componentDefinition.inputs),
-        inputsPropertyName: componentDefinition.inputsPropertyName || null,
         outputs: invertObject(componentDefinition.outputs),
-        methods: invertObject(componentDefinition.methods),
         rendererType: resolveRendererType2(componentDefinition.rendererType) || null,
         exportAs: componentDefinition.exportAs,
         onInit: type.prototype.ngOnInit || null,
@@ -84706,50 +86643,70 @@ function defineComponent(componentDefinition) {
 }
 var PRIVATE_PREFIX = '__ngOnChanges_';
 /**
- * @param {?} definition
- * @return {?}
+ * Creates an NgOnChangesFeature function for a component's features list.
+ *
+ * It accepts an optional map of minified input property names to original property names,
+ * if any input properties have a public alias.
+ *
+ * The NgOnChangesFeature function that is returned decorates a component with support for
+ * the ngOnChanges lifecycle hook, so it should be included in any component that implements
+ * that hook.
+ *
+ * Example usage:
+ *
+ * ```
+ * static ngComponentDef = defineComponent({
+ *   ...
+ *   inputs: {name: 'publicName'},
+ *   features: [NgOnChangesFeature({name: 'name'})]
+ * });
+ * ```
+ *
+ * @param {?=} inputPropertyNames Map of input property names, if they are aliased
+ * @return {?} DirectiveDefFeature
  */
-function NgOnChangesFeature(definition) {
-    var /** @type {?} */ inputs = definition.inputs;
-    var /** @type {?} */ proto = definition.type.prototype;
-    var /** @type {?} */ inputsPropertyName = definition.inputsPropertyName;
-    // Place where we will store SimpleChanges if there is a change
-    Object.defineProperty(proto, PRIVATE_PREFIX, { value: undefined, writable: true });
-    var _loop_1 = function (pubKey) {
-        var /** @type {?} */ minKey = inputs[pubKey];
-        var /** @type {?} */ propertyName = inputsPropertyName && inputsPropertyName[minKey] || pubKey;
-        var /** @type {?} */ privateMinKey = PRIVATE_PREFIX + minKey;
-        // Create a place where the actual value will be stored and make it non-enumerable
-        Object.defineProperty(proto, privateMinKey, { value: undefined, writable: true });
-        var /** @type {?} */ existingDesc = Object.getOwnPropertyDescriptor(proto, minKey);
-        // create a getter and setter for property
-        Object.defineProperty(proto, minKey, {
-            get: function () {
-                return (existingDesc && existingDesc.get) ? existingDesc.get.call(this) :
-                    this[privateMinKey];
-            },
-            set: function (value) {
-                var /** @type {?} */ simpleChanges = this[PRIVATE_PREFIX];
-                var /** @type {?} */ isFirstChange = simpleChanges === undefined;
-                if (simpleChanges == null) {
-                    simpleChanges = this[PRIVATE_PREFIX] = {};
+function NgOnChangesFeature(inputPropertyNames) {
+    return function (definition) {
+        var /** @type {?} */ inputs = definition.inputs;
+        var /** @type {?} */ proto = definition.type.prototype;
+        // Place where we will store SimpleChanges if there is a change
+        Object.defineProperty(proto, PRIVATE_PREFIX, { value: undefined, writable: true });
+        var _loop_1 = function (pubKey) {
+            var /** @type {?} */ minKey = inputs[pubKey];
+            var /** @type {?} */ propertyName = inputPropertyNames && inputPropertyNames[minKey] || pubKey;
+            var /** @type {?} */ privateMinKey = PRIVATE_PREFIX + minKey;
+            // Create a place where the actual value will be stored and make it non-enumerable
+            Object.defineProperty(proto, privateMinKey, { value: undefined, writable: true });
+            var /** @type {?} */ existingDesc = Object.getOwnPropertyDescriptor(proto, minKey);
+            // create a getter and setter for property
+            Object.defineProperty(proto, minKey, {
+                get: function () {
+                    return (existingDesc && existingDesc.get) ? existingDesc.get.call(this) :
+                        this[privateMinKey];
+                },
+                set: function (value) {
+                    var /** @type {?} */ simpleChanges = this[PRIVATE_PREFIX];
+                    var /** @type {?} */ isFirstChange = simpleChanges === undefined;
+                    if (simpleChanges == null) {
+                        simpleChanges = this[PRIVATE_PREFIX] = {};
+                    }
+                    simpleChanges[propertyName] = new SimpleChange(this[privateMinKey], value, isFirstChange);
+                    (existingDesc && existingDesc.set) ? existingDesc.set.call(this, value) :
+                        this[privateMinKey] = value;
                 }
-                simpleChanges[propertyName] = new SimpleChange(this[privateMinKey], value, isFirstChange);
-                (existingDesc && existingDesc.set) ? existingDesc.set.call(this, value) :
-                    this[privateMinKey] = value;
-            }
-        });
+            });
+        };
+        for (var /** @type {?} */ pubKey in inputs) {
+            _loop_1(pubKey);
+        }
+        // If an onInit hook is defined, it will need to wrap the ngOnChanges call
+        // so the call order is changes-init-check in creation mode. In subsequent
+        // change detection runs, only the check wrapper will be called.
+        if (definition.onInit != null) {
+            definition.onInit = onChangesWrapper(definition.onInit);
+        }
+        definition.doCheck = onChangesWrapper(definition.doCheck);
     };
-    for (var /** @type {?} */ pubKey in inputs) {
-        _loop_1(pubKey);
-    }
-    // If an onInit hook is defined, it will need to wrap the ngOnChanges call
-    // so the call order is changes-init-check in creation mode. In subsequent
-    // change detection runs, only the check wrapper will be called.
-    if (definition.onInit != null) {
-        definition.onInit = onChangesWrapper(definition.onInit);
-    }
-    definition.doCheck = onChangesWrapper(definition.doCheck);
     /**
      * @param {?} delegateHook
      * @return {?}
@@ -84825,7 +86782,204 @@ var defineDirective = (defineComponent);
  */
 function definePipe(_a) {
     var type = _a.type, factory = _a.factory, pure = _a.pure;
-    throw new Error('TODO: implement!');
+    return /** @type {?} */ ({
+        n: factory,
+        pure: pure !== false,
+        onDestroy: type.prototype.ngOnDestroy || null
+    });
+}
+/**
+ * @fileoverview added by tsickle
+ * @suppress {checkTypes} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google Inc. All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * If the value hasn't been saved, calls the pure function to store and return the
+ * value. If it has been saved, returns the saved value.
+ *
+ * @template T
+ * @param {?} pureFn Function that returns a value
+ * @param {?=} thisArg
+ * @return {?} value
+ */
+function pureFunction0(pureFn, thisArg) {
+    return getCreationMode() ? checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg) : pureFn()) :
+        consumeBinding();
+}
+/**
+ * If the value of the provided exp has changed, calls the pure function to return
+ * an updated value. Or if the value has not changed, returns cached value.
+ *
+ * @param {?} pureFn Function that returns an updated value
+ * @param {?} exp Updated expression value
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction1(pureFn, exp, thisArg) {
+    return bindingUpdated(exp) ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp) : pureFn(exp)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction2(pureFn, exp1, exp2, thisArg) {
+    return bindingUpdated2(exp1, exp2) ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2) : pureFn(exp1, exp2)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction3(pureFn, exp1, exp2, exp3, thisArg) {
+    var /** @type {?} */ different = bindingUpdated2(exp1, exp2);
+    return bindingUpdated(exp3) || different ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3) : pureFn(exp1, exp2, exp3)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?} exp4
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction4(pureFn, exp1, exp2, exp3, exp4, thisArg) {
+    return bindingUpdated4(exp1, exp2, exp3, exp4) ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3, exp4) : pureFn(exp1, exp2, exp3, exp4)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?} exp4
+ * @param {?} exp5
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction5(pureFn, exp1, exp2, exp3, exp4, exp5, thisArg) {
+    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
+    return bindingUpdated(exp5) || different ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3, exp4, exp5) :
+            pureFn(exp1, exp2, exp3, exp4, exp5)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?} exp4
+ * @param {?} exp5
+ * @param {?} exp6
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction6(pureFn, exp1, exp2, exp3, exp4, exp5, exp6, thisArg) {
+    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
+    return bindingUpdated2(exp5, exp6) || different ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3, exp4, exp5, exp6) :
+            pureFn(exp1, exp2, exp3, exp4, exp5, exp6)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?} exp4
+ * @param {?} exp5
+ * @param {?} exp6
+ * @param {?} exp7
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction7(pureFn, exp1, exp2, exp3, exp4, exp5, exp6, exp7, thisArg) {
+    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
+    different = bindingUpdated2(exp5, exp6) || different;
+    return bindingUpdated(exp7) || different ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3, exp4, exp5, exp6, exp7) :
+            pureFn(exp1, exp2, exp3, exp4, exp5, exp6, exp7)) :
+        consumeBinding();
+}
+/**
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn
+ * @param {?} exp1
+ * @param {?} exp2
+ * @param {?} exp3
+ * @param {?} exp4
+ * @param {?} exp5
+ * @param {?} exp6
+ * @param {?} exp7
+ * @param {?} exp8
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunction8(pureFn, exp1, exp2, exp3, exp4, exp5, exp6, exp7, exp8, thisArg) {
+    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
+    return bindingUpdated4(exp5, exp6, exp7, exp8) || different ?
+        checkAndUpdateBinding$1(thisArg ? pureFn.call(thisArg, exp1, exp2, exp3, exp4, exp5, exp6, exp7, exp8) :
+            pureFn(exp1, exp2, exp3, exp4, exp5, exp6, exp7, exp8)) :
+        consumeBinding();
+}
+/**
+ * pureFunction instruction that can support any number of bindings.
+ *
+ * If the value of any provided exp has changed, calls the pure function to return
+ * an updated value. Or if no values have changed, returns cached value.
+ *
+ * @param {?} pureFn A pure function that takes binding values and builds an object or array
+ * containing those values.
+ * @param {?} exps
+ * @param {?=} thisArg
+ * @return {?} Updated value
+ */
+function pureFunctionV(pureFn, exps, thisArg) {
+    var /** @type {?} */ different = false;
+    for (var /** @type {?} */ i = 0; i < exps.length; i++) {
+        bindingUpdated(exps[i]) && (different = true);
+    }
+    return different ? checkAndUpdateBinding$1(pureFn.apply(thisArg, exps)) : consumeBinding();
 }
 /**
  * @fileoverview added by tsickle
@@ -84844,11 +86998,20 @@ function definePipe(_a) {
  * @template T
  * @param {?} index Pipe index where the pipe will be stored.
  * @param {?} pipeDef Pipe definition object for registering life cycle hooks.
- * @param {?} pipe A Pipe instance.
- * @return {?}
+ * @param {?=} firstInstance (optional) The first instance of the pipe that can be reused for pure pipes.
+ * @return {?} T the instance of the pipe.
  */
-function pipe(index, pipeDef, pipe) {
-    throw new Error('TODO: implement!');
+function pipe(index, pipeDef, firstInstance) {
+    var /** @type {?} */ tView = getTView();
+    if (tView.firstTemplatePass) {
+        tView.data[index] = pipeDef;
+        if (pipeDef.onDestroy != null) {
+            (tView.destroyHooks || (tView.destroyHooks = [])).push(index, pipeDef.onDestroy);
+        }
+    }
+    var /** @type {?} */ pipeInstance = pipeDef.pure && firstInstance ? firstInstance : pipeDef.n();
+    store(index, pipeInstance);
+    return pipeInstance;
 }
 /**
  * Invokes a pipe with 1 arguments.
@@ -84861,7 +87024,9 @@ function pipe(index, pipeDef, pipe) {
  * @return {?}
  */
 function pipeBind1(index, v1) {
-    throw new Error('TODO: implement!');
+    var /** @type {?} */ pipeInstance = load(index);
+    return isPure(index) ? pureFunction1(pipeInstance.transform, v1, pipeInstance) :
+        pipeInstance.transform(v1);
 }
 /**
  * Invokes a pipe with 2 arguments.
@@ -84875,7 +87040,9 @@ function pipeBind1(index, v1) {
  * @return {?}
  */
 function pipeBind2(index, v1, v2) {
-    throw new Error('TODO: implement!');
+    var /** @type {?} */ pipeInstance = load(index);
+    return isPure(index) ? pureFunction2(pipeInstance.transform, v1, v2, pipeInstance) :
+        pipeInstance.transform(v1, v2);
 }
 /**
  * Invokes a pipe with 3 arguments.
@@ -84890,7 +87057,9 @@ function pipeBind2(index, v1, v2) {
  * @return {?}
  */
 function pipeBind3(index, v1, v2, v3) {
-    throw new Error('TODO: implement!');
+    var /** @type {?} */ pipeInstance = load(index);
+    return isPure(index) ? pureFunction3(pipeInstance.transform.bind(pipeInstance), v1, v2, v3) :
+        pipeInstance.transform(v1, v2, v3);
 }
 /**
  * Invokes a pipe with 4 arguments.
@@ -84906,7 +87075,9 @@ function pipeBind3(index, v1, v2, v3) {
  * @return {?}
  */
 function pipeBind4(index, v1, v2, v3, v4) {
-    throw new Error('TODO: implement!');
+    var /** @type {?} */ pipeInstance = load(index);
+    return isPure(index) ? pureFunction4(pipeInstance.transform, v1, v2, v3, v4, pipeInstance) :
+        pipeInstance.transform(v1, v2, v3, v4);
 }
 /**
  * Invokes a pipe with variable number of arguments.
@@ -84919,7 +87090,16 @@ function pipeBind4(index, v1, v2, v3, v4) {
  * @return {?}
  */
 function pipeBindV(index, values) {
-    throw new Error('TODO: implement!');
+    var /** @type {?} */ pipeInstance = load(index);
+    return isPure(index) ? pureFunctionV(pipeInstance.transform, values, pipeInstance) :
+        pipeInstance.transform.apply(pipeInstance, values);
+}
+/**
+ * @param {?} index
+ * @return {?}
+ */
+function isPure(index) {
+    return ((getTView().data[index])).pure;
 }
 /**
  * @fileoverview added by tsickle
@@ -84933,30 +87113,74 @@ function pipeBindV(index, values) {
  * found in the LICENSE file at https://angular.io/license
  */
 /**
+ * A subclass of `Type` which has a static `ngComponentDef`:`ComponentDef` field making it
+ * consumable for rendering.
  * @record
+ * @template T
  */
 /**
+ * A subclass of `Type` which has a static `ngDirectiveDef`:`DirectiveDef` field making it
+ * consumable for rendering.
  * @record
+ * @template T
  */
 /**
+ * A subclass of `Type` which has a static `ngPipeDef`:`PipeDef` field making it
+ * consumable for rendering.
  * @record
+ * @template T
  */
 /**
- * `DirectiveDef` is a compiled version of the Directive used by the renderer instructions.
- * @record
- */
-/**
- * @record
- */
-/**
+ * Runtime link information for Directives.
  *
+ * This is internal data structure used by the render to link
+ * directives into templates.
+ *
+ * NOTE: Always use `defineDirective` function to create this object,
+ * never create the object directly since the shape of this object
+ * can change between versions.
+ *
+ * See: {\@link defineDirective}
  * @record
+ * @template T
  */
 /**
+ * Runtime link information for Components.
+ *
+ * This is internal data structure used by the render to link
+ * components into templates.
+ *
+ * NOTE: Always use `defineComponent` function to create this object,
+ * never create the object directly since the shape of this object
+ * can change between versions.
+ *
+ * See: {\@link defineComponent}
  * @record
+ * @template T
  */
 /**
+ * Runtime link information for Pipes.
+ *
+ * This is internal data structure used by the renderer to link
+ * pipes into templates.
+ *
+ * NOTE: Always use `definePipe` function to create this object,
+ * never create the object directly since the shape of this object
+ * can change between versions.
+ *
+ * See: {\@link definePipe}
  * @record
+ * @template T
+ */
+/**
+ * Arguments for `defineDirective`
+ * @record
+ * @template T
+ */
+/**
+ * Arguments for `defineComponent`.
+ * @record
+ * @template T
  */
 // Note: This hack is necessary so we don't erroneously get a circular dependency
 // failure based on types.
@@ -85008,6 +87232,7 @@ function pipeBindV(index, values) {
  * A predicate which determines if a given element/directive should be included in the query
  * results.
  * @record
+ * @template T
  */
 /**
  * An object representing a query, which is a combination of:
@@ -85015,6 +87240,7 @@ function pipeBindV(index, values) {
  * - values collected based on a predicate
  * - `QueryList` to which collected values should be reported
  * @record
+ * @template T
  */
 var LQueries_ = /*@__PURE__*/ (function () {
     function LQueries_(deep) {
@@ -85278,6 +87504,9 @@ function createQuery$1(previous, queryList, predicate, read) {
         values: (((queryList)))._valuesTree
     };
 }
+/**
+ * @template T
+ */
 var QueryList_ = /*@__PURE__*/ (function () {
     function QueryList_() {
         this.dirty = true;
@@ -85540,168 +87769,6 @@ function queryRefresh(queryList) {
  * found in the LICENSE file at https://angular.io/license
  */
 /**
- * If the value hasn't been saved, calls the pure function to store and return the
- * value. If it has been saved, returns the saved value.
- *
- * @template T
- * @param {?} pureFn Function that returns a value
- * @return {?} value
- */
-function pureFunction0(pureFn) {
-    return getCreationMode() ? checkAndUpdateBinding$1(pureFn()) : consumeBinding();
-}
-/**
- * If the value of the provided exp has changed, calls the pure function to return
- * an updated value. Or if the value has not changed, returns cached value.
- *
- * @param {?} pureFn Function that returns an updated value
- * @param {?} exp Updated expression value
- * @return {?} Updated value
- */
-function pureFunction1(pureFn, exp) {
-    return bindingUpdated(exp) ? checkAndUpdateBinding$1(pureFn(exp)) : consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @return {?} Updated value
- */
-function pureFunction2(pureFn, exp1, exp2) {
-    return bindingUpdated2(exp1, exp2) ? checkAndUpdateBinding$1(pureFn(exp1, exp2)) : consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @return {?} Updated value
- */
-function pureFunction3(pureFn, exp1, exp2, exp3) {
-    var /** @type {?} */ different = bindingUpdated2(exp1, exp2);
-    return bindingUpdated(exp3) || different ? checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3)) :
-        consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @param {?} exp4
- * @return {?} Updated value
- */
-function pureFunction4(pureFn, exp1, exp2, exp3, exp4) {
-    return bindingUpdated4(exp1, exp2, exp3, exp4) ?
-        checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3, exp4)) :
-        consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @param {?} exp4
- * @param {?} exp5
- * @return {?} Updated value
- */
-function pureFunction5(pureFn, exp1, exp2, exp3, exp4, exp5) {
-    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
-    return bindingUpdated(exp5) || different ?
-        checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3, exp4, exp5)) :
-        consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @param {?} exp4
- * @param {?} exp5
- * @param {?} exp6
- * @return {?} Updated value
- */
-function pureFunction6(pureFn, exp1, exp2, exp3, exp4, exp5, exp6) {
-    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
-    return bindingUpdated2(exp5, exp6) || different ?
-        checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3, exp4, exp5, exp6)) :
-        consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @param {?} exp4
- * @param {?} exp5
- * @param {?} exp6
- * @param {?} exp7
- * @return {?} Updated value
- */
-function pureFunction7(pureFn, exp1, exp2, exp3, exp4, exp5, exp6, exp7) {
-    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
-    different = bindingUpdated2(exp5, exp6) || different;
-    return bindingUpdated(exp7) || different ?
-        checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3, exp4, exp5, exp6, exp7)) :
-        consumeBinding();
-}
-/**
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn
- * @param {?} exp1
- * @param {?} exp2
- * @param {?} exp3
- * @param {?} exp4
- * @param {?} exp5
- * @param {?} exp6
- * @param {?} exp7
- * @param {?} exp8
- * @return {?} Updated value
- */
-function pureFunction8(pureFn, exp1, exp2, exp3, exp4, exp5, exp6, exp7, exp8) {
-    var /** @type {?} */ different = bindingUpdated4(exp1, exp2, exp3, exp4);
-    return bindingUpdated4(exp5, exp6, exp7, exp8) || different ?
-        checkAndUpdateBinding$1(pureFn(exp1, exp2, exp3, exp4, exp5, exp6, exp7, exp8)) :
-        consumeBinding();
-}
-/**
- * pureFunction instruction that can support any number of bindings.
- *
- * If the value of any provided exp has changed, calls the pure function to return
- * an updated value. Or if no values have changed, returns cached value.
- *
- * @param {?} pureFn A pure function that takes binding values and builds an object or array
- * containing those values.
- * @param {?} exps
- * @return {?} Updated value
- */
-function pureFunctionV(pureFn, exps) {
-    var /** @type {?} */ different = false;
-    for (var /** @type {?} */ i = 0; i < exps.length; i++) {
-        bindingUpdated(exps[i]) && (different = true);
-    }
-    return different ? checkAndUpdateBinding$1(pureFn.apply(null, exps)) : consumeBinding();
-}
-/**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
  */
@@ -85712,6 +87779,197 @@ function pureFunctionV(pureFn, exps) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+var BRAND = '__SANITIZER_TRUSTED_BRAND__';
+/**
+ * A branded trusted string used with sanitization.
+ *
+ * See: {\@link TrustedHtmlString}, {\@link TrustedResourceUrlString}, {\@link TrustedScriptString},
+ * {\@link TrustedStyleString}, {\@link TrustedUrlString}
+ * @record
+ */
+/**
+ * A branded trusted string used with sanitization of `html` strings.
+ *
+ * See: {\@link bypassSanitizationTrustHtml} and {\@link htmlSanitizer}.
+ * @record
+ */
+/**
+ * A branded trusted string used with sanitization of `style` strings.
+ *
+ * See: {\@link bypassSanitizationTrustStyle} and {\@link styleSanitizer}.
+ * @record
+ */
+/**
+ * A branded trusted string used with sanitization of `url` strings.
+ *
+ * See: {\@link bypassSanitizationTrustScript} and {\@link scriptSanitizer}.
+ * @record
+ */
+/**
+ * A branded trusted string used with sanitization of `url` strings.
+ *
+ * See: {\@link bypassSanitizationTrustUrl} and {\@link urlSanitizer}.
+ * @record
+ */
+/**
+ * A branded trusted string used with sanitization of `resourceUrl` strings.
+ *
+ * See: {\@link bypassSanitizationTrustResourceUrl} and {\@link resourceUrlSanitizer}.
+ * @record
+ */
+/**
+ * An `html` sanitizer which converts untrusted `html` **string** into trusted string by removing
+ * dangerous content.
+ *
+ * This method parses the `html` and locates potentially dangerous content (such as urls and
+ * javascript) and removes it.
+ *
+ * It is possible to mark a string as trusted by calling {\@link bypassSanitizationTrustHtml}.
+ *
+ * @param {?} unsafeHtml untrusted `html`, typically from the user.
+ * @return {?} `html` string which is safe to display to user, because all of the dangerous javascript
+ * and urls have been removed.
+ */
+function sanitizeHtml(unsafeHtml) {
+    if (unsafeHtml instanceof String && ((unsafeHtml))[BRAND] === 'Html') {
+        return unsafeHtml.toString();
+    }
+    return _sanitizeHtml(document, stringify$1(unsafeHtml));
+}
+/**
+ * A `style` sanitizer which converts untrusted `style` **string** into trusted string by removing
+ * dangerous content.
+ *
+ * This method parses the `style` and locates potentially dangerous content (such as urls and
+ * javascript) and removes it.
+ *
+ * It is possible to mark a string as trusted by calling {\@link bypassSanitizationTrustStyle}.
+ *
+ * @param {?} unsafeStyle untrusted `style`, typically from the user.
+ * @return {?} `style` string which is safe to bind to the `style` properties, because all of the
+ * dangerous javascript and urls have been removed.
+ */
+function sanitizeStyle(unsafeStyle) {
+    if (unsafeStyle instanceof String && ((unsafeStyle))[BRAND] === 'Style') {
+        return unsafeStyle.toString();
+    }
+    return _sanitizeStyle(stringify$1(unsafeStyle));
+}
+/**
+ * A `url` sanitizer which converts untrusted `url` **string** into trusted string by removing
+ * dangerous
+ * content.
+ *
+ * This method parses the `url` and locates potentially dangerous content (such as javascript) and
+ * removes it.
+ *
+ * It is possible to mark a string as trusted by calling {\@link bypassSanitizationTrustUrl}.
+ *
+ * @param {?} unsafeUrl untrusted `url`, typically from the user.
+ * @return {?} `url` string which is safe to bind to the `src` properties such as `<img src>`, because
+ * all of the dangerous javascript has been removed.
+ */
+function sanitizeUrl(unsafeUrl) {
+    if (unsafeUrl instanceof String && ((unsafeUrl))[BRAND] === 'Url') {
+        return unsafeUrl.toString();
+    }
+    return _sanitizeUrl(stringify$1(unsafeUrl));
+}
+/**
+ * A `url` sanitizer which only lets trusted `url`s through.
+ *
+ * This passes only `url`s marked trusted by calling {\@link bypassSanitizationTrustResourceUrl}.
+ *
+ * @param {?} unsafeResourceUrl untrusted `url`, typically from the user.
+ * @return {?} `url` string which is safe to bind to the `src` properties such as `<img src>`, because
+ * only trusted `url`s have been allowed to pass.
+ */
+function sanitizeResourceUrl(unsafeResourceUrl) {
+    if (unsafeResourceUrl instanceof String &&
+        ((unsafeResourceUrl))[BRAND] === 'ResourceUrl') {
+        return unsafeResourceUrl.toString();
+    }
+    throw new Error('unsafe value used in a resource URL context (see http://g.co/ng/security#xss)');
+}
+/**
+ * A `script` sanitizer which only lets trusted javascript through.
+ *
+ * This passes only `script`s marked trusted by calling {\@link bypassSanitizationTrustScript}.
+ *
+ * @param {?} unsafeScript untrusted `script`, typically from the user.
+ * @return {?} `url` string which is safe to bind to the `<script>` element such as `<img src>`,
+ * because only trusted `scripts`s have been allowed to pass.
+ */
+/**
+ * Mark `html` string as trusted.
+ *
+ * This function wraps the trusted string in `String` and brands it in a way which makes it
+ * recognizable to {\@link htmlSanitizer} to be trusted implicitly.
+ *
+ * @param {?} trustedHtml `html` string which needs to be implicitly trusted.
+ * @return {?} a `html` `String` which has been branded to be implicitly trusted.
+ */
+function bypassSanitizationTrustHtml(trustedHtml) {
+    return bypassSanitizationTrustString(trustedHtml, 'Html');
+}
+/**
+ * Mark `style` string as trusted.
+ *
+ * This function wraps the trusted string in `String` and brands it in a way which makes it
+ * recognizable to {\@link styleSanitizer} to be trusted implicitly.
+ *
+ * @param {?} trustedStyle `style` string which needs to be implicitly trusted.
+ * @return {?} a `style` `String` which has been branded to be implicitly trusted.
+ */
+function bypassSanitizationTrustStyle(trustedStyle) {
+    return bypassSanitizationTrustString(trustedStyle, 'Style');
+}
+/**
+ * Mark `script` string as trusted.
+ *
+ * This function wraps the trusted string in `String` and brands it in a way which makes it
+ * recognizable to {\@link scriptSanitizer} to be trusted implicitly.
+ *
+ * @param {?} trustedScript `script` string which needs to be implicitly trusted.
+ * @return {?} a `script` `String` which has been branded to be implicitly trusted.
+ */
+function bypassSanitizationTrustScript(trustedScript) {
+    return bypassSanitizationTrustString(trustedScript, 'Script');
+}
+/**
+ * Mark `url` string as trusted.
+ *
+ * This function wraps the trusted string in `String` and brands it in a way which makes it
+ * recognizable to {\@link urlSanitizer} to be trusted implicitly.
+ *
+ * @param {?} trustedUrl `url` string which needs to be implicitly trusted.
+ * @return {?} a `url` `String` which has been branded to be implicitly trusted.
+ */
+function bypassSanitizationTrustUrl(trustedUrl) {
+    return bypassSanitizationTrustString(trustedUrl, 'Url');
+}
+/**
+ * Mark `url` string as trusted.
+ *
+ * This function wraps the trusted string in `String` and brands it in a way which makes it
+ * recognizable to {\@link resourceUrlSanitizer} to be trusted implicitly.
+ *
+ * @param {?} trustedResourceUrl `url` string which needs to be implicitly trusted.
+ * @return {?} a `url` `String` which has been branded to be implicitly trusted.
+ */
+function bypassSanitizationTrustResourceUrl(trustedResourceUrl) {
+    return bypassSanitizationTrustString(trustedResourceUrl, 'ResourceUrl');
+}
+/**
+ * @param {?} trustedString
+ * @param {?} mode
+ * @return {?}
+ */
+function bypassSanitizationTrustString(trustedString, mode) {
+    var /** @type {?} */ trusted = (new String(trustedString));
+    trusted[BRAND] = mode;
+    return trusted;
+}
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -85734,1175 +87992,6 @@ function pureFunctionV(pureFn, exps) {
  *
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
- */
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- * @record
- */
-/**
- * \@experimental Animation support is experimental.
- */
-/**
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link trigger trigger animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link state state animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link transition transition animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link keyframes keyframes animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link style style animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link animate animate animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link animateChild animateChild animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link useAnimation useAnimation animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link sequence sequence animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link group group animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * Metadata representing the entry of animations. Instances of this interface are provided via the
- * animation DSL when the {\@link stagger stagger animation function} is called.
- *
- * \@experimental Animation support is experimental.
- * @record
- */
-/**
- * `trigger` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the
- * {\@link Component#animations component animations metadata page} to gain a better
- * understanding of how animations in Angular are used.
- *
- * `trigger` Creates an animation trigger which will a list of {\@link state state} and
- * {\@link transition transition} entries that will be evaluated when the expression
- * bound to the trigger changes.
- *
- * Triggers are registered within the component annotation data under the
- * {\@link Component#animations animations section}. An animation trigger can be placed on an element
- * within a template by referencing the name of the trigger followed by the expression value that
- * the
- * trigger is bound to (in the form of `[\@triggerName]="expression"`.
- *
- * Animation trigger bindings strigify values and then match the previous and current values against
- * any linked transitions. If a boolean value is provided into the trigger binding then it will both
- * be represented as `1` or `true` and `0` or `false` for a true and false boolean values
- * respectively.
- *
- * ### Usage
- *
- * `trigger` will create an animation trigger reference based on the provided `name` value. The
- * provided `animation` value is expected to be an array consisting of {\@link state state} and
- * {\@link transition transition} declarations.
- *
- * ```typescript
- * \@Component({
- *   selector: 'my-component',
- *   templateUrl: 'my-component-tpl.html',
- *   animations: [
- *     trigger("myAnimationTrigger", [
- *       state(...),
- *       state(...),
- *       transition(...),
- *       transition(...)
- *     ])
- *   ]
- * })
- * class MyComponent {
- *   myStatusExp = "something";
- * }
- * ```
- *
- * The template associated with this component will make use of the `myAnimationTrigger` animation
- * trigger by binding to an element within its template code.
- *
- * ```html
- * <!-- somewhere inside of my-component-tpl.html -->
- * <div [\@myAnimationTrigger]="myStatusExp">...</div>
- * ```
- *
- * ## Disable Animations
- * A special animation control binding called `\@.disabled` can be placed on an element which will
- * then disable animations for any inner animation triggers situated within the element as well as
- * any animations on the element itself.
- *
- * When true, the `\@.disabled` binding will prevent all animations from rendering. The example
- * below shows how to use this feature:
- *
- * ```ts
- * \@Component({
- *   selector: 'my-component',
- *   template: `
- *     <div [\@.disabled]="isDisabled">
- *       <div [\@childAnimation]="exp"></div>
- *     </div>
- *   `,
- *   animations: [
- *     trigger("childAnimation", [
- *       // ...
- *     ])
- *   ]
- * })
- * class MyComponent {
- *   isDisabled = true;
- *   exp = '...';
- * }
- * ```
- *
- * The `\@childAnimation` trigger will not animate because `\@.disabled` prevents it from happening
- * (when true).
- *
- * Note that `\@.disabled` will only disable all animations (this means any animations running on
- * the same element will also be disabled).
- *
- * ### Disabling Animations Application-wide
- * When an area of the template is set to have animations disabled, **all** inner components will
- * also have their animations disabled as well. This means that all animations for an angular
- * application can be disabled by placing a host binding set on `\@.disabled` on the topmost Angular
- * component.
- *
- * ```ts
- * import {Component, HostBinding} from '\@angular/core';
- *
- * \@Component({
- *   selector: 'app-component',
- *   templateUrl: 'app.component.html',
- * })
- * class AppComponent {
- *   \@HostBinding('\@.disabled')
- *   public animationsDisabled = true;
- * }
- * ```
- *
- * ### What about animations that us `query()` and `animateChild()`?
- * Despite inner animations being disabled, a parent animation can {\@link query query} for inner
- * elements located in disabled areas of the template and still animate them as it sees fit. This is
- * also the case for when a sub animation is queried by a parent and then later animated using {\@link
- * animateChild animateChild}.
- * ### Detecting when an animation is disabled
- * If a region of the DOM (or the entire application) has its animations disabled, then animation
- * trigger callbacks will still fire just as normal (only for zero seconds).
- *
- * When a trigger callback fires it will provide an instance of an {\@link AnimationEvent}. If
- * animations
- * are disabled then the `.disabled` flag on the event will be true.
- *
- * \@experimental Animation support is experimental.
- * @param {?} name
- * @param {?} definitions
- * @return {?}
- */
-function trigger$1(name, definitions) {
-    return { type: 7 /* Trigger */, name: name, definitions: definitions, options: {} };
-}
-/**
- * `animate` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `animate` specifies an animation step that will apply the provided `styles` data for a given
- * amount of time based on the provided `timing` expression value. Calls to `animate` are expected
- * to be used within {\@link sequence an animation sequence}, {\@link group group}, or {\@link
- * transition transition}.
- *
- * ### Usage
- *
- * The `animate` function accepts two input parameters: `timing` and `styles`:
- *
- * - `timing` is a string based value that can be a combination of a duration with optional delay
- * and easing values. The format for the expression breaks down to `duration delay easing`
- * (therefore a value such as `1s 100ms ease-out` will be parse itself into `duration=1000,
- * delay=100, easing=ease-out`. If a numeric value is provided then that will be used as the
- * `duration` value in millisecond form.
- * - `styles` is the style input data which can either be a call to {\@link style style} or {\@link
- * keyframes keyframes}. If left empty then the styles from the destination state will be collected
- * and used (this is useful when describing an animation step that will complete an animation by
- * {\@link transition#the-final-animate-call animating to the final state}).
- *
- * ```typescript
- * // various functions for specifying timing data
- * animate(500, style(...))
- * animate("1s", style(...))
- * animate("100ms 0.5s", style(...))
- * animate("5s ease", style(...))
- * animate("5s 10ms cubic-bezier(.17,.67,.88,.1)", style(...))
- *
- * // either style() of keyframes() can be used
- * animate(500, style({ background: "red" }))
- * animate(500, keyframes([
- *   style({ background: "blue" })),
- *   style({ background: "red" }))
- * ])
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} timings
- * @param {?=} styles
- * @return {?}
- */
-function animate$1(timings, styles) {
-    if (styles === void 0) {
-        styles = null;
-    }
-    return { type: 4 /* Animate */, styles: styles, timings: timings };
-}
-/**
- * `group` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `group` specifies a list of animation steps that are all run in parallel. Grouped animations are
- * useful when a series of styles must be animated/closed off at different starting/ending times.
- *
- * The `group` function can either be used within a {\@link sequence sequence} or a {\@link transition
- * transition} and it will only continue to the next instruction once all of the inner animation
- * steps have completed.
- *
- * ### Usage
- *
- * The `steps` data that is passed into the `group` animation function can either consist of {\@link
- * style style} or {\@link animate animate} function calls. Each call to `style()` or `animate()`
- * within a group will be executed instantly (use {\@link keyframes keyframes} or a {\@link
- * animate#usage animate() with a delay value} to offset styles to be applied at a later time).
- *
- * ```typescript
- * group([
- *   animate("1s", { background: "black" }))
- *   animate("2s", { color: "white" }))
- * ])
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} steps
- * @param {?=} options
- * @return {?}
- */
-function group$1(steps, options) {
-    if (options === void 0) {
-        options = null;
-    }
-    return { type: 3 /* Group */, steps: steps, options: options };
-}
-/**
- * `sequence` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `sequence` Specifies a list of animation steps that are run one by one. (`sequence` is used by
- * default when an array is passed as animation data into {\@link transition transition}.)
- *
- * The `sequence` function can either be used within a {\@link group group} or a {\@link transition
- * transition} and it will only continue to the next instruction once each of the inner animation
- * steps have completed.
- *
- * To perform animation styling in parallel with other animation steps then have a look at the
- * {\@link group group} animation function.
- *
- * ### Usage
- *
- * The `steps` data that is passed into the `sequence` animation function can either consist of
- * {\@link style style} or {\@link animate animate} function calls. A call to `style()` will apply the
- * provided styling data immediately while a call to `animate()` will apply its styling data over a
- * given time depending on its timing data.
- *
- * ```typescript
- * sequence([
- *   style({ opacity: 0 })),
- *   animate("1s", { opacity: 1 }))
- * ])
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} steps
- * @param {?=} options
- * @return {?}
- */
-function sequence$1(steps, options) {
-    if (options === void 0) {
-        options = null;
-    }
-    return { type: 2 /* Sequence */, steps: steps, options: options };
-}
-/**
- * `style` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `style` declares a key/value object containing CSS properties/styles that can then be used for
- * {\@link state animation states}, within an {\@link sequence animation sequence}, or as styling data
- * for both {\@link animate animate} and {\@link keyframes keyframes}.
- *
- * ### Usage
- *
- * `style` takes in a key/value string map as data and expects one or more CSS property/value pairs
- * to be defined.
- *
- * ```typescript
- * // string values are used for css properties
- * style({ background: "red", color: "blue" })
- *
- * // numerical (pixel) values are also supported
- * style({ width: 100, height: 0 })
- * ```
- *
- * #### Auto-styles (using `*`)
- *
- * When an asterix (`*`) character is used as a value then it will be detected from the element
- * being animated and applied as animation data when the animation starts.
- *
- * This feature proves useful for a state depending on layout and/or environment factors; in such
- * cases the styles are calculated just before the animation starts.
- *
- * ```typescript
- * // the steps below will animate from 0 to the
- * // actual height of the element
- * style({ height: 0 }),
- * animate("1s", style({ height: "*" }))
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} tokens
- * @return {?}
- */
-function style$1(tokens) {
-    return { type: 6 /* Style */, styles: tokens, offset: null };
-}
-/**
- * `state` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `state` declares an animation state within the given trigger. When a state is active within a
- * component then its associated styles will persist on the element that the trigger is attached to
- * (even when the animation ends).
- *
- * To animate between states, have a look at the animation {\@link transition transition} DSL
- * function. To register states to an animation trigger please have a look at the {\@link trigger
- * trigger} function.
- *
- * #### The `void` state
- *
- * The `void` state value is a reserved word that angular uses to determine when the element is not
- * apart of the application anymore (e.g. when an `ngIf` evaluates to false then the state of the
- * associated element is void).
- *
- * #### The `*` (default) state
- *
- * The `*` state (when styled) is a fallback state that will be used if the state that is being
- * animated is not declared within the trigger.
- *
- * ### Usage
- *
- * `state` will declare an animation state with its associated styles
- * within the given trigger.
- *
- * - `stateNameExpr` can be one or more state names separated by commas.
- * - `styles` refers to the {\@link style styling data} that will be persisted on the element once
- * the state has been reached.
- *
- * ```typescript
- * // "void" is a reserved name for a state and is used to represent
- * // the state in which an element is detached from from the application.
- * state("void", style({ height: 0 }))
- *
- * // user-defined states
- * state("closed", style({ height: 0 }))
- * state("open, visible", style({ height: "*" }))
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} name
- * @param {?} styles
- * @param {?=} options
- * @return {?}
- */
-function state$1(name, styles, options) {
-    return { type: 0 /* State */, name: name, styles: styles, options: options };
-}
-/**
- * `keyframes` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `keyframes` specifies a collection of {\@link style style} entries each optionally characterized
- * by an `offset` value.
- *
- * ### Usage
- *
- * The `keyframes` animation function is designed to be used alongside the {\@link animate animate}
- * animation function. Instead of applying animations from where they are currently to their
- * destination, keyframes can describe how each style entry is applied and at what point within the
- * animation arc (much like CSS Keyframe Animations do).
- *
- * For each `style()` entry an `offset` value can be set. Doing so allows to specifiy at what
- * percentage of the animate time the styles will be applied.
- *
- * ```typescript
- * // the provided offset values describe when each backgroundColor value is applied.
- * animate("5s", keyframes([
- *   style({ backgroundColor: "red", offset: 0 }),
- *   style({ backgroundColor: "blue", offset: 0.2 }),
- *   style({ backgroundColor: "orange", offset: 0.3 }),
- *   style({ backgroundColor: "black", offset: 1 })
- * ]))
- * ```
- *
- * Alternatively, if there are no `offset` values used within the style entries then the offsets
- * will be calculated automatically.
- *
- * ```typescript
- * animate("5s", keyframes([
- *   style({ backgroundColor: "red" }) // offset = 0
- *   style({ backgroundColor: "blue" }) // offset = 0.33
- *   style({ backgroundColor: "orange" }) // offset = 0.66
- *   style({ backgroundColor: "black" }) // offset = 1
- * ]))
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} steps
- * @return {?}
- */
-function keyframes$1(steps) {
-    return { type: 5 /* Keyframes */, steps: steps };
-}
-/**
- * `transition` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. If this information is new, please navigate to the {\@link
- * Component#animations component animations metadata page} to gain a better understanding of
- * how animations in Angular are used.
- *
- * `transition` declares the {\@link sequence sequence of animation steps} that will be run when the
- * provided `stateChangeExpr` value is satisfied. The `stateChangeExpr` consists of a `state1 =>
- * state2` which consists of two known states (use an asterix (`*`) to refer to a dynamic starting
- * and/or ending state).
- *
- * A function can also be provided as the `stateChangeExpr` argument for a transition and this
- * function will be executed each time a state change occurs. If the value returned within the
- * function is true then the associated animation will be run.
- *
- * Animation transitions are placed within an {\@link trigger animation trigger}. For an transition
- * to animate to a state value and persist its styles then one or more {\@link state animation
- * states} is expected to be defined.
- *
- * ### Usage
- *
- * An animation transition is kicked off the `stateChangeExpr` predicate evaluates to true based on
- * what the previous state is and what the current state has become. In other words, if a transition
- * is defined that matches the old/current state criteria then the associated animation will be
- * triggered.
- *
- * ```typescript
- * // all transition/state changes are defined within an animation trigger
- * trigger("myAnimationTrigger", [
- *   // if a state is defined then its styles will be persisted when the
- *   // animation has fully completed itself
- *   state("on", style({ background: "green" })),
- *   state("off", style({ background: "grey" })),
- *
- *   // a transition animation that will be kicked off when the state value
- *   // bound to "myAnimationTrigger" changes from "on" to "off"
- *   transition("on => off", animate(500)),
- *
- *   // it is also possible to do run the same animation for both directions
- *   transition("on <=> off", animate(500)),
- *
- *   // or to define multiple states pairs separated by commas
- *   transition("on => off, off => void", animate(500)),
- *
- *   // this is a catch-all state change for when an element is inserted into
- *   // the page and the destination state is unknown
- *   transition("void => *", [
- *     style({ opacity: 0 }),
- *     animate(500)
- *   ]),
- *
- *   // this will capture a state change between any states
- *   transition("* => *", animate("1s 0s")),
- *
- *   // you can also go full out and include a function
- *   transition((fromState, toState) => {
- *     // when `true` then it will allow the animation below to be invoked
- *     return fromState == "off" && toState == "on";
- *   }, animate("1s 0s"))
- * ])
- * ```
- *
- * The template associated with this component will make use of the `myAnimationTrigger` animation
- * trigger by binding to an element within its template code.
- *
- * ```html
- * <!-- somewhere inside of my-component-tpl.html -->
- * <div [\@myAnimationTrigger]="myStatusExp">...</div>
- * ```
- *
- * #### The final `animate` call
- *
- * If the final step within the transition steps is a call to `animate()` that **only** uses a
- * timing value with **no style data** then it will be automatically used as the final animation arc
- * for the element to animate itself to the final state. This involves an automatic mix of
- * adding/removing CSS styles so that the element will be in the exact state it should be for the
- * applied state to be presented correctly.
- *
- * ```
- * // start off by hiding the element, but make sure that it animates properly to whatever state
- * // is currently active for "myAnimationTrigger"
- * transition("void => *", [
- *   style({ opacity: 0 }),
- *   animate(500)
- * ])
- * ```
- *
- * ### Using :enter and :leave
- *
- * Given that enter (insertion) and leave (removal) animations are so common, the `transition`
- * function accepts both `:enter` and `:leave` values which are aliases for the `void => *` and `*
- * => void` state changes.
- *
- * ```
- * transition(":enter", [
- *   style({ opacity: 0 }),
- *   animate(500, style({ opacity: 1 }))
- * ]),
- * transition(":leave", [
- *   animate(500, style({ opacity: 0 }))
- * ])
- * ```
- *
- * ### Boolean values
- * if a trigger binding value is a boolean value then it can be matched using a transition
- * expression that compares `true` and `false` or `1` and `0`.
- *
- * ```
- * // in the template
- * <div [\@openClose]="open ? true : false">...</div>
- *
- * // in the component metadata
- * trigger('openClose', [
- *   state('true', style({ height: '*' })),
- *   state('false', style({ height: '0px' })),
- *   transition('false <=> true', animate(500))
- * ])
- * ```
- *
- * ### Using :increment and :decrement
- * In addition to the :enter and :leave transition aliases, the :increment and :decrement aliases
- * can be used to kick off a transition when a numeric value has increased or decreased in value.
- *
- * ```
- * import {group, animate, query, transition, style, trigger} from '\@angular/animations';
- * import {Component} from '\@angular/core';
- *
- * \@Component({
- *   selector: 'banner-carousel-component',
- *   styles: [`
- *     .banner-container {
- *        position:relative;
- *        height:500px;
- *        overflow:hidden;
- *      }
- *     .banner-container > .banner {
- *        position:absolute;
- *        left:0;
- *        top:0;
- *        font-size:200px;
- *        line-height:500px;
- *        font-weight:bold;
- *        text-align:center;
- *        width:100%;
- *      }
- *   `],
- *   template: `
- *     <button (click)="previous()">Previous</button>
- *     <button (click)="next()">Next</button>
- *     <hr>
- *     <div [\@bannerAnimation]="selectedIndex" class="banner-container">
- *       <div class="banner" *ngFor="let banner of banners"> {{ banner }} </div>
- *     </div>
- *   `,
- *   animations: [
- *     trigger('bannerAnimation', [
- *       transition(":increment", group([
- *         query(':enter', [
- *           style({ left: '100%' }),
- *           animate('0.5s ease-out', style('*'))
- *         ]),
- *         query(':leave', [
- *           animate('0.5s ease-out', style({ left: '-100%' }))
- *         ])
- *       ])),
- *       transition(":decrement", group([
- *         query(':enter', [
- *           style({ left: '-100%' }),
- *           animate('0.5s ease-out', style('*'))
- *         ]),
- *         query(':leave', [
- *           animate('0.5s ease-out', style({ left: '100%' }))
- *         ])
- *       ]))
- *     ])
- *   ]
- * })
- * class BannerCarouselComponent {
- *   allBanners: string[] = ['1', '2', '3', '4'];
- *   selectedIndex: number = 0;
- *
- *   get banners() {
- *      return [this.allBanners[this.selectedIndex]];
- *   }
- *
- *   previous() {
- *     this.selectedIndex = Math.max(this.selectedIndex - 1, 0);
- *   }
- *
- *   next() {
- *     this.selectedIndex = Math.min(this.selectedIndex + 1, this.allBanners.length - 1);
- *   }
- * }
- * ```
- *
- * {\@example core/animation/ts/dsl/animation_example.ts region='Component'}
- *
- * \@experimental Animation support is experimental.
- * @param {?} stateChangeExpr
- * @param {?} steps
- * @param {?=} options
- * @return {?}
- */
-function transition$1(stateChangeExpr, steps, options) {
-    if (options === void 0) {
-        options = null;
-    }
-    return { type: 1 /* Transition */, expr: stateChangeExpr, animation: steps, options: options };
-}
-/**
- * `animation` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language.
- *
- * `var myAnimation = animation(...)` is designed to produce a reusable animation that can be later
- * invoked in another animation or sequence. Reusable animations are designed to make use of
- * animation parameters and the produced animation can be used via the `useAnimation` method.
- *
- * ```
- * var fadeAnimation = animation([
- *   style({ opacity: '{{ start }}' }),
- *   animate('{{ time }}',
- *     style({ opacity: '{{ end }}'}))
- * ], { params: { time: '1000ms', start: 0, end: 1 }});
- * ```
- *
- * If parameters are attached to an animation then they act as **default parameter values**. When an
- * animation is invoked via `useAnimation` then parameter values are allowed to be passed in
- * directly. If any of the passed in parameter values are missing then the default values will be
- * used.
- *
- * ```
- * useAnimation(fadeAnimation, {
- *   params: {
- *     time: '2s',
- *     start: 1,
- *     end: 0
- *   }
- * })
- * ```
- *
- * If one or more parameter values are missing before animated then an error will be thrown.
- *
- * \@experimental Animation support is experimental.
- * @param {?} steps
- * @param {?=} options
- * @return {?}
- */
-/**
- * `animateChild` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. It works by allowing a queried element to execute its own
- * animation within the animation sequence.
- *
- * Each time an animation is triggered in angular, the parent animation
- * will always get priority and any child animations will be blocked. In order
- * for a child animation to run, the parent animation must query each of the elements
- * containing child animations and then allow the animations to run using `animateChild`.
- *
- * The example HTML code below shows both parent and child elements that have animation
- * triggers that will execute at the same time.
- *
- * ```html
- * <!-- parent-child.component.html -->
- * <button (click)="exp =! exp">Toggle</button>
- * <hr>
- *
- * <div [\@parentAnimation]="exp">
- *   <header>Hello</header>
- *   <div [\@childAnimation]="exp">
- *       one
- *   </div>
- *   <div [\@childAnimation]="exp">
- *       two
- *   </div>
- *   <div [\@childAnimation]="exp">
- *       three
- *   </div>
- * </div>
- * ```
- *
- * Now when the `exp` value changes to true, only the `parentAnimation` animation will animate
- * because it has priority. However, using `query` and `animateChild` each of the inner animations
- * can also fire:
- *
- * ```ts
- * // parent-child.component.ts
- * import {trigger, transition, animate, style, query, animateChild} from '\@angular/animations';
- * \@Component({
- *   selector: 'parent-child-component',
- *   animations: [
- *     trigger('parentAnimation', [
- *       transition('false => true', [
- *         query('header', [
- *           style({ opacity: 0 }),
- *           animate(500, style({ opacity: 1 }))
- *         ]),
- *         query('\@childAnimation', [
- *           animateChild()
- *         ])
- *       ])
- *     ]),
- *     trigger('childAnimation', [
- *       transition('false => true', [
- *         style({ opacity: 0 }),
- *         animate(500, style({ opacity: 1 }))
- *       ])
- *     ])
- *   ]
- * })
- * class ParentChildCmp {
- *   exp: boolean = false;
- * }
- * ```
- *
- * In the animation code above, when the `parentAnimation` transition kicks off it first queries to
- * find the header element and fades it in. It then finds each of the sub elements that contain the
- * `\@childAnimation` trigger and then allows for their animations to fire.
- *
- * This example can be further extended by using stagger:
- *
- * ```ts
- * query('\@childAnimation', stagger(100, [
- *   animateChild()
- * ]))
- * ```
- *
- * Now each of the sub animations start off with respect to the `100ms` staggering step.
- *
- * ## The first frame of child animations
- * When sub animations are executed using `animateChild` the animation engine will always apply the
- * first frame of every sub animation immediately at the start of the animation sequence. This way
- * the parent animation does not need to set any initial styling data on the sub elements before the
- * sub animations kick off.
- *
- * In the example above the first frame of the `childAnimation`'s `false => true` transition
- * consists of a style of `opacity: 0`. This is applied immediately when the `parentAnimation`
- * animation transition sequence starts. Only then when the `\@childAnimation` is queried and called
- * with `animateChild` will it then animate to its destination of `opacity: 1`.
- *
- * Note that this feature designed to be used alongside {\@link query query()} and it will only work
- * with animations that are assigned using the Angular animation DSL (this means that CSS keyframes
- * and transitions are not handled by this API).
- *
- * \@experimental Animation support is experimental.
- * @param {?=} options
- * @return {?}
- */
-/**
- * `useAnimation` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. It is used to kick off a reusable animation that is created using {\@link
- * animation animation()}.
- *
- * \@experimental Animation support is experimental.
- * @param {?} animation
- * @param {?=} options
- * @return {?}
- */
-/**
- * `query` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language.
- *
- * query() is used to find one or more inner elements within the current element that is
- * being animated within the sequence. The provided animation steps are applied
- * to the queried element (by default, an array is provided, then this will be
- * treated as an animation sequence).
- *
- * ### Usage
- *
- * query() is designed to collect mutiple elements and works internally by using
- * `element.querySelectorAll`. An additional options object can be provided which
- * can be used to limit the total amount of items to be collected.
- *
- * ```js
- * query('div', [
- *   animate(...),
- *   animate(...)
- * ], { limit: 1 })
- * ```
- *
- * query(), by default, will throw an error when zero items are found. If a query
- * has the `optional` flag set to true then this error will be ignored.
- *
- * ```js
- * query('.some-element-that-may-not-be-there', [
- *   animate(...),
- *   animate(...)
- * ], { optional: true })
- * ```
- *
- * ### Special Selector Values
- *
- * The selector value within a query can collect elements that contain angular-specific
- * characteristics
- * using special pseudo-selectors tokens.
- *
- * These include:
- *
- *  - Querying for newly inserted/removed elements using `query(":enter")`/`query(":leave")`
- *  - Querying all currently animating elements using `query(":animating")`
- *  - Querying elements that contain an animation trigger using `query("\@triggerName")`
- *  - Querying all elements that contain an animation triggers using `query("\@*")`
- *  - Including the current element into the animation sequence using `query(":self")`
- *
- *
- *  Each of these pseudo-selector tokens can be merged together into a combined query selector
- * string:
- *
- *  ```
- *  query(':self, .record:enter, .record:leave, \@subTrigger', [...])
- *  ```
- *
- * ### Demo
- *
- * ```
- * \@Component({
- *   selector: 'inner',
- *   template: `
- *     <div [\@queryAnimation]="exp">
- *       <h1>Title</h1>
- *       <div class="content">
- *         Blah blah blah
- *       </div>
- *     </div>
- *   `,
- *   animations: [
- *    trigger('queryAnimation', [
- *      transition('* => goAnimate', [
- *        // hide the inner elements
- *        query('h1', style({ opacity: 0 })),
- *        query('.content', style({ opacity: 0 })),
- *
- *        // animate the inner elements in, one by one
- *        query('h1', animate(1000, style({ opacity: 1 })),
- *        query('.content', animate(1000, style({ opacity: 1 })),
- *      ])
- *    ])
- *  ]
- * })
- * class Cmp {
- *   exp = '';
- *
- *   goAnimate() {
- *     this.exp = 'goAnimate';
- *   }
- * }
- * ```
- *
- * \@experimental Animation support is experimental.
- * @param {?} selector
- * @param {?} animation
- * @param {?=} options
- * @return {?}
- */
-/**
- * `stagger` is an animation-specific function that is designed to be used inside of Angular's
- * animation DSL language. It is designed to be used inside of an animation {\@link query query()}
- * and works by issuing a timing gap between after each queried item is animated.
- *
- * ### Usage
- *
- * In the example below there is a container element that wraps a list of items stamped out
- * by an ngFor. The container element contains an animation trigger that will later be set
- * to query for each of the inner items.
- *
- * ```html
- * <!-- list.component.html -->
- * <button (click)="toggle()">Show / Hide Items</button>
- * <hr />
- * <div [\@listAnimation]="items.length">
- *   <div *ngFor="let item of items">
- *     {{ item }}
- *   </div>
- * </div>
- * ```
- *
- * The component code for this looks as such:
- *
- * ```ts
- * import {trigger, transition, style, animate, query, stagger} from '\@angular/animations';
- * \@Component({
- *   templateUrl: 'list.component.html',
- *   animations: [
- *     trigger('listAnimation', [
- *        //...
- *     ])
- *   ]
- * })
- * class ListComponent {
- *   items = [];
- *
- *   showItems() {
- *     this.items = [0,1,2,3,4];
- *   }
- *
- *   hideItems() {
- *     this.items = [];
- *   }
- *
- *   toggle() {
- *     this.items.length ? this.hideItems() : this.showItems();
- *   }
- * }
- * ```
- *
- * And now for the animation trigger code:
- *
- * ```ts
- * trigger('listAnimation', [
- *   transition('* => *', [ // each time the binding value changes
- *     query(':leave', [
- *       stagger(100, [
- *         animate('0.5s', style({ opacity: 0 }))
- *       ])
- *     ]),
- *     query(':enter', [
- *       style({ opacity: 0 }),
- *       stagger(100, [
- *         animate('0.5s', style({ opacity: 1 }))
- *       ])
- *     ])
- *   ])
- * ])
- * ```
- *
- * Now each time the items are added/removed then either the opacity
- * fade-in animation will run or each removed item will be faded out.
- * When either of these animations occur then a stagger effect will be
- * applied after each item's animation is started.
- *
- * \@experimental Animation support is experimental.
- * @param {?} timings
- * @param {?} animation
- * @return {?}
- */
-/**
- * @fileoverview added by tsickle
- * @suppress {checkTypes} checked by tsc
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- */
-var AUTO_STYLE = '*';
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @record
- */
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} name
- * @param {?} definitions
- * @return {?}
- */
-function trigger$$1(name, definitions) {
-    return trigger$1(name, definitions);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} timings
- * @param {?=} styles
- * @return {?}
- */
-function animate$$1(timings, styles) {
-    return animate$1(timings, styles);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} steps
- * @return {?}
- */
-function group$$1(steps) {
-    return group$1(steps);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} steps
- * @return {?}
- */
-function sequence$$1(steps) {
-    return sequence$1(steps);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} tokens
- * @return {?}
- */
-function style$$1(tokens) {
-    return style$1(tokens);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} name
- * @param {?} styles
- * @return {?}
- */
-function state$$1(name, styles) {
-    return state$1(name, styles);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} steps
- * @return {?}
- */
-function keyframes$$1(steps) {
-    return keyframes$1(steps);
-}
-/**
- * @deprecated This symbol has moved. Please Import from \@angular/animations instead!
- * @param {?} stateChangeExpr
- * @param {?} steps
- * @return {?}
- */
-function transition$$1(stateChangeExpr, steps) {
-    return transition$1(stateChangeExpr, steps);
-}
-/**
- * @deprecated This has been renamed to `AnimationEvent`. Please import it from \@angular/animations.
- * @record
  */
 /**
  * @fileoverview added by tsickle
@@ -88363,7 +89452,7 @@ Object.defineProperty(__webpack_exports__, "__esModule", { value: true });
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_0__angular_core__ = /*@__PURE__*/__webpack_require__("WT6e");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -91988,6 +93077,7 @@ var NgComponentOutlet = /*@__PURE__*/ (function () {
  */
 /**
  * \@stable
+ * @template T
  */
 var NgForOfContext = /*@__PURE__*/ (function () {
     function NgForOfContext($implicit, ngForOf, index, count) {
@@ -92095,6 +93185,7 @@ var NgForOfContext = /*@__PURE__*/ (function () {
  * example.
  *
  * \@stable
+ * @template T
  */
 var NgForOf = /*@__PURE__*/ (function () {
     function NgForOf(_viewContainer, _template, _differs) {
@@ -92228,6 +93319,9 @@ var NgForOf = /*@__PURE__*/ (function () {
         };
     return NgForOf;
 }());
+/**
+ * @template T
+ */
 var RecordViewTuple = /*@__PURE__*/ (function () {
     function RecordViewTuple(record, view) {
         this.record = record;
@@ -94840,7 +95934,7 @@ function isPlatformWorkerUi(platformId) {
 /**
  * \@stable
  */
-var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_0__angular_core__["Version"]('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new __WEBPACK_IMPORTED_MODULE_0__angular_core__["Version"]('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -97478,7 +98572,7 @@ var filter = __webpack_require__("Uw6n");
 /* unused harmony export ɵk */
 /* unused harmony export ɵl */
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -98714,7 +99808,7 @@ var DefaultUrlSerializer = /*@__PURE__*/ (function () {
         function (tree) {
             var /** @type {?} */ segment = "/" + serializeSegment(tree.root, true);
             var /** @type {?} */ query = serializeQueryParams(tree.queryParams);
-            var /** @type {?} */ fragment = typeof tree.fragment === "string" ? "#" + encodeUriQuery((((tree.fragment)))) : '';
+            var /** @type {?} */ fragment = typeof tree.fragment === "string" ? "#" + encodeUriFragment((((tree.fragment)))) : '';
             return "" + segment + query + fragment;
         };
     return DefaultUrlSerializer;
@@ -98762,13 +99856,7 @@ function serializeSegment(segment, root) {
  * Encodes a URI string with the default encoding. This function will only ever be called from
  * `encodeUriQuery` or `encodeUriSegment` as it's the base set of encodings to be used. We need
  * a custom encoding because encodeURIComponent is too aggressive and encodes stuff that doesn't
- * have to be encoded per http://tools.ietf.org/html/rfc3986:
- *    query         = *( pchar / "/" / "?" )
- *    pchar         = unreserved / pct-encoded / sub-delims / ":" / "\@"
- *    unreserved    = ALPHA / DIGIT / "-" / "." / "_" / "~"
- *    pct-encoded   = "%" HEXDIG HEXDIG
- *    sub-delims    = "!" / "$" / "&" / "'" / "(" / ")"
- *                     / "*" / "+" / "," / ";" / "="
+ * have to be encoded per https://url.spec.whatwg.org.
  * @param {?} s
  * @return {?}
  */
@@ -98780,8 +99868,8 @@ function encodeUriString(s) {
         .replace(/%2C/gi, ',');
 }
 /**
- * This function should be used to encode both keys and values in a query string key/value or the
- * URL fragment. In the following URL, you need to call encodeUriQuery on "k", "v" and "f":
+ * This function should be used to encode both keys and values in a query string key/value. In
+ * the following URL, you need to call encodeUriQuery on "k" and "v":
  *
  * http://www.site.org/html;mk=mv?k=v#f
  * @param {?} s
@@ -98789,6 +99877,17 @@ function encodeUriString(s) {
  */
 function encodeUriQuery(s) {
     return encodeUriString(s).replace(/%3B/gi, ';');
+}
+/**
+ * This function should be used to encode a URL fragment. In the following URL, you need to call
+ * encodeUriFragment on "f":
+ *
+ * http://www.site.org/html;mk=mv?k=v#f
+ * @param {?} s
+ * @return {?}
+ */
+function encodeUriFragment(s) {
+    return encodeURI(s);
 }
 /**
  * This function should be run on any URI segment as well as the key and value in a key/value
@@ -99875,6 +100974,9 @@ function getOutlet(route) {
  * Use of this source code is governed by an MIT-style license that can be
  * found in the LICENSE file at https://angular.io/license
  */
+/**
+ * @template T
+ */
 var Tree = /*@__PURE__*/ (function () {
     function Tree(root) {
         this._root = root;
@@ -100009,6 +101111,9 @@ function findPath(value, node) {
     }
     return [];
 }
+/**
+ * @template T
+ */
 var TreeNode = /*@__PURE__*/ (function () {
     function TreeNode(value, children) {
         this.value = value;
@@ -104839,7 +105944,7 @@ function provideRouterInitializer() {
 /**
  * \@stable
  */
-var VERSION = /*@__PURE__*/ new core["Version"]('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new core["Version"]('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -106888,8 +107993,7 @@ var ROPCService = /*@__PURE__*/ (function () {
         this.oauthService.logOut(true);
         var body = new __WEBPACK_IMPORTED_MODULE_1__angular_common_http__["HttpParams"]().set('client_id', this.oauthService.clientId).set('refresh_token', refresh_token);
         return this.httpClient.post(this.oauthService.logoutUrl, body.toString(), {
-            headers: new __WEBPACK_IMPORTED_MODULE_1__angular_common_http__["HttpHeaders"]()
-                .set('Content-Type', 'application/x-www-form-urlencoded')
+            headers: new __WEBPACK_IMPORTED_MODULE_1__angular_common_http__["HttpHeaders"]().set('Content-Type', 'application/x-www-form-urlencoded')
             // .set('Authorization', `Bearer ${access_token}`)
         });
     };
@@ -107214,7 +108318,7 @@ var never = NeverObservable_NeverObservable.create;
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "f", function() { return ngswAppInitializer; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "g", function() { return ngswCommChannelFactory; });
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -109332,7 +110436,7 @@ var FromEventObservable_FromEventObservable = /*@__PURE__*/ (function (_super) {
         else if (isEventTarget(sourceObj)) {
             var source_1 = sourceObj;
             sourceObj.addEventListener(eventName, handler, options);
-            unsubscribe = function () { return source_1.removeEventListener(eventName, handler); };
+            unsubscribe = function () { return source_1.removeEventListener(eventName, handler, options); };
         }
         else if (isJQueryStyleEventEmitter(sourceObj)) {
             var source_2 = sourceObj;
@@ -109393,6 +110497,238 @@ var fromEvent = FromEventObservable_FromEventObservable.create;
 
 var empty = __WEBPACK_IMPORTED_MODULE_0__EmptyObservable__["a" /* EmptyObservable */].create;
 //# sourceMappingURL=empty.js.map
+
+
+/***/ }),
+
+/***/ "huvH":
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "a", function() { return AuthState; });
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_ngxs__ = /*@__PURE__*/__webpack_require__("+cq5");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_2__auth_actions__ = __webpack_require__("H5BQ");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_service__ = __webpack_require__("ML2+");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_4__angular_router__ = /*@__PURE__*/__webpack_require__("bfOx");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_5__oauth_config__ = __webpack_require__("PMon");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc__ = /*@__PURE__*/__webpack_require__("TJTN");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc___default = /*@__PURE__*/__webpack_require__.n(__WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc__);
+
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try {
+            step(generator.next(value));
+        }
+        catch (e) {
+            reject(e);
+        } }
+        function rejected(value) { try {
+            step(generator["throw"](value));
+        }
+        catch (e) {
+            reject(e);
+        } }
+        function step(result) { result.done ? resolve(result.value) : new P(function (resolve) { resolve(result.value); }).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __generator = (this && this.__generator) || function (thisArg, body) {
+    var _ = { label: 0, sent: function () { if (t[0] & 1)
+            throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
+    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function () { return this; }), g;
+    function verb(n) { return function (v) { return step([n, v]); }; }
+    function step(op) {
+        if (f)
+            throw new TypeError("Generator is already executing.");
+        while (_)
+            try {
+                if (f = 1, y && (t = y[op[0] & 2 ? "return" : op[0] ? "throw" : "next"]) && !(t = t.call(y, op[1])).done)
+                    return t;
+                if (y = 0, t)
+                    op = [0, t.value];
+                switch (op[0]) {
+                    case 0:
+                    case 1:
+                        t = op;
+                        break;
+                    case 4:
+                        _.label++;
+                        return { value: op[1], done: false };
+                    case 5:
+                        _.label++;
+                        y = op[1];
+                        op = [0];
+                        continue;
+                    case 7:
+                        op = _.ops.pop();
+                        _.trys.pop();
+                        continue;
+                    default:
+                        if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+                            _ = 0;
+                            continue;
+                        }
+                        if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) {
+                            _.label = op[1];
+                            break;
+                        }
+                        if (op[0] === 6 && _.label < t[1]) {
+                            _.label = t[1];
+                            t = op;
+                            break;
+                        }
+                        if (t && _.label < t[2]) {
+                            _.label = t[2];
+                            _.ops.push(op);
+                            break;
+                        }
+                        if (t[2])
+                            _.ops.pop();
+                        _.trys.pop();
+                        continue;
+                }
+                op = body.call(thisArg, _);
+            }
+            catch (e) {
+                op = [6, e];
+                y = 0;
+            }
+            finally {
+                f = t = 0;
+            }
+        if (op[0] & 5)
+            throw op[1];
+        return { value: op[0] ? op[1] : void 0, done: true };
+    }
+};
+
+
+
+
+
+
+var AuthState = /*@__PURE__*/ (function () {
+    function AuthState(authService, oauthService, router) {
+        this.authService = authService;
+        this.oauthService = oauthService;
+        this.router = router;
+    }
+    AuthState.prototype.loginSuccess = function (_a, _b) {
+        var state = _a.state, setState = _a.setState;
+        var payload = _b.payload;
+        setState({
+            isLoggedIn: true,
+            profile: payload,
+            authMode: state.authMode
+        });
+        this.authService.startAutoRefreshToken();
+    };
+    AuthState.prototype.logoutSuccess = function (_a) {
+        var state = _a.state, setState = _a.setState;
+        setState({
+            isLoggedIn: false,
+            profile: {},
+            authMode: state.authMode
+        });
+        this.authService.stopAutoRefreshToken();
+        this.router.navigate(['/home']);
+    };
+    AuthState.prototype.authModeChanged = function (_a, _b) {
+        var state = _a.state, setState = _a.setState;
+        var payload = _b.payload;
+        setState({
+            isLoggedIn: state.isLoggedIn,
+            profile: state.profile,
+            authMode: payload
+        });
+    };
+    AuthState.prototype.changeAuthMode = function (_a, _b) {
+        var state = _a.state, setState = _a.setState, dispatch = _a.dispatch;
+        var payload = _b.payload;
+        return __awaiter(this, void 0, void 0, function () {
+            return __generator(this, function (_c) {
+                switch (_c.label) {
+                    case 0:
+                        if (!(state.authMode !== payload))
+                            return [3 /*break*/, 2];
+                        switch (payload) {
+                            case __WEBPACK_IMPORTED_MODULE_2__auth_actions__["a" /* AuthMode */].PasswordFlow:
+                                this.oauthService.configure(__WEBPACK_IMPORTED_MODULE_5__oauth_config__["b" /* authConfigPassword */]);
+                                break;
+                            default:
+                                this.oauthService.configure(__WEBPACK_IMPORTED_MODULE_5__oauth_config__["a" /* authConfigImplicit */]);
+                                break;
+                        }
+                        return [4 /*yield*/, this.oauthService.loadDiscoveryDocument()];
+                    case 1:
+                        _c.sent();
+                        return [2 /*return*/, dispatch(new __WEBPACK_IMPORTED_MODULE_2__auth_actions__["b" /* AuthModeChanged */](payload))];
+                    case 2: return [2 /*return*/];
+                }
+            });
+        });
+    };
+    AuthState.prototype.logout = function (_a) {
+        var state = _a.state, setState = _a.setState;
+        return this.authService.logout();
+    };
+    AuthState.prototype.login = function (_a, _b) {
+        var state = _a.state, setState = _a.setState;
+        var payload = _b.payload;
+        return this.authService.login(payload);
+    };
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_actions__["f" /* LoginSuccess */]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, __WEBPACK_IMPORTED_MODULE_2__auth_actions__["f" /* LoginSuccess */]]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
+    ], AuthState.prototype, "loginSuccess", null);
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])([__WEBPACK_IMPORTED_MODULE_2__auth_actions__["h" /* LogoutSuccess */], __WEBPACK_IMPORTED_MODULE_2__auth_actions__["e" /* LoginCanceled */]]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
+    ], AuthState.prototype, "logoutSuccess", null);
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_actions__["b" /* AuthModeChanged */]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, __WEBPACK_IMPORTED_MODULE_2__auth_actions__["b" /* AuthModeChanged */]]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
+    ], AuthState.prototype, "authModeChanged", null);
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_actions__["c" /* ChangeAuthMode */])
+        //TODO async changeAuthMode({ state, setState, dispatch }: StateContext<AuthStateModel>, { payload }: ChangeAuthMode) {
+        ,
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, __WEBPACK_IMPORTED_MODULE_2__auth_actions__["c" /* ChangeAuthMode */]]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", Promise)
+    ], AuthState.prototype, "changeAuthMode", null);
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_actions__["g" /* Logout */]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
+    ], AuthState.prototype, "logout", null);
+    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_actions__["d" /* Login */]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, __WEBPACK_IMPORTED_MODULE_2__auth_actions__["d" /* Login */]]),
+        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
+    ], AuthState.prototype, "login", null);
+    AuthState = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
+        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["f" /* State */])({
+            defaults: {
+                isLoggedIn: false,
+                profile: {},
+                authMode: __WEBPACK_IMPORTED_MODULE_2__auth_actions__["a" /* AuthMode */].ImplicitFLow
+            }
+        })
+    ], AuthState);
+    return AuthState;
+}());
+
 
 
 /***/ }),
@@ -118347,6 +119683,9 @@ var Timestamp = /*@__PURE__*/ (function () {
 /** PURE_IMPORTS_START ._reduce PURE_IMPORTS_END */
 
 function toArrayReducer(arr, item, index) {
+    if (index === 0) {
+        return [item];
+    }
     arr.push(item);
     return arr;
 }
@@ -125303,224 +126642,6 @@ var OuterSubscriber = /*@__PURE__*/ (function (_super) {
 
 /***/ }),
 
-/***/ "uZhR":
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "a", function() { return AuthStore; });
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_0_tslib__ = /*@__PURE__*/__webpack_require__("TToO");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_ngxs__ = /*@__PURE__*/__webpack_require__("+cq5");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_2__auth_events__ = __webpack_require__("xfY+");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_service__ = __webpack_require__("ML2+");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_4__angular_router__ = /*@__PURE__*/__webpack_require__("bfOx");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_5__oauth_config__ = __webpack_require__("PMon");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc__ = /*@__PURE__*/__webpack_require__("TJTN");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc___default = /*@__PURE__*/__webpack_require__.n(__WEBPACK_IMPORTED_MODULE_6_angular_oauth2_oidc__);
-
-
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try {
-            step(generator.next(value));
-        }
-        catch (e) {
-            reject(e);
-        } }
-        function rejected(value) { try {
-            step(generator["throw"](value));
-        }
-        catch (e) {
-            reject(e);
-        } }
-        function step(result) { result.done ? resolve(result.value) : new P(function (resolve) { resolve(result.value); }).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __generator = (this && this.__generator) || function (thisArg, body) {
-    var _ = { label: 0, sent: function () { if (t[0] & 1)
-            throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g;
-    return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function () { return this; }), g;
-    function verb(n) { return function (v) { return step([n, v]); }; }
-    function step(op) {
-        if (f)
-            throw new TypeError("Generator is already executing.");
-        while (_)
-            try {
-                if (f = 1, y && (t = y[op[0] & 2 ? "return" : op[0] ? "throw" : "next"]) && !(t = t.call(y, op[1])).done)
-                    return t;
-                if (y = 0, t)
-                    op = [0, t.value];
-                switch (op[0]) {
-                    case 0:
-                    case 1:
-                        t = op;
-                        break;
-                    case 4:
-                        _.label++;
-                        return { value: op[1], done: false };
-                    case 5:
-                        _.label++;
-                        y = op[1];
-                        op = [0];
-                        continue;
-                    case 7:
-                        op = _.ops.pop();
-                        _.trys.pop();
-                        continue;
-                    default:
-                        if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
-                            _ = 0;
-                            continue;
-                        }
-                        if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) {
-                            _.label = op[1];
-                            break;
-                        }
-                        if (op[0] === 6 && _.label < t[1]) {
-                            _.label = t[1];
-                            t = op;
-                            break;
-                        }
-                        if (t && _.label < t[2]) {
-                            _.label = t[2];
-                            _.ops.push(op);
-                            break;
-                        }
-                        if (t[2])
-                            _.ops.pop();
-                        _.trys.pop();
-                        continue;
-                }
-                op = body.call(thisArg, _);
-            }
-            catch (e) {
-                op = [6, e];
-                y = 0;
-            }
-            finally {
-                f = t = 0;
-            }
-        if (op[0] & 5)
-            throw op[1];
-        return { value: op[0] ? op[1] : void 0, done: true };
-    }
-};
-
-
-
-
-
-
-
-
-var AuthStore = /*@__PURE__*/ (function () {
-    function AuthStore(authService, oauthService, router) {
-        this.authService = authService;
-        this.oauthService = oauthService;
-        this.router = router;
-    }
-    AuthStore.prototype.loginSuccess = function (state, _a) {
-        var payload = _a.payload;
-        state.isLoggedIn = payload.isLoggedIn;
-        state.profile = payload.profile;
-        this.authService.startAutoRefreshToken();
-    };
-    AuthStore.prototype.logoutSuccess = function (state, _a) {
-        var payload = _a.payload;
-        state.isLoggedIn = false;
-        state.profile = {};
-        this.authService.stopAutoRefreshToken();
-        this.router.navigate(['/home']);
-    };
-    AuthStore.prototype.authModeChanged = function (state, _a) {
-        var payload = _a.payload;
-        state.authMode = payload;
-    };
-    AuthStore.prototype.changeAuthMode = function (state, _a) {
-        var payload = _a.payload;
-        return __awaiter(this, void 0, void 0, function () {
-            return __generator(this, function (_b) {
-                switch (_b.label) {
-                    case 0:
-                        if (!(state.authMode !== payload))
-                            return [3 /*break*/, 2];
-                        switch (payload) {
-                            case __WEBPACK_IMPORTED_MODULE_2__auth_events__["a" /* AuthMode */].PasswordFlow:
-                                this.oauthService.configure(__WEBPACK_IMPORTED_MODULE_5__oauth_config__["b" /* authConfigPassword */]);
-                                break;
-                            default:
-                                this.oauthService.configure(__WEBPACK_IMPORTED_MODULE_5__oauth_config__["a" /* authConfigImplicit */]);
-                                break;
-                        }
-                        return [4 /*yield*/, this.oauthService.loadDiscoveryDocument()];
-                    case 1:
-                        _b.sent();
-                        return [2 /*return*/, new __WEBPACK_IMPORTED_MODULE_2__auth_events__["b" /* AuthModeChanged */](payload)];
-                    case 2: return [2 /*return*/];
-                }
-            });
-        });
-    };
-    AuthStore.prototype.logout = function (state, _a) {
-        var payload = _a.payload;
-        return this.authService.logout();
-    };
-    AuthStore.prototype.login = function (state, _a) {
-        var payload = _a.payload;
-        return this.authService.login(payload);
-    };
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["c" /* Mutation */])(__WEBPACK_IMPORTED_MODULE_2__auth_events__["f" /* LoginSuccess */]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
-    ], AuthStore.prototype, "loginSuccess", null);
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["c" /* Mutation */])([__WEBPACK_IMPORTED_MODULE_2__auth_events__["h" /* LogoutSuccess */], __WEBPACK_IMPORTED_MODULE_2__auth_events__["e" /* LoginCanceled */]]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
-    ], AuthStore.prototype, "logoutSuccess", null);
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["c" /* Mutation */])(__WEBPACK_IMPORTED_MODULE_2__auth_events__["b" /* AuthModeChanged */]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
-    ], AuthStore.prototype, "authModeChanged", null);
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_events__["c" /* ChangeAuthMode */]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", Promise)
-    ], AuthStore.prototype, "changeAuthMode", null);
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_events__["g" /* Logout */]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
-    ], AuthStore.prototype, "logout", null);
-    Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["a" /* Action */])(__WEBPACK_IMPORTED_MODULE_2__auth_events__["d" /* Login */]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:type", Function),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:paramtypes", [Object, Object]),
-        Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__metadata"])("design:returntype", void 0)
-    ], AuthStore.prototype, "login", null);
-    AuthStore = Object(__WEBPACK_IMPORTED_MODULE_0_tslib__["__decorate"])([
-        Object(__WEBPACK_IMPORTED_MODULE_1_ngxs__["f" /* Store */])({
-            defaults: {
-                isLoggedIn: false,
-                profile: {},
-                authMode: __WEBPACK_IMPORTED_MODULE_2__auth_events__["a" /* AuthMode */].ImplicitFLow
-            }
-        })
-    ], AuthStore);
-    return AuthStore;
-}());
-
-
-
-/***/ }),
-
 /***/ "ujcs":
 /***/ (function(module, exports) {
 
@@ -125738,91 +126859,6 @@ var ObjectUnsubscribedError = /*@__PURE__*/ (function (_super) {
     return ObjectUnsubscribedError;
 }(Error));
 //# sourceMappingURL=ObjectUnsubscribedError.js.map
-
-
-/***/ }),
-
-/***/ "xfY+":
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "a", function() { return AuthMode; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "d", function() { return Login; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "g", function() { return Logout; });
-/* unused harmony export LoadProfile */
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "c", function() { return ChangeAuthMode; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "f", function() { return LoginSuccess; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "e", function() { return LoginCanceled; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "h", function() { return LogoutSuccess; });
-/* unused harmony export ProfileLoaded */
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "b", function() { return AuthModeChanged; });
-var AuthMode;
-(function (AuthMode) {
-    AuthMode["ImplicitFLow"] = "ImplicitFLow";
-    AuthMode["PasswordFlow"] = "ROPCFlow";
-    AuthMode["AuthorizationCodeFLow"] = "AuthorizationCodeFLow";
-})(AuthMode || (AuthMode = {}));
-//  Action Events
-var Login = /*@__PURE__*/ (function () {
-    function Login(payload) {
-        this.payload = payload;
-    }
-    return Login;
-}());
-
-var Logout = /*@__PURE__*/ (function () {
-    function Logout() {
-    }
-    return Logout;
-}());
-
-var LoadProfile = /*@__PURE__*/ (function () {
-    function LoadProfile(payload) {
-        this.payload = payload;
-    }
-    return LoadProfile;
-}());
-
-var ChangeAuthMode = /*@__PURE__*/ (function () {
-    function ChangeAuthMode(payload) {
-        this.payload = payload;
-    }
-    return ChangeAuthMode;
-}());
-
-// Mutation Events
-var LoginSuccess = /*@__PURE__*/ (function () {
-    function LoginSuccess(payload) {
-        this.payload = payload;
-    }
-    return LoginSuccess;
-}());
-
-var LoginCanceled = /*@__PURE__*/ (function () {
-    function LoginCanceled() {
-    }
-    return LoginCanceled;
-}());
-
-var LogoutSuccess = /*@__PURE__*/ (function () {
-    function LogoutSuccess() {
-    }
-    return LogoutSuccess;
-}());
-
-var ProfileLoaded = /*@__PURE__*/ (function () {
-    function ProfileLoaded() {
-    }
-    return ProfileLoaded;
-}());
-
-var AuthModeChanged = /*@__PURE__*/ (function () {
-    function AuthModeChanged(payload) {
-        this.payload = payload;
-    }
-    return AuthModeChanged;
-}());
-
 
 
 /***/ }),
@@ -126737,7 +127773,7 @@ var AuthModule = /*@__PURE__*/ (function () {
     AuthModule.forRoot = function () {
         return {
             ngModule: AuthModule,
-            providers: [{ provide: __WEBPACK_IMPORTED_MODULE_0__angular_core__["APP_INITIALIZER"], useFactory: __WEBPACK_IMPORTED_MODULE_2__oauth_init__["a" /* initializeAuth */], deps: [__WEBPACK_IMPORTED_MODULE_1_angular_oauth2_oidc__["OAuthService"], __WEBPACK_IMPORTED_MODULE_3_ngxs__["d" /* Ngxs */]], multi: true }]
+            providers: [{ provide: __WEBPACK_IMPORTED_MODULE_0__angular_core__["APP_INITIALIZER"], useFactory: __WEBPACK_IMPORTED_MODULE_2__oauth_init__["a" /* initializeAuth */], deps: [__WEBPACK_IMPORTED_MODULE_1_angular_oauth2_oidc__["OAuthService"], __WEBPACK_IMPORTED_MODULE_3_ngxs__["g" /* Store */]], multi: true }]
         };
     };
     return AuthModule;
@@ -127138,7 +128174,7 @@ function concatMap(project, resultSelector) {
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_angular_oauth2_oidc__ = /*@__PURE__*/__webpack_require__("TJTN");
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_1_angular_oauth2_oidc___default = /*@__PURE__*/__webpack_require__.n(__WEBPACK_IMPORTED_MODULE_1_angular_oauth2_oidc__);
 /* harmony import */ var __WEBPACK_IMPORTED_MODULE_2_ngxs__ = /*@__PURE__*/__webpack_require__("+cq5");
-/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_events__ = __webpack_require__("xfY+");
+/* harmony import */ var __WEBPACK_IMPORTED_MODULE_3__auth_actions__ = __webpack_require__("H5BQ");
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     return new (P || (P = Promise))(function (resolve, reject) {
         function fulfilled(value) { try {
@@ -127246,9 +128282,9 @@ function waitUntil(condition, timeout) {
     });
 }
 var AuthGuard = /*@__PURE__*/ (function () {
-    function AuthGuard(oauthService, ngxs) {
+    function AuthGuard(oauthService, store) {
         this.oauthService = oauthService;
-        this.ngxs = ngxs;
+        this.store = store;
     }
     AuthGuard.prototype.canActivate = function (route, state) {
         return __awaiter(this, void 0, void 0, function () {
@@ -127265,7 +128301,7 @@ var AuthGuard = /*@__PURE__*/ (function () {
                             return [2 /*return*/, true];
                         }
                         else {
-                            this.ngxs.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_events__["d" /* Login */]({ infoMsg: "Please login to Enter" }));
+                            this.store.dispatch(new __WEBPACK_IMPORTED_MODULE_3__auth_actions__["d" /* Login */]({ infoMsg: 'Please login to Enter' }));
                             return [2 /*return*/, false];
                         }
                         _a.label = 3;
@@ -128558,7 +129594,7 @@ function View_LoginComponent_0(_l) {
                 ad = (pd_2 && ad);
             }
             return ad;
-        }, null, null)), core["ɵdid"](10, 16384, null, 0, esm5_forms["u" /* ɵbf */], [], null, null), core["ɵdid"](11, 540672, null, 0, esm5_forms["g" /* FormGroupDirective */], [[8, null], [8, null]], { form: [0, "form"] }, { ngSubmit: "ngSubmit" }), core["ɵprd"](2048, null, esm5_forms["c" /* ControlContainer */], null, [esm5_forms["g" /* FormGroupDirective */]]), core["ɵdid"](13, 16384, null, 0, esm5_forms["n" /* NgControlStatusGroup */], [[4, esm5_forms["c" /* ControlContainer */]]], null, null), (_l()(), core["ɵeld"](14, 0, null, null, 43, "div", [["class", "mat-dialog-content"], ["mat-dialog-content", ""]], null, null, null, null, null)), core["ɵdid"](15, 16384, null, 0, dialog_es5["i" /* MatDialogContent */], [], null, null), (_l()(), core["ɵeld"](16, 0, null, null, 20, "mat-form-field", [["class", "mat-input-container mat-form-field"]], [[2, "mat-form-field-appearance-standard", null], [2, "mat-form-field-appearance-fill", null], [2, "mat-form-field-appearance-outline", null], [2, "mat-form-field-appearance-legacy", null], [2, "mat-input-invalid", null], [2, "mat-form-field-invalid", null], [2, "mat-form-field-can-float", null], [2, "mat-form-field-should-float", null], [2, "mat-form-field-hide-placeholder", null], [2, "mat-form-field-disabled", null], [2, "mat-form-field-autofilled", null], [2, "mat-focused", null], [2, "mat-accent", null], [2, "mat-warn", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, typings_index_ngfactory["b" /* View_MatFormField_0 */], typings_index_ngfactory["a" /* RenderType_MatFormField */])), core["ɵdid"](17, 7389184, null, 7, form_field_es5["b" /* MatFormField */], [core["ElementRef"], core["ChangeDetectorRef"], [2, core_es5["j" /* MAT_LABEL_GLOBAL_OPTIONS */]], [2, bidi_es5["c" /* Directionality */]]], null, null), core["ɵqud"](335544320, 1, { _control: 0 }), core["ɵqud"](335544320, 2, { _placeholderChild: 0 }), core["ɵqud"](335544320, 3, { _labelChild: 0 }), core["ɵqud"](603979776, 4, { _errorChildren: 1 }), core["ɵqud"](603979776, 5, { _hintChildren: 1 }), core["ɵqud"](603979776, 6, { _prefixChildren: 1 }), core["ɵqud"](603979776, 7, { _suffixChildren: 1 }), (_l()(), core["ɵeld"](25, 0, null, 1, 9, "input", [["class", "mat-input-element mat-form-field-autofill-control"], ["formControlName", "username"], ["matInput", ""], ["placeholder", "Username"], ["required", ""]], [[1, "required", 0], [2, "mat-input-server", null], [1, "id", 0], [8, "placeholder", 0], [8, "disabled", 0], [8, "required", 0], [8, "readOnly", 0], [1, "aria-describedby", 0], [1, "aria-invalid", 0], [1, "aria-required", 0], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], [[null, "input"], [null, "blur"], [null, "compositionstart"], [null, "compositionend"], [null, "focus"]], function (_v, en, $event) {
+        }, null, null)), core["ɵdid"](10, 16384, null, 0, esm5_forms["u" /* ɵbg */], [], null, null), core["ɵdid"](11, 540672, null, 0, esm5_forms["g" /* FormGroupDirective */], [[8, null], [8, null]], { form: [0, "form"] }, { ngSubmit: "ngSubmit" }), core["ɵprd"](2048, null, esm5_forms["c" /* ControlContainer */], null, [esm5_forms["g" /* FormGroupDirective */]]), core["ɵdid"](13, 16384, null, 0, esm5_forms["n" /* NgControlStatusGroup */], [[4, esm5_forms["c" /* ControlContainer */]]], null, null), (_l()(), core["ɵeld"](14, 0, null, null, 43, "div", [["class", "mat-dialog-content"], ["mat-dialog-content", ""]], null, null, null, null, null)), core["ɵdid"](15, 16384, null, 0, dialog_es5["i" /* MatDialogContent */], [], null, null), (_l()(), core["ɵeld"](16, 0, null, null, 20, "mat-form-field", [["class", "mat-input-container mat-form-field"]], [[2, "mat-form-field-appearance-standard", null], [2, "mat-form-field-appearance-fill", null], [2, "mat-form-field-appearance-outline", null], [2, "mat-form-field-appearance-legacy", null], [2, "mat-input-invalid", null], [2, "mat-form-field-invalid", null], [2, "mat-form-field-can-float", null], [2, "mat-form-field-should-float", null], [2, "mat-form-field-hide-placeholder", null], [2, "mat-form-field-disabled", null], [2, "mat-form-field-autofilled", null], [2, "mat-focused", null], [2, "mat-accent", null], [2, "mat-warn", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, typings_index_ngfactory["b" /* View_MatFormField_0 */], typings_index_ngfactory["a" /* RenderType_MatFormField */])), core["ɵdid"](17, 7389184, null, 7, form_field_es5["b" /* MatFormField */], [core["ElementRef"], core["ChangeDetectorRef"], [2, core_es5["j" /* MAT_LABEL_GLOBAL_OPTIONS */]], [2, bidi_es5["c" /* Directionality */]]], null, null), core["ɵqud"](335544320, 1, { _control: 0 }), core["ɵqud"](335544320, 2, { _placeholderChild: 0 }), core["ɵqud"](335544320, 3, { _labelChild: 0 }), core["ɵqud"](603979776, 4, { _errorChildren: 1 }), core["ɵqud"](603979776, 5, { _hintChildren: 1 }), core["ɵqud"](603979776, 6, { _prefixChildren: 1 }), core["ɵqud"](603979776, 7, { _suffixChildren: 1 }), (_l()(), core["ɵeld"](25, 0, null, 1, 9, "input", [["class", "mat-input-element mat-form-field-autofill-control"], ["formControlName", "username"], ["matInput", ""], ["placeholder", "Username"], ["required", ""]], [[1, "required", 0], [2, "mat-input-server", null], [1, "id", 0], [8, "placeholder", 0], [8, "disabled", 0], [8, "required", 0], [8, "readOnly", 0], [1, "aria-describedby", 0], [1, "aria-invalid", 0], [1, "aria-required", 0], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], [[null, "input"], [null, "blur"], [null, "compositionstart"], [null, "compositionend"], [null, "focus"]], function (_v, en, $event) {
             var ad = true;
             if (("input" === en)) {
                 var pd_0 = (core["ɵnov"](_v, 28)._handleInput($event.target.value) !== false);
@@ -128589,7 +129625,7 @@ function View_LoginComponent_0(_l) {
                 ad = (pd_6 && ad);
             }
             return ad;
-        }, null, null)), core["ɵdid"](26, 16384, null, 0, esm5_forms["r" /* RequiredValidator */], [], { required: [0, "required"] }, null), core["ɵprd"](1024, null, esm5_forms["j" /* NG_VALIDATORS */], function (p0_0) { return [p0_0]; }, [esm5_forms["r" /* RequiredValidator */]]), core["ɵdid"](28, 16384, null, 0, esm5_forms["d" /* DefaultValueAccessor */], [core["Renderer2"], core["ElementRef"], [2, esm5_forms["a" /* COMPOSITION_BUFFER_MODE */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [esm5_forms["d" /* DefaultValueAccessor */]]), core["ɵdid"](30, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [6, esm5_forms["j" /* NG_VALIDATORS */]], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](32, 999424, null, 0, input_es5["c" /* MatInput */], [core["ElementRef"], platform_es5["a" /* Platform */], [6, esm5_forms["l" /* NgControl */]], [2, esm5_forms["o" /* NgForm */]], [2, esm5_forms["g" /* FormGroupDirective */]], core_es5["d" /* ErrorStateMatcher */], [8, null], input_es5["a" /* AutofillMonitor */]], { placeholder: [0, "placeholder"], required: [1, "required"] }, null), core["ɵdid"](33, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), core["ɵprd"](2048, [[1, 4]], form_field_es5["c" /* MatFormFieldControl */], null, [input_es5["c" /* MatInput */]]), (_l()(), core["ɵand"](16777216, null, 5, 1, null, View_LoginComponent_3)), core["ɵdid"](36, 16384, null, 0, common["NgIf"], [core["ViewContainerRef"], core["TemplateRef"]], { ngIf: [0, "ngIf"] }, null), (_l()(), core["ɵeld"](37, 0, null, null, 20, "mat-form-field", [["class", "mat-input-container mat-form-field"]], [[2, "mat-form-field-appearance-standard", null], [2, "mat-form-field-appearance-fill", null], [2, "mat-form-field-appearance-outline", null], [2, "mat-form-field-appearance-legacy", null], [2, "mat-input-invalid", null], [2, "mat-form-field-invalid", null], [2, "mat-form-field-can-float", null], [2, "mat-form-field-should-float", null], [2, "mat-form-field-hide-placeholder", null], [2, "mat-form-field-disabled", null], [2, "mat-form-field-autofilled", null], [2, "mat-focused", null], [2, "mat-accent", null], [2, "mat-warn", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, typings_index_ngfactory["b" /* View_MatFormField_0 */], typings_index_ngfactory["a" /* RenderType_MatFormField */])), core["ɵdid"](38, 7389184, null, 7, form_field_es5["b" /* MatFormField */], [core["ElementRef"], core["ChangeDetectorRef"], [2, core_es5["j" /* MAT_LABEL_GLOBAL_OPTIONS */]], [2, bidi_es5["c" /* Directionality */]]], null, null), core["ɵqud"](335544320, 8, { _control: 0 }), core["ɵqud"](335544320, 9, { _placeholderChild: 0 }), core["ɵqud"](335544320, 10, { _labelChild: 0 }), core["ɵqud"](603979776, 11, { _errorChildren: 1 }), core["ɵqud"](603979776, 12, { _hintChildren: 1 }), core["ɵqud"](603979776, 13, { _prefixChildren: 1 }), core["ɵqud"](603979776, 14, { _suffixChildren: 1 }), (_l()(), core["ɵeld"](46, 0, null, 1, 9, "input", [["class", "mat-input-element mat-form-field-autofill-control"], ["formControlName", "password"], ["matInput", ""], ["placeholder", "Password"], ["required", ""], ["type", "password"]], [[1, "required", 0], [2, "mat-input-server", null], [1, "id", 0], [8, "placeholder", 0], [8, "disabled", 0], [8, "required", 0], [8, "readOnly", 0], [1, "aria-describedby", 0], [1, "aria-invalid", 0], [1, "aria-required", 0], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], [[null, "input"], [null, "blur"], [null, "compositionstart"], [null, "compositionend"], [null, "focus"]], function (_v, en, $event) {
+        }, null, null)), core["ɵdid"](26, 16384, null, 0, esm5_forms["r" /* RequiredValidator */], [], { required: [0, "required"] }, null), core["ɵprd"](1024, null, esm5_forms["j" /* NG_VALIDATORS */], function (p0_0) { return [p0_0]; }, [esm5_forms["r" /* RequiredValidator */]]), core["ɵdid"](28, 16384, null, 0, esm5_forms["d" /* DefaultValueAccessor */], [core["Renderer2"], core["ElementRef"], [2, esm5_forms["a" /* COMPOSITION_BUFFER_MODE */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [esm5_forms["d" /* DefaultValueAccessor */]]), core["ɵdid"](30, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [6, esm5_forms["j" /* NG_VALIDATORS */]], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]], [2, esm5_forms["w" /* ɵj */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](32, 999424, null, 0, input_es5["c" /* MatInput */], [core["ElementRef"], platform_es5["a" /* Platform */], [6, esm5_forms["l" /* NgControl */]], [2, esm5_forms["o" /* NgForm */]], [2, esm5_forms["g" /* FormGroupDirective */]], core_es5["d" /* ErrorStateMatcher */], [8, null], input_es5["a" /* AutofillMonitor */]], { placeholder: [0, "placeholder"], required: [1, "required"] }, null), core["ɵdid"](33, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), core["ɵprd"](2048, [[1, 4]], form_field_es5["c" /* MatFormFieldControl */], null, [input_es5["c" /* MatInput */]]), (_l()(), core["ɵand"](16777216, null, 5, 1, null, View_LoginComponent_3)), core["ɵdid"](36, 16384, null, 0, common["NgIf"], [core["ViewContainerRef"], core["TemplateRef"]], { ngIf: [0, "ngIf"] }, null), (_l()(), core["ɵeld"](37, 0, null, null, 20, "mat-form-field", [["class", "mat-input-container mat-form-field"]], [[2, "mat-form-field-appearance-standard", null], [2, "mat-form-field-appearance-fill", null], [2, "mat-form-field-appearance-outline", null], [2, "mat-form-field-appearance-legacy", null], [2, "mat-input-invalid", null], [2, "mat-form-field-invalid", null], [2, "mat-form-field-can-float", null], [2, "mat-form-field-should-float", null], [2, "mat-form-field-hide-placeholder", null], [2, "mat-form-field-disabled", null], [2, "mat-form-field-autofilled", null], [2, "mat-focused", null], [2, "mat-accent", null], [2, "mat-warn", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, typings_index_ngfactory["b" /* View_MatFormField_0 */], typings_index_ngfactory["a" /* RenderType_MatFormField */])), core["ɵdid"](38, 7389184, null, 7, form_field_es5["b" /* MatFormField */], [core["ElementRef"], core["ChangeDetectorRef"], [2, core_es5["j" /* MAT_LABEL_GLOBAL_OPTIONS */]], [2, bidi_es5["c" /* Directionality */]]], null, null), core["ɵqud"](335544320, 8, { _control: 0 }), core["ɵqud"](335544320, 9, { _placeholderChild: 0 }), core["ɵqud"](335544320, 10, { _labelChild: 0 }), core["ɵqud"](603979776, 11, { _errorChildren: 1 }), core["ɵqud"](603979776, 12, { _hintChildren: 1 }), core["ɵqud"](603979776, 13, { _prefixChildren: 1 }), core["ɵqud"](603979776, 14, { _suffixChildren: 1 }), (_l()(), core["ɵeld"](46, 0, null, 1, 9, "input", [["class", "mat-input-element mat-form-field-autofill-control"], ["formControlName", "password"], ["matInput", ""], ["placeholder", "Password"], ["required", ""], ["type", "password"]], [[1, "required", 0], [2, "mat-input-server", null], [1, "id", 0], [8, "placeholder", 0], [8, "disabled", 0], [8, "required", 0], [8, "readOnly", 0], [1, "aria-describedby", 0], [1, "aria-invalid", 0], [1, "aria-required", 0], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], [[null, "input"], [null, "blur"], [null, "compositionstart"], [null, "compositionend"], [null, "focus"]], function (_v, en, $event) {
             var ad = true;
             if (("input" === en)) {
                 var pd_0 = (core["ɵnov"](_v, 49)._handleInput($event.target.value) !== false);
@@ -128620,7 +129656,7 @@ function View_LoginComponent_0(_l) {
                 ad = (pd_6 && ad);
             }
             return ad;
-        }, null, null)), core["ɵdid"](47, 16384, null, 0, esm5_forms["r" /* RequiredValidator */], [], { required: [0, "required"] }, null), core["ɵprd"](1024, null, esm5_forms["j" /* NG_VALIDATORS */], function (p0_0) { return [p0_0]; }, [esm5_forms["r" /* RequiredValidator */]]), core["ɵdid"](49, 16384, null, 0, esm5_forms["d" /* DefaultValueAccessor */], [core["Renderer2"], core["ElementRef"], [2, esm5_forms["a" /* COMPOSITION_BUFFER_MODE */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [esm5_forms["d" /* DefaultValueAccessor */]]), core["ɵdid"](51, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [6, esm5_forms["j" /* NG_VALIDATORS */]], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](53, 999424, null, 0, input_es5["c" /* MatInput */], [core["ElementRef"], platform_es5["a" /* Platform */], [6, esm5_forms["l" /* NgControl */]], [2, esm5_forms["o" /* NgForm */]], [2, esm5_forms["g" /* FormGroupDirective */]], core_es5["d" /* ErrorStateMatcher */], [8, null], input_es5["a" /* AutofillMonitor */]], { placeholder: [0, "placeholder"], required: [1, "required"], type: [2, "type"] }, null), core["ɵdid"](54, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), core["ɵprd"](2048, [[8, 4]], form_field_es5["c" /* MatFormFieldControl */], null, [input_es5["c" /* MatInput */]]), (_l()(), core["ɵand"](16777216, null, 5, 1, null, View_LoginComponent_4)), core["ɵdid"](57, 16384, null, 0, common["NgIf"], [core["ViewContainerRef"], core["TemplateRef"]], { ngIf: [0, "ngIf"] }, null), (_l()(), core["ɵeld"](58, 0, null, null, 6, "mat-checkbox", [["class", "mat-checkbox"], ["formControlName", "rememberMe"]], [[8, "id", 0], [2, "mat-checkbox-indeterminate", null], [2, "mat-checkbox-checked", null], [2, "mat-checkbox-disabled", null], [2, "mat-checkbox-label-before", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, checkbox_typings_index_ngfactory["b" /* View_MatCheckbox_0 */], checkbox_typings_index_ngfactory["a" /* RenderType_MatCheckbox */])), core["ɵdid"](59, 4374528, null, 0, checkbox_es5["b" /* MatCheckbox */], [core["ElementRef"], core["ChangeDetectorRef"], a11y_es5["i" /* FocusMonitor */], [8, null], [2, checkbox_es5["a" /* MAT_CHECKBOX_CLICK_ACTION */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [checkbox_es5["b" /* MatCheckbox */]]), core["ɵdid"](61, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [8, null], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](63, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), (_l()(), core["ɵted"](-1, 0, ["Remember me!"])), (_l()(), core["ɵeld"](65, 0, null, null, 1, "div", [], null, null, null, null, null)), (_l()(), core["ɵted"](-1, null, ["\u00A0"])), (_l()(), core["ɵeld"](67, 0, null, null, 15, "div", [["class", "mat-dialog-actions"], ["mat-dialog-actions", ""]], null, null, null, null, null)), core["ɵdid"](68, 16384, null, 0, dialog_es5["f" /* MatDialogActions */], [], null, null), (_l()(), core["ɵeld"](69, 0, null, null, 13, "div", [["fxFlex", "100"]], null, null, null, null, null)), core["ɵdid"](70, 737280, null, 0, flex_layout_es5["e" /* FlexDirective */], [flex_layout_es5["m" /* MediaMonitor */], core["ElementRef"], [3, flex_layout_es5["j" /* LayoutDirective */]], flex_layout_es5["u" /* StyleUtils */]], { flex: [0, "flex"] }, null), (_l()(), core["ɵeld"](71, 0, null, null, 3, "button", [["color", "warn"], ["mat-button", ""], ["type", "button"]], [[1, "aria-label", 0], [8, "disabled", 0]], [[null, "click"]], function (_v, en, $event) {
+        }, null, null)), core["ɵdid"](47, 16384, null, 0, esm5_forms["r" /* RequiredValidator */], [], { required: [0, "required"] }, null), core["ɵprd"](1024, null, esm5_forms["j" /* NG_VALIDATORS */], function (p0_0) { return [p0_0]; }, [esm5_forms["r" /* RequiredValidator */]]), core["ɵdid"](49, 16384, null, 0, esm5_forms["d" /* DefaultValueAccessor */], [core["Renderer2"], core["ElementRef"], [2, esm5_forms["a" /* COMPOSITION_BUFFER_MODE */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [esm5_forms["d" /* DefaultValueAccessor */]]), core["ɵdid"](51, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [6, esm5_forms["j" /* NG_VALIDATORS */]], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]], [2, esm5_forms["w" /* ɵj */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](53, 999424, null, 0, input_es5["c" /* MatInput */], [core["ElementRef"], platform_es5["a" /* Platform */], [6, esm5_forms["l" /* NgControl */]], [2, esm5_forms["o" /* NgForm */]], [2, esm5_forms["g" /* FormGroupDirective */]], core_es5["d" /* ErrorStateMatcher */], [8, null], input_es5["a" /* AutofillMonitor */]], { placeholder: [0, "placeholder"], required: [1, "required"], type: [2, "type"] }, null), core["ɵdid"](54, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), core["ɵprd"](2048, [[8, 4]], form_field_es5["c" /* MatFormFieldControl */], null, [input_es5["c" /* MatInput */]]), (_l()(), core["ɵand"](16777216, null, 5, 1, null, View_LoginComponent_4)), core["ɵdid"](57, 16384, null, 0, common["NgIf"], [core["ViewContainerRef"], core["TemplateRef"]], { ngIf: [0, "ngIf"] }, null), (_l()(), core["ɵeld"](58, 0, null, null, 6, "mat-checkbox", [["class", "mat-checkbox"], ["formControlName", "rememberMe"]], [[8, "id", 0], [2, "mat-checkbox-indeterminate", null], [2, "mat-checkbox-checked", null], [2, "mat-checkbox-disabled", null], [2, "mat-checkbox-label-before", null], [2, "ng-untouched", null], [2, "ng-touched", null], [2, "ng-pristine", null], [2, "ng-dirty", null], [2, "ng-valid", null], [2, "ng-invalid", null], [2, "ng-pending", null]], null, null, checkbox_typings_index_ngfactory["b" /* View_MatCheckbox_0 */], checkbox_typings_index_ngfactory["a" /* RenderType_MatCheckbox */])), core["ɵdid"](59, 4374528, null, 0, checkbox_es5["b" /* MatCheckbox */], [core["ElementRef"], core["ChangeDetectorRef"], a11y_es5["i" /* FocusMonitor */], [8, null], [2, checkbox_es5["a" /* MAT_CHECKBOX_CLICK_ACTION */]]], null, null), core["ɵprd"](1024, null, esm5_forms["k" /* NG_VALUE_ACCESSOR */], function (p0_0) { return [p0_0]; }, [checkbox_es5["b" /* MatCheckbox */]]), core["ɵdid"](61, 671744, null, 0, esm5_forms["f" /* FormControlName */], [[3, esm5_forms["c" /* ControlContainer */]], [8, null], [8, null], [6, esm5_forms["k" /* NG_VALUE_ACCESSOR */]], [2, esm5_forms["w" /* ɵj */]]], { name: [0, "name"] }, null), core["ɵprd"](2048, null, esm5_forms["l" /* NgControl */], null, [esm5_forms["f" /* FormControlName */]]), core["ɵdid"](63, 16384, null, 0, esm5_forms["m" /* NgControlStatus */], [[4, esm5_forms["l" /* NgControl */]]], null, null), (_l()(), core["ɵted"](-1, 0, ["Remember me!"])), (_l()(), core["ɵeld"](65, 0, null, null, 1, "div", [], null, null, null, null, null)), (_l()(), core["ɵted"](-1, null, ["\u00A0"])), (_l()(), core["ɵeld"](67, 0, null, null, 15, "div", [["class", "mat-dialog-actions"], ["mat-dialog-actions", ""]], null, null, null, null, null)), core["ɵdid"](68, 16384, null, 0, dialog_es5["f" /* MatDialogActions */], [], null, null), (_l()(), core["ɵeld"](69, 0, null, null, 13, "div", [["fxFlex", "100"]], null, null, null, null, null)), core["ɵdid"](70, 737280, null, 0, flex_layout_es5["e" /* FlexDirective */], [flex_layout_es5["m" /* MediaMonitor */], core["ElementRef"], [3, flex_layout_es5["j" /* LayoutDirective */]], flex_layout_es5["u" /* StyleUtils */]], { flex: [0, "flex"] }, null), (_l()(), core["ɵeld"](71, 0, null, null, 3, "button", [["color", "warn"], ["mat-button", ""], ["type", "button"]], [[1, "aria-label", 0], [8, "disabled", 0]], [[null, "click"]], function (_v, en, $event) {
             var ad = true;
             if (("click" === en)) {
                 var pd_0 = (core["ɵnov"](_v, 72).dialogRef.close(core["ɵnov"](_v, 72).dialogResult) !== false);
@@ -128637,7 +129673,7 @@ function View_LoginComponent_0(_l) {
             return ad;
         }, button_typings_index_ngfactory["d" /* View_MatButton_0 */], button_typings_index_ngfactory["b" /* RenderType_MatButton */])), core["ɵdid"](78, 180224, null, 0, button_es5["b" /* MatButton */], [core["ElementRef"], platform_es5["a" /* Platform */], a11y_es5["i" /* FocusMonitor */]], null, null), (_l()(), core["ɵted"](-1, 0, ["SSO"])), (_l()(), core["ɵeld"](80, 0, null, null, 2, "button", [["cdkFocusInitial", ""], ["mat-raised-button", ""], ["type", "submit"]], [[8, "disabled", 0]], null, null, button_typings_index_ngfactory["d" /* View_MatButton_0 */], button_typings_index_ngfactory["b" /* RenderType_MatButton */])), core["ɵdid"](81, 180224, null, 0, button_es5["b" /* MatButton */], [core["ElementRef"], platform_es5["a" /* Platform */], a11y_es5["i" /* FocusMonitor */]], null, null), (_l()(), core["ɵted"](-1, 0, ["Login"]))], function (_ck, _v) { var _co = _v.component; _ck(_v, 1, 0); var currVal_1 = _co.infoMsg; _ck(_v, 4, 0, currVal_1); var currVal_2 = _co.errorMsg; _ck(_v, 6, 0, currVal_2); var currVal_10 = _co.loginForm; _ck(_v, 11, 0, currVal_10); var currVal_49 = ""; _ck(_v, 26, 0, currVal_49); var currVal_50 = "username"; _ck(_v, 30, 0, currVal_50); var currVal_51 = "Username"; var currVal_52 = ""; _ck(_v, 32, 0, currVal_51, currVal_52); var currVal_53 = _co.loginForm.controls["username"].hasError("required"); _ck(_v, 36, 0, currVal_53); var currVal_92 = ""; _ck(_v, 47, 0, currVal_92); var currVal_93 = "password"; _ck(_v, 51, 0, currVal_93); var currVal_94 = "Password"; var currVal_95 = ""; var currVal_96 = "password"; _ck(_v, 53, 0, currVal_94, currVal_95, currVal_96); var currVal_97 = _co.loginForm.controls["password"].hasError("required"); _ck(_v, 57, 0, currVal_97); var currVal_110 = "rememberMe"; _ck(_v, 61, 0, currVal_110); var currVal_111 = "100"; _ck(_v, 70, 0, currVal_111); var currVal_114 = false; _ck(_v, 72, 0, currVal_114); var currVal_115 = "warn"; _ck(_v, 73, 0, currVal_115); var currVal_116 = ""; _ck(_v, 76, 0, currVal_116); }, function (_ck, _v) { var currVal_0 = core["ɵnov"](_v, 1).id; _ck(_v, 0, 0, currVal_0); var currVal_3 = core["ɵnov"](_v, 13).ngClassUntouched; var currVal_4 = core["ɵnov"](_v, 13).ngClassTouched; var currVal_5 = core["ɵnov"](_v, 13).ngClassPristine; var currVal_6 = core["ɵnov"](_v, 13).ngClassDirty; var currVal_7 = core["ɵnov"](_v, 13).ngClassValid; var currVal_8 = core["ɵnov"](_v, 13).ngClassInvalid; var currVal_9 = core["ɵnov"](_v, 13).ngClassPending; _ck(_v, 9, 0, currVal_3, currVal_4, currVal_5, currVal_6, currVal_7, currVal_8, currVal_9); var currVal_11 = (core["ɵnov"](_v, 17).appearance == "standard"); var currVal_12 = (core["ɵnov"](_v, 17).appearance == "fill"); var currVal_13 = (core["ɵnov"](_v, 17).appearance == "outline"); var currVal_14 = (core["ɵnov"](_v, 17).appearance == "legacy"); var currVal_15 = core["ɵnov"](_v, 17)._control.errorState; var currVal_16 = core["ɵnov"](_v, 17)._control.errorState; var currVal_17 = core["ɵnov"](_v, 17)._canLabelFloat; var currVal_18 = core["ɵnov"](_v, 17)._shouldLabelFloat(); var currVal_19 = core["ɵnov"](_v, 17)._hideControlPlaceholder(); var currVal_20 = core["ɵnov"](_v, 17)._control.disabled; var currVal_21 = core["ɵnov"](_v, 17)._control.autofilled; var currVal_22 = core["ɵnov"](_v, 17)._control.focused; var currVal_23 = (core["ɵnov"](_v, 17).color == "accent"); var currVal_24 = (core["ɵnov"](_v, 17).color == "warn"); var currVal_25 = core["ɵnov"](_v, 17)._shouldForward("untouched"); var currVal_26 = core["ɵnov"](_v, 17)._shouldForward("touched"); var currVal_27 = core["ɵnov"](_v, 17)._shouldForward("pristine"); var currVal_28 = core["ɵnov"](_v, 17)._shouldForward("dirty"); var currVal_29 = core["ɵnov"](_v, 17)._shouldForward("valid"); var currVal_30 = core["ɵnov"](_v, 17)._shouldForward("invalid"); var currVal_31 = core["ɵnov"](_v, 17)._shouldForward("pending"); _ck(_v, 16, 1, [currVal_11, currVal_12, currVal_13, currVal_14, currVal_15, currVal_16, currVal_17, currVal_18, currVal_19, currVal_20, currVal_21, currVal_22, currVal_23, currVal_24, currVal_25, currVal_26, currVal_27, currVal_28, currVal_29, currVal_30, currVal_31]); var currVal_32 = (core["ɵnov"](_v, 26).required ? "" : null); var currVal_33 = core["ɵnov"](_v, 32)._isServer; var currVal_34 = core["ɵnov"](_v, 32).id; var currVal_35 = core["ɵnov"](_v, 32).placeholder; var currVal_36 = core["ɵnov"](_v, 32).disabled; var currVal_37 = core["ɵnov"](_v, 32).required; var currVal_38 = core["ɵnov"](_v, 32).readonly; var currVal_39 = (core["ɵnov"](_v, 32)._ariaDescribedby || null); var currVal_40 = core["ɵnov"](_v, 32).errorState; var currVal_41 = core["ɵnov"](_v, 32).required.toString(); var currVal_42 = core["ɵnov"](_v, 33).ngClassUntouched; var currVal_43 = core["ɵnov"](_v, 33).ngClassTouched; var currVal_44 = core["ɵnov"](_v, 33).ngClassPristine; var currVal_45 = core["ɵnov"](_v, 33).ngClassDirty; var currVal_46 = core["ɵnov"](_v, 33).ngClassValid; var currVal_47 = core["ɵnov"](_v, 33).ngClassInvalid; var currVal_48 = core["ɵnov"](_v, 33).ngClassPending; _ck(_v, 25, 1, [currVal_32, currVal_33, currVal_34, currVal_35, currVal_36, currVal_37, currVal_38, currVal_39, currVal_40, currVal_41, currVal_42, currVal_43, currVal_44, currVal_45, currVal_46, currVal_47, currVal_48]); var currVal_54 = (core["ɵnov"](_v, 38).appearance == "standard"); var currVal_55 = (core["ɵnov"](_v, 38).appearance == "fill"); var currVal_56 = (core["ɵnov"](_v, 38).appearance == "outline"); var currVal_57 = (core["ɵnov"](_v, 38).appearance == "legacy"); var currVal_58 = core["ɵnov"](_v, 38)._control.errorState; var currVal_59 = core["ɵnov"](_v, 38)._control.errorState; var currVal_60 = core["ɵnov"](_v, 38)._canLabelFloat; var currVal_61 = core["ɵnov"](_v, 38)._shouldLabelFloat(); var currVal_62 = core["ɵnov"](_v, 38)._hideControlPlaceholder(); var currVal_63 = core["ɵnov"](_v, 38)._control.disabled; var currVal_64 = core["ɵnov"](_v, 38)._control.autofilled; var currVal_65 = core["ɵnov"](_v, 38)._control.focused; var currVal_66 = (core["ɵnov"](_v, 38).color == "accent"); var currVal_67 = (core["ɵnov"](_v, 38).color == "warn"); var currVal_68 = core["ɵnov"](_v, 38)._shouldForward("untouched"); var currVal_69 = core["ɵnov"](_v, 38)._shouldForward("touched"); var currVal_70 = core["ɵnov"](_v, 38)._shouldForward("pristine"); var currVal_71 = core["ɵnov"](_v, 38)._shouldForward("dirty"); var currVal_72 = core["ɵnov"](_v, 38)._shouldForward("valid"); var currVal_73 = core["ɵnov"](_v, 38)._shouldForward("invalid"); var currVal_74 = core["ɵnov"](_v, 38)._shouldForward("pending"); _ck(_v, 37, 1, [currVal_54, currVal_55, currVal_56, currVal_57, currVal_58, currVal_59, currVal_60, currVal_61, currVal_62, currVal_63, currVal_64, currVal_65, currVal_66, currVal_67, currVal_68, currVal_69, currVal_70, currVal_71, currVal_72, currVal_73, currVal_74]); var currVal_75 = (core["ɵnov"](_v, 47).required ? "" : null); var currVal_76 = core["ɵnov"](_v, 53)._isServer; var currVal_77 = core["ɵnov"](_v, 53).id; var currVal_78 = core["ɵnov"](_v, 53).placeholder; var currVal_79 = core["ɵnov"](_v, 53).disabled; var currVal_80 = core["ɵnov"](_v, 53).required; var currVal_81 = core["ɵnov"](_v, 53).readonly; var currVal_82 = (core["ɵnov"](_v, 53)._ariaDescribedby || null); var currVal_83 = core["ɵnov"](_v, 53).errorState; var currVal_84 = core["ɵnov"](_v, 53).required.toString(); var currVal_85 = core["ɵnov"](_v, 54).ngClassUntouched; var currVal_86 = core["ɵnov"](_v, 54).ngClassTouched; var currVal_87 = core["ɵnov"](_v, 54).ngClassPristine; var currVal_88 = core["ɵnov"](_v, 54).ngClassDirty; var currVal_89 = core["ɵnov"](_v, 54).ngClassValid; var currVal_90 = core["ɵnov"](_v, 54).ngClassInvalid; var currVal_91 = core["ɵnov"](_v, 54).ngClassPending; _ck(_v, 46, 1, [currVal_75, currVal_76, currVal_77, currVal_78, currVal_79, currVal_80, currVal_81, currVal_82, currVal_83, currVal_84, currVal_85, currVal_86, currVal_87, currVal_88, currVal_89, currVal_90, currVal_91]); var currVal_98 = core["ɵnov"](_v, 59).id; var currVal_99 = core["ɵnov"](_v, 59).indeterminate; var currVal_100 = core["ɵnov"](_v, 59).checked; var currVal_101 = core["ɵnov"](_v, 59).disabled; var currVal_102 = (core["ɵnov"](_v, 59).labelPosition == "before"); var currVal_103 = core["ɵnov"](_v, 63).ngClassUntouched; var currVal_104 = core["ɵnov"](_v, 63).ngClassTouched; var currVal_105 = core["ɵnov"](_v, 63).ngClassPristine; var currVal_106 = core["ɵnov"](_v, 63).ngClassDirty; var currVal_107 = core["ɵnov"](_v, 63).ngClassValid; var currVal_108 = core["ɵnov"](_v, 63).ngClassInvalid; var currVal_109 = core["ɵnov"](_v, 63).ngClassPending; _ck(_v, 58, 1, [currVal_98, currVal_99, currVal_100, currVal_101, currVal_102, currVal_103, currVal_104, currVal_105, currVal_106, currVal_107, currVal_108, currVal_109]); var currVal_112 = core["ɵnov"](_v, 72).ariaLabel; var currVal_113 = (core["ɵnov"](_v, 73).disabled || null); _ck(_v, 71, 0, currVal_112, currVal_113); var currVal_117 = (core["ɵnov"](_v, 78).disabled || null); _ck(_v, 77, 0, currVal_117); var currVal_118 = (core["ɵnov"](_v, 81).disabled || null); _ck(_v, 80, 0, currVal_118); });
 }
-function View_LoginComponent_Host_0(_l) { return core["ɵvid"](0, [(_l()(), core["ɵeld"](0, 0, null, null, 1, "nxtk-login", [], null, null, null, View_LoginComponent_0, RenderType_LoginComponent)), core["ɵdid"](1, 49152, null, 0, login_component["a" /* LoginComponent */], [esm5_forms["e" /* FormBuilder */], ngxs_api["d" /* Ngxs */], angular_oauth2_oidc_umd["OAuthService"], ropc_service["a" /* ROPCService */], router["n" /* Router */], dialog_es5["a" /* MAT_DIALOG_DATA */], dialog_es5["k" /* MatDialogRef */]], null, null)], null, null); }
+function View_LoginComponent_Host_0(_l) { return core["ɵvid"](0, [(_l()(), core["ɵeld"](0, 0, null, null, 1, "nxtk-login", [], null, null, null, View_LoginComponent_0, RenderType_LoginComponent)), core["ɵdid"](1, 49152, null, 0, login_component["a" /* LoginComponent */], [esm5_forms["e" /* FormBuilder */], ngxs_api["g" /* Store */], angular_oauth2_oidc_umd["OAuthService"], ropc_service["a" /* ROPCService */], router["n" /* Router */], dialog_es5["a" /* MAT_DIALOG_DATA */], dialog_es5["k" /* MatDialogRef */]], null, null)], null, null); }
 var LoginComponentNgFactory = /*@__PURE__*/ core["ɵccf"]("nxtk-login", login_component["a" /* LoginComponent */], View_LoginComponent_Host_0, {}, {}, []);
 
 
@@ -128689,7 +129725,7 @@ var tslib_es6 = __webpack_require__("TToO");
 
 // CONCATENATED MODULE: ./node_modules/@angular/animations/esm5/browser.js
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -131606,15 +132642,19 @@ var browser_AnimationTransitionFactory = /*@__PURE__*/ (function () {
     /**
      * @param {?} currentState
      * @param {?} nextState
+     * @param {?} element
+     * @param {?} params
      * @return {?}
      */
     AnimationTransitionFactory.prototype.match = /**
      * @param {?} currentState
      * @param {?} nextState
+     * @param {?} element
+     * @param {?} params
      * @return {?}
      */
-        function (currentState, nextState) {
-            return oneOrMoreTransitionsMatch(this.ast.matchers, currentState, nextState);
+        function (currentState, nextState, element, params) {
+            return oneOrMoreTransitionsMatch(this.ast.matchers, currentState, nextState, element, params);
         };
     /**
      * @param {?} stateName
@@ -131695,10 +132735,12 @@ var browser_AnimationTransitionFactory = /*@__PURE__*/ (function () {
  * @param {?} matchFns
  * @param {?} currentState
  * @param {?} nextState
+ * @param {?} element
+ * @param {?} params
  * @return {?}
  */
-function oneOrMoreTransitionsMatch(matchFns, currentState, nextState) {
-    return matchFns.some(function (fn) { return fn(currentState, nextState); });
+function oneOrMoreTransitionsMatch(matchFns, currentState, nextState, element, params) {
+    return matchFns.some(function (fn) { return fn(currentState, nextState, element, params); });
 }
 var AnimationStateStyles = /*@__PURE__*/ (function () {
     function AnimationStateStyles(styles, defaultParams) {
@@ -131784,15 +132826,19 @@ var AnimationTrigger = /*@__PURE__*/ (function () {
     /**
      * @param {?} currentState
      * @param {?} nextState
+     * @param {?} element
+     * @param {?} params
      * @return {?}
      */
     AnimationTrigger.prototype.matchTransition = /**
      * @param {?} currentState
      * @param {?} nextState
+     * @param {?} element
+     * @param {?} params
      * @return {?}
      */
-        function (currentState, nextState) {
-            var /** @type {?} */ entry = this.transitionFactories.find(function (f) { return f.match(currentState, nextState); });
+        function (currentState, nextState, element, params) {
+            var /** @type {?} */ entry = this.transitionFactories.find(function (f) { return f.match(currentState, nextState, element, params); });
             return entry || null;
         };
     /**
@@ -132307,7 +133353,7 @@ var AnimationTransitionNamespace = /*@__PURE__*/ (function () {
                     player.destroy();
                 }
             });
-            var /** @type {?} */ transition = trigger.matchTransition(fromState.value, toState.value);
+            var /** @type {?} */ transition = trigger.matchTransition(fromState.value, toState.value, element, toState.params);
             var /** @type {?} */ isFallbackTransition = false;
             if (!transition) {
                 if (!defaultToFallback)
@@ -135645,7 +136691,7 @@ function getElementAnimateFn() {
 
 // CONCATENATED MODULE: ./node_modules/@angular/platform-browser/esm5/animations.js
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -136522,8 +137568,8 @@ var icon_es5 = __webpack_require__("z7Rf");
 // EXTERNAL MODULE: ./libs/auth/src/auth.service.ts
 var auth_service = __webpack_require__("ML2+");
 
-// EXTERNAL MODULE: ./libs/auth/src/auth.store.ts
-var auth_store = __webpack_require__("uZhR");
+// EXTERNAL MODULE: ./libs/auth/src/auth.state.ts
+var auth_state = __webpack_require__("huvH");
 
 // EXTERNAL MODULE: ./libs/auth/src/auth.guard.ts
 var auth_guard = __webpack_require__("z6uB");
@@ -137742,7 +138788,7 @@ var backend_service_BackendService = /*@__PURE__*/ (function () {
 
 // CONCATENATED MODULE: ./node_modules/@angular/http/esm5/http.js
 /**
- * @license Angular v6.0.0-beta.7
+ * @license Angular v6.0.0-beta.8
  * (c) 2010-2018 Google, Inc. https://angular.io/
  * License: MIT
  */
@@ -140390,7 +141436,7 @@ var JsonpModule = /*@__PURE__*/ (function () {
 /**
  * @deprecated use \@angular/common/http instead
  */
-var VERSION = /*@__PURE__*/ new core["Version"]('6.0.0-beta.7');
+var VERSION = /*@__PURE__*/ new core["Version"]('6.0.0-beta.8');
 /**
  * @fileoverview added by tsickle
  * @suppress {checkTypes} checked by tsc
@@ -140997,8 +142043,8 @@ var CoreModule = /*@__PURE__*/ (function () {
  * @suppress {suspiciousCode,uselessCode,missingProperties,missingOverride,checkTypes}
  * tslint:disable
  */
-/** PURE_IMPORTS_START _angular_core,_app.module,_app.component,_.._.._.._node_modules__angular_material_dialog_typings_index.ngfactory,_.._.._.._libs_auth_src_components_login_login.component.ngfactory,_app.component.ngfactory,_angular_common,_angular_platform_browser,_angular_animations_browser,_angular_platform_browser_animations,_angular_animations,_angular_common_http,angular_oauth2_oidc,ngx_page_scroll_src_ngx_page_scroll.service,_angular_cdk_bidi,_angular_cdk_platform,_angular_cdk_scrolling,_angular_cdk_overlay,_angular_cdk_a11y,_angular_material_dialog,_angular_material_core,_angular_material_input,_angular_cdk_observers,_angular_material_icon,_angular_flex_layout,_angular_router,_angular_forms,_.._.._.._libs_auth_src_ropc.service,_.._.._.._libs_auth_src_auth.service,ngxs,_.._.._.._libs_auth_src_auth.store,_.._.._.._libs_auth_src_auth.guard,_core_services_page_title_page_title.service,_angular_service_worker,_core_services_service_worker_service_worker.service,angular_in_memory_web_api_interfaces,_core_services_in_memory_data.service,angular_in_memory_web_api_http_client_in_memory_web_api.module,_.._.._.._libs_auth_src_oauth.init,ngx_page_scroll_src_ngx_page_scroll.module,_angular_material_card,_angular_cdk_portal,_angular_material_form_field,_angular_material_button,_angular_material_checkbox,_.._.._.._libs_auth_src_auth.module,_core_core.module PURE_IMPORTS_END */
-/** PURE_IMPORTS_START _angular_core,_app.module,_app.component,_.._.._.._node_modules__angular_material_dialog_typings_index.ngfactory,_.._.._.._libs_auth_src_components_login_login.component.ngfactory,_app.component.ngfactory,_angular_common,_angular_platform_browser,_angular_animations_browser,_angular_platform_browser_animations,_angular_animations,_angular_common_http,angular_oauth2_oidc,ngx_page_scroll_src_ngx_page_scroll.service,_angular_cdk_bidi,_angular_cdk_platform,_angular_cdk_scrolling,_angular_cdk_overlay,_angular_cdk_a11y,_angular_material_dialog,_angular_material_core,_angular_material_input,_angular_cdk_observers,_angular_material_icon,_angular_flex_layout,_angular_router,_angular_forms,_.._.._.._libs_auth_src_ropc.service,_.._.._.._libs_auth_src_auth.service,ngxs,_.._.._.._libs_auth_src_auth.store,_.._.._.._libs_auth_src_auth.guard,_core_services_page_title_page_title.service,_angular_service_worker,_core_services_service_worker_service_worker.service,angular_in_memory_web_api_interfaces,_core_services_in_memory_data.service,angular_in_memory_web_api_http_client_in_memory_web_api.module,_.._.._.._libs_auth_src_oauth.init,ngx_page_scroll_src_ngx_page_scroll.module,_angular_material_card,_angular_cdk_portal,_angular_material_form_field,_angular_material_button,_angular_material_checkbox,_.._.._.._libs_auth_src_auth.module,_core_core.module PURE_IMPORTS_END */
+/** PURE_IMPORTS_START _angular_core,_app.module,_app.component,_.._.._.._node_modules__angular_material_dialog_typings_index.ngfactory,_.._.._.._libs_auth_src_components_login_login.component.ngfactory,_app.component.ngfactory,_angular_common,_angular_platform_browser,_angular_animations_browser,_angular_platform_browser_animations,_angular_animations,_angular_common_http,angular_oauth2_oidc,ngx_page_scroll_src_ngx_page_scroll.service,_angular_cdk_bidi,_angular_cdk_platform,_angular_cdk_scrolling,_angular_cdk_overlay,_angular_cdk_a11y,_angular_material_dialog,_angular_material_core,_angular_material_input,_angular_cdk_observers,_angular_material_icon,_angular_flex_layout,_angular_router,_angular_forms,_.._.._.._libs_auth_src_ropc.service,_.._.._.._libs_auth_src_auth.service,ngxs,_.._.._.._libs_auth_src_auth.state,_.._.._.._libs_auth_src_auth.guard,_core_services_page_title_page_title.service,_angular_service_worker,_core_services_service_worker_service_worker.service,angular_in_memory_web_api_interfaces,_core_services_in_memory_data.service,angular_in_memory_web_api_http_client_in_memory_web_api.module,_.._.._.._libs_auth_src_oauth.init,ngx_page_scroll_src_ngx_page_scroll.module,_angular_material_card,_angular_cdk_portal,_angular_material_form_field,_angular_material_button,_angular_material_checkbox,_.._.._.._libs_auth_src_auth.module,_core_core.module PURE_IMPORTS_END */
+/** PURE_IMPORTS_START _angular_core,_app.module,_app.component,_.._.._.._node_modules__angular_material_dialog_typings_index.ngfactory,_.._.._.._libs_auth_src_components_login_login.component.ngfactory,_app.component.ngfactory,_angular_common,_angular_platform_browser,_angular_animations_browser,_angular_platform_browser_animations,_angular_animations,_angular_common_http,angular_oauth2_oidc,ngx_page_scroll_src_ngx_page_scroll.service,_angular_cdk_bidi,_angular_cdk_platform,_angular_cdk_scrolling,_angular_cdk_overlay,_angular_cdk_a11y,_angular_material_dialog,_angular_material_core,_angular_material_input,_angular_cdk_observers,_angular_material_icon,_angular_flex_layout,_angular_router,_angular_forms,_.._.._.._libs_auth_src_ropc.service,_.._.._.._libs_auth_src_auth.service,ngxs,_.._.._.._libs_auth_src_auth.state,_.._.._.._libs_auth_src_auth.guard,_core_services_page_title_page_title.service,_angular_service_worker,_core_services_service_worker_service_worker.service,angular_in_memory_web_api_interfaces,_core_services_in_memory_data.service,angular_in_memory_web_api_http_client_in_memory_web_api.module,_.._.._.._libs_auth_src_oauth.init,ngx_page_scroll_src_ngx_page_scroll.module,_angular_material_card,_angular_cdk_portal,_angular_material_form_field,_angular_material_button,_angular_material_checkbox,_.._.._.._libs_auth_src_auth.module,_core_core.module PURE_IMPORTS_END */
 
 
 
@@ -141046,7 +142092,7 @@ var CoreModule = /*@__PURE__*/ (function () {
 
 
 
-var AppModuleNgFactory = /*@__PURE__*/ core["ɵcmf"](AppModule, [AppComponent], function (_l) { return core["ɵmod"]([core["ɵmpd"](512, core["ComponentFactoryResolver"], core["ɵCodegenComponentFactoryResolver"], [[8, [index_ngfactory["a" /* MatDialogContainerNgFactory */], LoginComponentNgFactory, AppComponentNgFactory]], [3, core["ComponentFactoryResolver"]], core["NgModuleRef"]]), core["ɵmpd"](5120, core["LOCALE_ID"], core["ɵq"], [[3, core["LOCALE_ID"]]]), core["ɵmpd"](4608, common["NgLocalization"], common["NgLocaleLocalization"], [core["LOCALE_ID"], [2, common["ɵa"]]]), core["ɵmpd"](5120, core["APP_ID"], core["ɵi"], []), core["ɵmpd"](5120, core["IterableDiffers"], core["ɵn"], []), core["ɵmpd"](5120, core["KeyValueDiffers"], core["ɵo"], []), core["ɵmpd"](4608, platform_browser["DomSanitizer"], platform_browser["ɵe"], [common["DOCUMENT"]]), core["ɵmpd"](6144, core["Sanitizer"], null, [platform_browser["DomSanitizer"]]), core["ɵmpd"](4608, platform_browser["HAMMER_GESTURE_CONFIG"], platform_browser["HammerGestureConfig"], []), core["ɵmpd"](5120, platform_browser["EVENT_MANAGER_PLUGINS"], function (p0_0, p0_1, p1_0, p2_0, p2_1, p2_2) { return [new platform_browser["ɵDomEventsPlugin"](p0_0, p0_1), new platform_browser["ɵKeyEventsPlugin"](p1_0), new platform_browser["ɵHammerGesturesPlugin"](p2_0, p2_1, p2_2)]; }, [common["DOCUMENT"], core["NgZone"], common["DOCUMENT"], common["DOCUMENT"], platform_browser["HAMMER_GESTURE_CONFIG"], core["ɵConsole"]]), core["ɵmpd"](4608, platform_browser["EventManager"], platform_browser["EventManager"], [platform_browser["EVENT_MANAGER_PLUGINS"], core["NgZone"]]), core["ɵmpd"](135680, platform_browser["ɵDomSharedStylesHost"], platform_browser["ɵDomSharedStylesHost"], [common["DOCUMENT"]]), core["ɵmpd"](4608, platform_browser["ɵDomRendererFactory2"], platform_browser["ɵDomRendererFactory2"], [platform_browser["EventManager"], platform_browser["ɵDomSharedStylesHost"]]), core["ɵmpd"](5120, AnimationDriver, instantiateSupportedAnimationDriver, []), core["ɵmpd"](5120, AnimationStyleNormalizer, instantiateDefaultStyleNormalizer, []), core["ɵmpd"](4608, AnimationEngine, animations_InjectableAnimationEngine, [AnimationDriver, AnimationStyleNormalizer]), core["ɵmpd"](5120, core["RendererFactory2"], instantiateRendererFactory, [platform_browser["ɵDomRendererFactory2"], AnimationEngine, core["NgZone"]]), core["ɵmpd"](6144, platform_browser["ɵSharedStylesHost"], null, [platform_browser["ɵDomSharedStylesHost"]]), core["ɵmpd"](4608, core["Testability"], core["Testability"], [core["NgZone"]]), core["ɵmpd"](4608, platform_browser["Meta"], platform_browser["Meta"], [common["DOCUMENT"]]), core["ɵmpd"](4608, platform_browser["Title"], platform_browser["Title"], [common["DOCUMENT"]]), core["ɵmpd"](4608, animations["b" /* AnimationBuilder */], animations_BrowserAnimationBuilder, [core["RendererFactory2"], platform_browser["DOCUMENT"]]), core["ɵmpd"](4608, http["HttpXsrfTokenExtractor"], http["ɵh"], [common["DOCUMENT"], core["PLATFORM_ID"], http["ɵf"]]), core["ɵmpd"](4608, http["ɵi"], http["ɵi"], [http["HttpXsrfTokenExtractor"], http["ɵg"]]), core["ɵmpd"](4608, angular_oauth2_oidc_umd["OAuthResourceServerErrorHandler"], angular_oauth2_oidc_umd["OAuthNoopResourceServerErrorHandler"], []), core["ɵmpd"](5120, http["HTTP_INTERCEPTORS"], function (p0_0, p1_0, p1_1, p1_2) { return [p0_0, new angular_oauth2_oidc_umd["DefaultOAuthInterceptor"](p1_0, p1_1, p1_2)]; }, [http["ɵi"], angular_oauth2_oidc_umd["OAuthStorage"], angular_oauth2_oidc_umd["OAuthResourceServerErrorHandler"], [2, angular_oauth2_oidc_umd["OAuthModuleConfig"]]]), core["ɵmpd"](4608, http["HttpXhrBackend"], http["HttpXhrBackend"], [http["XhrFactory"]]), core["ɵmpd"](5120, ngx_page_scroll_service["b" /* PageScrollService */], ngx_page_scroll_service["a" /* NgxPageScrollServiceProviderFactory */], [[3, ngx_page_scroll_service["b" /* PageScrollService */]]]), core["ɵmpd"](6144, bidi_es5["b" /* DIR_DOCUMENT */], null, [common["DOCUMENT"]]), core["ɵmpd"](4608, bidi_es5["c" /* Directionality */], bidi_es5["c" /* Directionality */], [[2, bidi_es5["b" /* DIR_DOCUMENT */]]]), core["ɵmpd"](4608, platform_es5["a" /* Platform */], platform_es5["a" /* Platform */], []), core["ɵmpd"](5120, scrolling_es5["d" /* ScrollDispatcher */], scrolling_es5["b" /* SCROLL_DISPATCHER_PROVIDER_FACTORY */], [[3, scrolling_es5["d" /* ScrollDispatcher */]], core["NgZone"], platform_es5["a" /* Platform */]]), core["ɵmpd"](5120, scrolling_es5["g" /* ViewportRuler */], scrolling_es5["f" /* VIEWPORT_RULER_PROVIDER_FACTORY */], [[3, scrolling_es5["g" /* ViewportRuler */]], platform_es5["a" /* Platform */], core["NgZone"]]), core["ɵmpd"](4608, overlay_es5["i" /* ScrollStrategyOptions */], overlay_es5["i" /* ScrollStrategyOptions */], [scrolling_es5["d" /* ScrollDispatcher */], scrolling_es5["g" /* ViewportRuler */], core["NgZone"], common["DOCUMENT"]]), core["ɵmpd"](5120, overlay_es5["e" /* OverlayContainer */], overlay_es5["j" /* ɵa */], [[3, overlay_es5["e" /* OverlayContainer */]], common["DOCUMENT"]]), core["ɵmpd"](4608, overlay_es5["h" /* OverlayPositionBuilder */], overlay_es5["h" /* OverlayPositionBuilder */], [scrolling_es5["g" /* ViewportRuler */], common["DOCUMENT"]]), core["ɵmpd"](5120, overlay_es5["f" /* OverlayKeyboardDispatcher */], overlay_es5["m" /* ɵf */], [[3, overlay_es5["f" /* OverlayKeyboardDispatcher */]], common["DOCUMENT"]]), core["ɵmpd"](4608, overlay_es5["c" /* Overlay */], overlay_es5["c" /* Overlay */], [overlay_es5["i" /* ScrollStrategyOptions */], overlay_es5["e" /* OverlayContainer */], core["ComponentFactoryResolver"], overlay_es5["h" /* OverlayPositionBuilder */], overlay_es5["f" /* OverlayKeyboardDispatcher */], core["ApplicationRef"], core["Injector"], core["NgZone"], common["DOCUMENT"], bidi_es5["c" /* Directionality */]]), core["ɵmpd"](5120, overlay_es5["k" /* ɵc */], overlay_es5["l" /* ɵd */], [overlay_es5["c" /* Overlay */]]), core["ɵmpd"](4608, a11y_es5["k" /* InteractivityChecker */], a11y_es5["k" /* InteractivityChecker */], [platform_es5["a" /* Platform */]]), core["ɵmpd"](4608, a11y_es5["j" /* FocusTrapFactory */], a11y_es5["j" /* FocusTrapFactory */], [a11y_es5["k" /* InteractivityChecker */], core["NgZone"], common["DOCUMENT"]]), core["ɵmpd"](136192, a11y_es5["d" /* AriaDescriber */], a11y_es5["b" /* ARIA_DESCRIBER_PROVIDER_FACTORY */], [[3, a11y_es5["d" /* AriaDescriber */]], common["DOCUMENT"]]), core["ɵmpd"](5120, a11y_es5["n" /* LiveAnnouncer */], a11y_es5["m" /* LIVE_ANNOUNCER_PROVIDER_FACTORY */], [[3, a11y_es5["n" /* LiveAnnouncer */]], [2, a11y_es5["l" /* LIVE_ANNOUNCER_ELEMENT_TOKEN */]], common["DOCUMENT"]]), core["ɵmpd"](5120, a11y_es5["i" /* FocusMonitor */], a11y_es5["g" /* FOCUS_MONITOR_PROVIDER_FACTORY */], [[3, a11y_es5["i" /* FocusMonitor */]], core["NgZone"], platform_es5["a" /* Platform */]]), core["ɵmpd"](5120, dialog_es5["c" /* MAT_DIALOG_SCROLL_STRATEGY */], dialog_es5["d" /* MAT_DIALOG_SCROLL_STRATEGY_PROVIDER_FACTORY */], [overlay_es5["c" /* Overlay */]]), core["ɵmpd"](4608, dialog_es5["e" /* MatDialog */], dialog_es5["e" /* MatDialog */], [overlay_es5["c" /* Overlay */], core["Injector"], [2, common["Location"]], [2, dialog_es5["b" /* MAT_DIALOG_DEFAULT_OPTIONS */]], dialog_es5["c" /* MAT_DIALOG_SCROLL_STRATEGY */], [3, dialog_es5["e" /* MatDialog */]], overlay_es5["e" /* OverlayContainer */]]), core["ɵmpd"](4608, core_es5["d" /* ErrorStateMatcher */], core_es5["d" /* ErrorStateMatcher */], []), core["ɵmpd"](135680, input_es5["a" /* AutofillMonitor */], input_es5["a" /* AutofillMonitor */], [platform_es5["a" /* Platform */]]), core["ɵmpd"](4608, observers_es5["b" /* MutationObserverFactory */], observers_es5["b" /* MutationObserverFactory */], []), core["ɵmpd"](5120, icon_es5["d" /* MatIconRegistry */], icon_es5["a" /* ICON_REGISTRY_PROVIDER_FACTORY */], [[3, icon_es5["d" /* MatIconRegistry */]], [2, http["HttpClient"]], platform_browser["DomSanitizer"], [2, common["DOCUMENT"]]]), core["ɵmpd"](5120, flex_layout_es5["a" /* BREAKPOINTS */], flex_layout_es5["c" /* DEFAULT_BREAKPOINTS_PROVIDER_FACTORY */], []), core["ɵmpd"](4608, flex_layout_es5["b" /* BreakPointRegistry */], flex_layout_es5["b" /* BreakPointRegistry */], [flex_layout_es5["a" /* BREAKPOINTS */]]), core["ɵmpd"](4608, flex_layout_es5["l" /* MatchMedia */], flex_layout_es5["l" /* MatchMedia */], [core["NgZone"], core["PLATFORM_ID"], common["DOCUMENT"]]), core["ɵmpd"](4608, flex_layout_es5["m" /* MediaMonitor */], flex_layout_es5["m" /* MediaMonitor */], [flex_layout_es5["b" /* BreakPointRegistry */], flex_layout_es5["l" /* MatchMedia */]]), core["ɵmpd"](5120, flex_layout_es5["p" /* ObservableMedia */], flex_layout_es5["o" /* OBSERVABLE_MEDIA_PROVIDER_FACTORY */], [[3, flex_layout_es5["p" /* ObservableMedia */]], flex_layout_es5["l" /* MatchMedia */], flex_layout_es5["b" /* BreakPointRegistry */]]), core["ɵmpd"](6144, flex_layout_es5["w" /* ɵa */], null, [common["DOCUMENT"]]), core["ɵmpd"](4608, flex_layout_es5["x" /* ɵb */], flex_layout_es5["x" /* ɵb */], [[2, flex_layout_es5["w" /* ɵa */]]]), core["ɵmpd"](4608, flex_layout_es5["r" /* ServerStylesheet */], flex_layout_es5["r" /* ServerStylesheet */], []), core["ɵmpd"](4608, flex_layout_es5["u" /* StyleUtils */], flex_layout_es5["u" /* StyleUtils */], [[2, flex_layout_es5["r" /* ServerStylesheet */]], [2, flex_layout_es5["q" /* SERVER_TOKEN */]], core["PLATFORM_ID"]]), core["ɵmpd"](5120, router["k" /* ROUTER_INITIALIZER */], router["E" /* ɵi */], [router["C" /* ɵg */]]), core["ɵmpd"](5120, core["APP_BOOTSTRAP_LISTENER"], function (p0_0, p0_1, p1_0) { return [flex_layout_es5["v" /* removeStyles */](p0_0, p0_1), p1_0]; }, [common["DOCUMENT"], core["PLATFORM_ID"], router["k" /* ROUTER_INITIALIZER */]]), core["ɵmpd"](4608, esm5_forms["e" /* FormBuilder */], esm5_forms["e" /* FormBuilder */], []), core["ɵmpd"](4608, esm5_forms["v" /* ɵi */], esm5_forms["v" /* ɵi */], []), core["ɵmpd"](4608, ropc_service["a" /* ROPCService */], ropc_service["a" /* ROPCService */], [http["HttpClient"], angular_oauth2_oidc_umd["OAuthService"]]), core["ɵmpd"](4608, auth_service["a" /* AuthService */], auth_service["a" /* AuthService */], [ngxs_api["d" /* Ngxs */], http["HttpClient"], router["n" /* Router */], dialog_es5["e" /* MatDialog */], ropc_service["a" /* ROPCService */], angular_oauth2_oidc_umd["OAuthService"]]), core["ɵmpd"](4608, auth_store["a" /* AuthStore */], auth_store["a" /* AuthStore */], [auth_service["a" /* AuthService */], angular_oauth2_oidc_umd["OAuthService"], router["n" /* Router */]]), core["ɵmpd"](4608, auth_guard["a" /* AuthGuard */], auth_guard["a" /* AuthGuard */], [angular_oauth2_oidc_umd["OAuthService"], ngxs_api["d" /* Ngxs */]]), core["ɵmpd"](4608, page_title_service["a" /* PageTitleService */], page_title_service["a" /* PageTitleService */], [platform_browser["Title"]]), core["ɵmpd"](5120, service_worker["h" /* ɵe */], service_worker["g" /* ɵd */], [service_worker["d" /* ɵa */], core["PLATFORM_ID"]]), core["ɵmpd"](4608, service_worker["c" /* SwUpdate */], service_worker["c" /* SwUpdate */], [service_worker["h" /* ɵe */]]), core["ɵmpd"](4608, service_worker_service["a" /* ServiceWorkerService */], service_worker_service["a" /* ServiceWorkerService */], [service_worker["c" /* SwUpdate */]]), core["ɵmpd"](4608, service_worker["b" /* SwPush */], service_worker["b" /* SwPush */], [service_worker["h" /* ɵe */]]), core["ɵmpd"](5120, router["a" /* ActivatedRoute */], router["B" /* ɵf */], [router["n" /* Router */]]), core["ɵmpd"](4608, router["g" /* NoPreloading */], router["g" /* NoPreloading */], []), core["ɵmpd"](6144, router["i" /* PreloadingStrategy */], null, [router["g" /* NoPreloading */]]), core["ɵmpd"](135680, router["t" /* RouterPreloader */], router["t" /* RouterPreloader */], [router["n" /* Router */], core["NgModuleFactoryLoader"], core["Compiler"], core["Injector"], router["i" /* PreloadingStrategy */]]), core["ɵmpd"](4608, router["h" /* PreloadAllModules */], router["h" /* PreloadAllModules */], []), core["ɵmpd"](1073742336, common["CommonModule"], common["CommonModule"], []), core["ɵmpd"](1024, core["ErrorHandler"], platform_browser["ɵa"], []), core["ɵmpd"](1024, core["NgProbeToken"], function () { return [router["x" /* ɵb */]()]; }, []), core["ɵmpd"](512, InMemoryDbService, InMemoryDataService, []), core["ɵmpd"](256, InMemoryBackendConfig, { passThruUnknownUrl: true }, []), core["ɵmpd"](512, http["ɵe"], http["ɵe"], []), core["ɵmpd"](2048, http["XhrFactory"], null, [http["ɵe"]]), core["ɵmpd"](1024, http["HttpBackend"], httpClientInMemBackendServiceFactory, [InMemoryDbService, InMemoryBackendConfig, http["XhrFactory"]]), core["ɵmpd"](512, http["HttpHandler"], http["ɵc"], [http["HttpBackend"], core["Injector"]]), core["ɵmpd"](512, http["HttpClient"], http["HttpClient"], [http["HttpHandler"]]), core["ɵmpd"](1024, angular_oauth2_oidc_umd["OAuthStorage"], angular_oauth2_oidc_umd["createDefaultStorage"], []), core["ɵmpd"](512, angular_oauth2_oidc_umd["UrlHelperService"], angular_oauth2_oidc_umd["UrlHelperService"], []), core["ɵmpd"](512, angular_oauth2_oidc_umd["OAuthService"], angular_oauth2_oidc_umd["OAuthService"], [http["HttpClient"], [2, angular_oauth2_oidc_umd["OAuthStorage"]], [2, angular_oauth2_oidc_umd["ValidationHandler"]], [2, angular_oauth2_oidc_umd["AuthConfig"]], angular_oauth2_oidc_umd["UrlHelperService"]]), core["ɵmpd"](512, ngxs_api["b" /* EventStream */], ngxs_api["b" /* EventStream */], []), core["ɵmpd"](512, ngxs_api["k" /* ɵf */], ngxs_api["k" /* ɵf */], [core["Injector"], [3, ngxs_api["k" /* ɵf */]]]), core["ɵmpd"](512, ngxs_api["l" /* ɵg */], ngxs_api["l" /* ɵg */], []), core["ɵmpd"](512, ngxs_api["m" /* ɵh */], ngxs_api["m" /* ɵh */], [[3, ngxs_api["m" /* ɵh */]], [2, ngxs_api["j" /* ɵe */]]]), core["ɵmpd"](512, ngxs_api["d" /* Ngxs */], ngxs_api["d" /* Ngxs */], [core["ErrorHandler"], ngxs_api["b" /* EventStream */], ngxs_api["k" /* ɵf */], ngxs_api["l" /* ɵg */], ngxs_api["m" /* ɵh */]]), core["ɵmpd"](512, router["C" /* ɵg */], router["C" /* ɵg */], [core["Injector"]]), core["ɵmpd"](256, service_worker["e" /* ɵb */], "/nx-starter-kit/ngsw-worker.js", []), core["ɵmpd"](256, service_worker["d" /* ɵa */], { enabled: true }, []), core["ɵmpd"](1024, core["APP_INITIALIZER"], function (p0_0, p1_0, p1_1, p2_0, p3_0, p3_1, p3_2, p3_3) { return [platform_browser["ɵh"](p0_0), oauth_init["a" /* initializeAuth */](p1_0, p1_1), router["D" /* ɵh */](p2_0), service_worker["f" /* ɵc */](p3_0, p3_1, p3_2, p3_3)]; }, [[2, core["NgProbeToken"]], angular_oauth2_oidc_umd["OAuthService"], ngxs_api["d" /* Ngxs */], router["C" /* ɵg */], core["Injector"], service_worker["e" /* ɵb */], service_worker["d" /* ɵa */], core["PLATFORM_ID"]]), core["ɵmpd"](512, core["ApplicationInitStatus"], core["ApplicationInitStatus"], [[2, core["APP_INITIALIZER"]]]), core["ɵmpd"](131584, core["ApplicationRef"], core["ApplicationRef"], [core["NgZone"], core["ɵConsole"], core["Injector"], core["ErrorHandler"], core["ComponentFactoryResolver"], core["ApplicationInitStatus"]]), core["ɵmpd"](1073742336, core["ApplicationModule"], core["ApplicationModule"], [core["ApplicationRef"]]), core["ɵmpd"](1073742336, platform_browser["BrowserModule"], platform_browser["BrowserModule"], [[3, platform_browser["BrowserModule"]]]), core["ɵmpd"](1073742336, BrowserAnimationsModule, BrowserAnimationsModule, []), core["ɵmpd"](1024, router["w" /* ɵa */], router["z" /* ɵd */], [[3, router["n" /* Router */]]]), core["ɵmpd"](512, router["v" /* UrlSerializer */], router["c" /* DefaultUrlSerializer */], []), core["ɵmpd"](512, router["b" /* ChildrenOutletContexts */], router["b" /* ChildrenOutletContexts */], []), core["ɵmpd"](256, router["j" /* ROUTER_CONFIGURATION */], { initialNavigation: "enabled", paramsInheritanceStrategy: "always" }, []), core["ɵmpd"](1024, common["LocationStrategy"], router["y" /* ɵc */], [common["PlatformLocation"], [2, common["APP_BASE_HREF"]], router["j" /* ROUTER_CONFIGURATION */]]), core["ɵmpd"](512, common["Location"], common["Location"], [common["LocationStrategy"]]), core["ɵmpd"](512, core["Compiler"], core["Compiler"], []), core["ɵmpd"](512, core["NgModuleFactoryLoader"], core["SystemJsNgModuleLoader"], [core["Compiler"], [2, core["SystemJsNgModuleLoaderConfig"]]]), core["ɵmpd"](1024, router["l" /* ROUTES */], function () { return [[{ path: "", redirectTo: "home", pathMatch: "full" }, { path: "home", loadChildren: "@nx-starter-kit/home#HomeModule" }, { path: "dashboard", loadChildren: "@nx-starter-kit/dashboard#DashboardModule" }, { path: "admin", loadChildren: "@nx-starter-kit/admin#AdminModule" }, { path: "experiments", loadChildren: "@nx-starter-kit/experiments#ExperimentsModule" }, { path: "404", loadChildren: "@nx-starter-kit/not-found#NotFoundModule" }, { path: "**", redirectTo: "404", pathMatch: "full" }]]; }, []), core["ɵmpd"](1024, router["n" /* Router */], router["A" /* ɵe */], [core["ApplicationRef"], router["v" /* UrlSerializer */], router["b" /* ChildrenOutletContexts */], common["Location"], core["Injector"], core["NgModuleFactoryLoader"], core["Compiler"], router["l" /* ROUTES */], router["j" /* ROUTER_CONFIGURATION */], [2, router["u" /* UrlHandlingStrategy */]], [2, router["m" /* RouteReuseStrategy */]]]), core["ɵmpd"](1073742336, router["r" /* RouterModule */], router["r" /* RouterModule */], [[2, router["w" /* ɵa */]], [2, router["n" /* Router */]]]), core["ɵmpd"](1073742336, http["HttpClientXsrfModule"], http["HttpClientXsrfModule"], []), core["ɵmpd"](1073742336, http["HttpClientModule"], http["HttpClientModule"], []), core["ɵmpd"](1073742336, ngx_page_scroll_module["a" /* NgxPageScrollModule */], ngx_page_scroll_module["a" /* NgxPageScrollModule */], []), core["ɵmpd"](512, ngxs_api["h" /* ɵc */], ngxs_api["h" /* ɵc */], [ngxs_api["d" /* Ngxs */]]), core["ɵmpd"](256, ngxs_api["i" /* ɵd */], [auth_store["a" /* AuthStore */]], []), core["ɵmpd"](1073742336, ngxs_api["g" /* ɵa */], ngxs_api["g" /* ɵa */], [ngxs_api["k" /* ɵf */], ngxs_api["l" /* ɵg */], ngxs_api["d" /* Ngxs */], ngxs_api["h" /* ɵc */], [2, ngxs_api["i" /* ɵd */]]]), core["ɵmpd"](1073742336, bidi_es5["a" /* BidiModule */], bidi_es5["a" /* BidiModule */], []), core["ɵmpd"](256, core_es5["f" /* MATERIAL_SANITY_CHECKS */], true, []), core["ɵmpd"](1073742336, core_es5["n" /* MatCommonModule */], core_es5["n" /* MatCommonModule */], [[2, core_es5["f" /* MATERIAL_SANITY_CHECKS */]]]), core["ɵmpd"](1073742336, card_es5["g" /* MatCardModule */], card_es5["g" /* MatCardModule */], []), core["ɵmpd"](1073742336, portal_es5["g" /* PortalModule */], portal_es5["g" /* PortalModule */], []), core["ɵmpd"](1073742336, platform_es5["b" /* PlatformModule */], platform_es5["b" /* PlatformModule */], []), core["ɵmpd"](1073742336, scrolling_es5["c" /* ScrollDispatchModule */], scrolling_es5["c" /* ScrollDispatchModule */], []), core["ɵmpd"](1073742336, overlay_es5["g" /* OverlayModule */], overlay_es5["g" /* OverlayModule */], []), core["ɵmpd"](1073742336, a11y_es5["a" /* A11yModule */], a11y_es5["a" /* A11yModule */], []), core["ɵmpd"](1073742336, dialog_es5["j" /* MatDialogModule */], dialog_es5["j" /* MatDialogModule */], []), core["ɵmpd"](1073742336, form_field_es5["d" /* MatFormFieldModule */], form_field_es5["d" /* MatFormFieldModule */], []), core["ɵmpd"](1073742336, core_es5["y" /* MatRippleModule */], core_es5["y" /* MatRippleModule */], []), core["ɵmpd"](1073742336, button_es5["c" /* MatButtonModule */], button_es5["c" /* MatButtonModule */], []), core["ɵmpd"](1073742336, input_es5["d" /* MatInputModule */], input_es5["d" /* MatInputModule */], []), core["ɵmpd"](1073742336, observers_es5["c" /* ObserversModule */], observers_es5["c" /* ObserversModule */], []), core["ɵmpd"](1073742336, checkbox_es5["c" /* MatCheckboxModule */], checkbox_es5["c" /* MatCheckboxModule */], []), core["ɵmpd"](1073742336, icon_es5["c" /* MatIconModule */], icon_es5["c" /* MatIconModule */], []), core["ɵmpd"](1073742336, flex_layout_es5["n" /* MediaQueriesModule */], flex_layout_es5["n" /* MediaQueriesModule */], []), core["ɵmpd"](1073742336, flex_layout_es5["y" /* ɵc */], flex_layout_es5["y" /* ɵc */], []), core["ɵmpd"](1073742336, flex_layout_es5["g" /* FlexLayoutModule */], flex_layout_es5["g" /* FlexLayoutModule */], [[2, flex_layout_es5["q" /* SERVER_TOKEN */]], core["PLATFORM_ID"]]), core["ɵmpd"](1073742336, esm5_forms["t" /* ɵba */], esm5_forms["t" /* ɵba */], []), core["ɵmpd"](1073742336, esm5_forms["q" /* ReactiveFormsModule */], esm5_forms["q" /* ReactiveFormsModule */], []), core["ɵmpd"](1073742336, angular_oauth2_oidc_umd["OAuthModule"], angular_oauth2_oidc_umd["OAuthModule"], []), core["ɵmpd"](1073742336, auth_module["a" /* AuthModule */], auth_module["a" /* AuthModule */], []), core["ɵmpd"](1073742336, http_client_in_memory_web_api_module_HttpClientInMemoryWebApiModule, http_client_in_memory_web_api_module_HttpClientInMemoryWebApiModule, []), core["ɵmpd"](1073742336, CoreModule, CoreModule, [[3, CoreModule]]), core["ɵmpd"](1073742336, service_worker["a" /* ServiceWorkerModule */], service_worker["a" /* ServiceWorkerModule */], []), core["ɵmpd"](1073742336, AppModule, AppModule, []), core["ɵmpd"](256, core["APP_ROOT_SCOPE"], true, []), core["ɵmpd"](256, http["ɵf"], "XSRF-TOKEN", []), core["ɵmpd"](256, http["ɵg"], "X-XSRF-TOKEN", []), core["ɵmpd"](256, angular_oauth2_oidc_umd["OAuthModuleConfig"], { resourceServer: { allowedUrls: ["http://localhost:8080/auth"], sendAccessToken: true } }, [])]); });
+var AppModuleNgFactory = /*@__PURE__*/ core["ɵcmf"](AppModule, [AppComponent], function (_l) { return core["ɵmod"]([core["ɵmpd"](512, core["ComponentFactoryResolver"], core["ɵCodegenComponentFactoryResolver"], [[8, [index_ngfactory["a" /* MatDialogContainerNgFactory */], LoginComponentNgFactory, AppComponentNgFactory]], [3, core["ComponentFactoryResolver"]], core["NgModuleRef"]]), core["ɵmpd"](5120, core["LOCALE_ID"], core["ɵr"], [[3, core["LOCALE_ID"]]]), core["ɵmpd"](4608, common["NgLocalization"], common["NgLocaleLocalization"], [core["LOCALE_ID"], [2, common["ɵa"]]]), core["ɵmpd"](5120, core["APP_ID"], core["ɵi"], []), core["ɵmpd"](5120, core["IterableDiffers"], core["ɵo"], []), core["ɵmpd"](5120, core["KeyValueDiffers"], core["ɵq"], []), core["ɵmpd"](4608, platform_browser["DomSanitizer"], platform_browser["ɵe"], [common["DOCUMENT"]]), core["ɵmpd"](6144, core["Sanitizer"], null, [platform_browser["DomSanitizer"]]), core["ɵmpd"](4608, platform_browser["HAMMER_GESTURE_CONFIG"], platform_browser["HammerGestureConfig"], []), core["ɵmpd"](5120, platform_browser["EVENT_MANAGER_PLUGINS"], function (p0_0, p0_1, p1_0, p2_0, p2_1, p2_2) { return [new platform_browser["ɵDomEventsPlugin"](p0_0, p0_1), new platform_browser["ɵKeyEventsPlugin"](p1_0), new platform_browser["ɵHammerGesturesPlugin"](p2_0, p2_1, p2_2)]; }, [common["DOCUMENT"], core["NgZone"], common["DOCUMENT"], common["DOCUMENT"], platform_browser["HAMMER_GESTURE_CONFIG"], core["ɵConsole"]]), core["ɵmpd"](4608, platform_browser["EventManager"], platform_browser["EventManager"], [platform_browser["EVENT_MANAGER_PLUGINS"], core["NgZone"]]), core["ɵmpd"](135680, platform_browser["ɵDomSharedStylesHost"], platform_browser["ɵDomSharedStylesHost"], [common["DOCUMENT"]]), core["ɵmpd"](4608, platform_browser["ɵDomRendererFactory2"], platform_browser["ɵDomRendererFactory2"], [platform_browser["EventManager"], platform_browser["ɵDomSharedStylesHost"]]), core["ɵmpd"](5120, AnimationDriver, instantiateSupportedAnimationDriver, []), core["ɵmpd"](5120, AnimationStyleNormalizer, instantiateDefaultStyleNormalizer, []), core["ɵmpd"](4608, AnimationEngine, animations_InjectableAnimationEngine, [AnimationDriver, AnimationStyleNormalizer]), core["ɵmpd"](5120, core["RendererFactory2"], instantiateRendererFactory, [platform_browser["ɵDomRendererFactory2"], AnimationEngine, core["NgZone"]]), core["ɵmpd"](6144, platform_browser["ɵSharedStylesHost"], null, [platform_browser["ɵDomSharedStylesHost"]]), core["ɵmpd"](4608, core["Testability"], core["Testability"], [core["NgZone"]]), core["ɵmpd"](4608, platform_browser["Meta"], platform_browser["Meta"], [common["DOCUMENT"]]), core["ɵmpd"](4608, platform_browser["Title"], platform_browser["Title"], [common["DOCUMENT"]]), core["ɵmpd"](4608, animations["b" /* AnimationBuilder */], animations_BrowserAnimationBuilder, [core["RendererFactory2"], platform_browser["DOCUMENT"]]), core["ɵmpd"](4608, http["HttpXsrfTokenExtractor"], http["ɵh"], [common["DOCUMENT"], core["PLATFORM_ID"], http["ɵf"]]), core["ɵmpd"](4608, http["ɵi"], http["ɵi"], [http["HttpXsrfTokenExtractor"], http["ɵg"]]), core["ɵmpd"](4608, angular_oauth2_oidc_umd["OAuthResourceServerErrorHandler"], angular_oauth2_oidc_umd["OAuthNoopResourceServerErrorHandler"], []), core["ɵmpd"](5120, http["HTTP_INTERCEPTORS"], function (p0_0, p1_0, p1_1, p1_2) { return [p0_0, new angular_oauth2_oidc_umd["DefaultOAuthInterceptor"](p1_0, p1_1, p1_2)]; }, [http["ɵi"], angular_oauth2_oidc_umd["OAuthStorage"], angular_oauth2_oidc_umd["OAuthResourceServerErrorHandler"], [2, angular_oauth2_oidc_umd["OAuthModuleConfig"]]]), core["ɵmpd"](4608, http["HttpXhrBackend"], http["HttpXhrBackend"], [http["XhrFactory"]]), core["ɵmpd"](5120, ngx_page_scroll_service["b" /* PageScrollService */], ngx_page_scroll_service["a" /* NgxPageScrollServiceProviderFactory */], [[3, ngx_page_scroll_service["b" /* PageScrollService */]]]), core["ɵmpd"](6144, bidi_es5["b" /* DIR_DOCUMENT */], null, [common["DOCUMENT"]]), core["ɵmpd"](4608, bidi_es5["c" /* Directionality */], bidi_es5["c" /* Directionality */], [[2, bidi_es5["b" /* DIR_DOCUMENT */]]]), core["ɵmpd"](4608, platform_es5["a" /* Platform */], platform_es5["a" /* Platform */], []), core["ɵmpd"](5120, scrolling_es5["d" /* ScrollDispatcher */], scrolling_es5["b" /* SCROLL_DISPATCHER_PROVIDER_FACTORY */], [[3, scrolling_es5["d" /* ScrollDispatcher */]], core["NgZone"], platform_es5["a" /* Platform */]]), core["ɵmpd"](5120, scrolling_es5["g" /* ViewportRuler */], scrolling_es5["f" /* VIEWPORT_RULER_PROVIDER_FACTORY */], [[3, scrolling_es5["g" /* ViewportRuler */]], platform_es5["a" /* Platform */], core["NgZone"]]), core["ɵmpd"](4608, overlay_es5["i" /* ScrollStrategyOptions */], overlay_es5["i" /* ScrollStrategyOptions */], [scrolling_es5["d" /* ScrollDispatcher */], scrolling_es5["g" /* ViewportRuler */], core["NgZone"], common["DOCUMENT"]]), core["ɵmpd"](5120, overlay_es5["e" /* OverlayContainer */], overlay_es5["j" /* ɵa */], [[3, overlay_es5["e" /* OverlayContainer */]], common["DOCUMENT"]]), core["ɵmpd"](4608, overlay_es5["h" /* OverlayPositionBuilder */], overlay_es5["h" /* OverlayPositionBuilder */], [scrolling_es5["g" /* ViewportRuler */], common["DOCUMENT"]]), core["ɵmpd"](5120, overlay_es5["f" /* OverlayKeyboardDispatcher */], overlay_es5["m" /* ɵf */], [[3, overlay_es5["f" /* OverlayKeyboardDispatcher */]], common["DOCUMENT"]]), core["ɵmpd"](4608, overlay_es5["c" /* Overlay */], overlay_es5["c" /* Overlay */], [overlay_es5["i" /* ScrollStrategyOptions */], overlay_es5["e" /* OverlayContainer */], core["ComponentFactoryResolver"], overlay_es5["h" /* OverlayPositionBuilder */], overlay_es5["f" /* OverlayKeyboardDispatcher */], core["ApplicationRef"], core["Injector"], core["NgZone"], common["DOCUMENT"], bidi_es5["c" /* Directionality */]]), core["ɵmpd"](5120, overlay_es5["k" /* ɵc */], overlay_es5["l" /* ɵd */], [overlay_es5["c" /* Overlay */]]), core["ɵmpd"](4608, a11y_es5["k" /* InteractivityChecker */], a11y_es5["k" /* InteractivityChecker */], [platform_es5["a" /* Platform */]]), core["ɵmpd"](4608, a11y_es5["j" /* FocusTrapFactory */], a11y_es5["j" /* FocusTrapFactory */], [a11y_es5["k" /* InteractivityChecker */], core["NgZone"], common["DOCUMENT"]]), core["ɵmpd"](136192, a11y_es5["d" /* AriaDescriber */], a11y_es5["b" /* ARIA_DESCRIBER_PROVIDER_FACTORY */], [[3, a11y_es5["d" /* AriaDescriber */]], common["DOCUMENT"]]), core["ɵmpd"](5120, a11y_es5["n" /* LiveAnnouncer */], a11y_es5["m" /* LIVE_ANNOUNCER_PROVIDER_FACTORY */], [[3, a11y_es5["n" /* LiveAnnouncer */]], [2, a11y_es5["l" /* LIVE_ANNOUNCER_ELEMENT_TOKEN */]], common["DOCUMENT"]]), core["ɵmpd"](5120, a11y_es5["i" /* FocusMonitor */], a11y_es5["g" /* FOCUS_MONITOR_PROVIDER_FACTORY */], [[3, a11y_es5["i" /* FocusMonitor */]], core["NgZone"], platform_es5["a" /* Platform */]]), core["ɵmpd"](5120, dialog_es5["c" /* MAT_DIALOG_SCROLL_STRATEGY */], dialog_es5["d" /* MAT_DIALOG_SCROLL_STRATEGY_PROVIDER_FACTORY */], [overlay_es5["c" /* Overlay */]]), core["ɵmpd"](4608, dialog_es5["e" /* MatDialog */], dialog_es5["e" /* MatDialog */], [overlay_es5["c" /* Overlay */], core["Injector"], [2, common["Location"]], [2, dialog_es5["b" /* MAT_DIALOG_DEFAULT_OPTIONS */]], dialog_es5["c" /* MAT_DIALOG_SCROLL_STRATEGY */], [3, dialog_es5["e" /* MatDialog */]], overlay_es5["e" /* OverlayContainer */]]), core["ɵmpd"](4608, core_es5["d" /* ErrorStateMatcher */], core_es5["d" /* ErrorStateMatcher */], []), core["ɵmpd"](135680, input_es5["a" /* AutofillMonitor */], input_es5["a" /* AutofillMonitor */], [platform_es5["a" /* Platform */]]), core["ɵmpd"](4608, observers_es5["b" /* MutationObserverFactory */], observers_es5["b" /* MutationObserverFactory */], []), core["ɵmpd"](5120, icon_es5["d" /* MatIconRegistry */], icon_es5["a" /* ICON_REGISTRY_PROVIDER_FACTORY */], [[3, icon_es5["d" /* MatIconRegistry */]], [2, http["HttpClient"]], platform_browser["DomSanitizer"], [2, common["DOCUMENT"]]]), core["ɵmpd"](5120, flex_layout_es5["a" /* BREAKPOINTS */], flex_layout_es5["c" /* DEFAULT_BREAKPOINTS_PROVIDER_FACTORY */], []), core["ɵmpd"](4608, flex_layout_es5["b" /* BreakPointRegistry */], flex_layout_es5["b" /* BreakPointRegistry */], [flex_layout_es5["a" /* BREAKPOINTS */]]), core["ɵmpd"](4608, flex_layout_es5["l" /* MatchMedia */], flex_layout_es5["l" /* MatchMedia */], [core["NgZone"], core["PLATFORM_ID"], common["DOCUMENT"]]), core["ɵmpd"](4608, flex_layout_es5["m" /* MediaMonitor */], flex_layout_es5["m" /* MediaMonitor */], [flex_layout_es5["b" /* BreakPointRegistry */], flex_layout_es5["l" /* MatchMedia */]]), core["ɵmpd"](5120, flex_layout_es5["p" /* ObservableMedia */], flex_layout_es5["o" /* OBSERVABLE_MEDIA_PROVIDER_FACTORY */], [[3, flex_layout_es5["p" /* ObservableMedia */]], flex_layout_es5["l" /* MatchMedia */], flex_layout_es5["b" /* BreakPointRegistry */]]), core["ɵmpd"](6144, flex_layout_es5["w" /* ɵa */], null, [common["DOCUMENT"]]), core["ɵmpd"](4608, flex_layout_es5["x" /* ɵb */], flex_layout_es5["x" /* ɵb */], [[2, flex_layout_es5["w" /* ɵa */]]]), core["ɵmpd"](4608, flex_layout_es5["r" /* ServerStylesheet */], flex_layout_es5["r" /* ServerStylesheet */], []), core["ɵmpd"](4608, flex_layout_es5["u" /* StyleUtils */], flex_layout_es5["u" /* StyleUtils */], [[2, flex_layout_es5["r" /* ServerStylesheet */]], [2, flex_layout_es5["q" /* SERVER_TOKEN */]], core["PLATFORM_ID"]]), core["ɵmpd"](5120, router["k" /* ROUTER_INITIALIZER */], router["E" /* ɵi */], [router["C" /* ɵg */]]), core["ɵmpd"](5120, core["APP_BOOTSTRAP_LISTENER"], function (p0_0, p0_1, p1_0) { return [flex_layout_es5["v" /* removeStyles */](p0_0, p0_1), p1_0]; }, [common["DOCUMENT"], core["PLATFORM_ID"], router["k" /* ROUTER_INITIALIZER */]]), core["ɵmpd"](4608, esm5_forms["e" /* FormBuilder */], esm5_forms["e" /* FormBuilder */], []), core["ɵmpd"](4608, esm5_forms["v" /* ɵi */], esm5_forms["v" /* ɵi */], []), core["ɵmpd"](4608, ropc_service["a" /* ROPCService */], ropc_service["a" /* ROPCService */], [http["HttpClient"], angular_oauth2_oidc_umd["OAuthService"]]), core["ɵmpd"](4608, auth_service["a" /* AuthService */], auth_service["a" /* AuthService */], [ngxs_api["g" /* Store */], http["HttpClient"], router["n" /* Router */], dialog_es5["e" /* MatDialog */], ropc_service["a" /* ROPCService */], angular_oauth2_oidc_umd["OAuthService"]]), core["ɵmpd"](4608, auth_state["a" /* AuthState */], auth_state["a" /* AuthState */], [auth_service["a" /* AuthService */], angular_oauth2_oidc_umd["OAuthService"], router["n" /* Router */]]), core["ɵmpd"](4608, auth_guard["a" /* AuthGuard */], auth_guard["a" /* AuthGuard */], [angular_oauth2_oidc_umd["OAuthService"], ngxs_api["g" /* Store */]]), core["ɵmpd"](4608, page_title_service["a" /* PageTitleService */], page_title_service["a" /* PageTitleService */], [platform_browser["Title"]]), core["ɵmpd"](5120, service_worker["h" /* ɵe */], service_worker["g" /* ɵd */], [service_worker["d" /* ɵa */], core["PLATFORM_ID"]]), core["ɵmpd"](4608, service_worker["c" /* SwUpdate */], service_worker["c" /* SwUpdate */], [service_worker["h" /* ɵe */]]), core["ɵmpd"](4608, service_worker_service["a" /* ServiceWorkerService */], service_worker_service["a" /* ServiceWorkerService */], [service_worker["c" /* SwUpdate */]]), core["ɵmpd"](4608, service_worker["b" /* SwPush */], service_worker["b" /* SwPush */], [service_worker["h" /* ɵe */]]), core["ɵmpd"](5120, router["a" /* ActivatedRoute */], router["B" /* ɵf */], [router["n" /* Router */]]), core["ɵmpd"](4608, router["g" /* NoPreloading */], router["g" /* NoPreloading */], []), core["ɵmpd"](6144, router["i" /* PreloadingStrategy */], null, [router["g" /* NoPreloading */]]), core["ɵmpd"](135680, router["t" /* RouterPreloader */], router["t" /* RouterPreloader */], [router["n" /* Router */], core["NgModuleFactoryLoader"], core["Compiler"], core["Injector"], router["i" /* PreloadingStrategy */]]), core["ɵmpd"](4608, router["h" /* PreloadAllModules */], router["h" /* PreloadAllModules */], []), core["ɵmpd"](1073742336, common["CommonModule"], common["CommonModule"], []), core["ɵmpd"](1024, core["ErrorHandler"], platform_browser["ɵa"], []), core["ɵmpd"](1024, core["NgProbeToken"], function () { return [router["x" /* ɵb */]()]; }, []), core["ɵmpd"](512, InMemoryDbService, InMemoryDataService, []), core["ɵmpd"](256, InMemoryBackendConfig, { passThruUnknownUrl: true }, []), core["ɵmpd"](512, http["ɵe"], http["ɵe"], []), core["ɵmpd"](2048, http["XhrFactory"], null, [http["ɵe"]]), core["ɵmpd"](1024, http["HttpBackend"], httpClientInMemBackendServiceFactory, [InMemoryDbService, InMemoryBackendConfig, http["XhrFactory"]]), core["ɵmpd"](512, http["HttpHandler"], http["ɵc"], [http["HttpBackend"], core["Injector"]]), core["ɵmpd"](512, http["HttpClient"], http["HttpClient"], [http["HttpHandler"]]), core["ɵmpd"](1024, angular_oauth2_oidc_umd["OAuthStorage"], angular_oauth2_oidc_umd["createDefaultStorage"], []), core["ɵmpd"](512, angular_oauth2_oidc_umd["UrlHelperService"], angular_oauth2_oidc_umd["UrlHelperService"], []), core["ɵmpd"](512, angular_oauth2_oidc_umd["OAuthService"], angular_oauth2_oidc_umd["OAuthService"], [http["HttpClient"], [2, angular_oauth2_oidc_umd["OAuthStorage"]], [2, angular_oauth2_oidc_umd["ValidationHandler"]], [2, angular_oauth2_oidc_umd["AuthConfig"]], angular_oauth2_oidc_umd["UrlHelperService"]]), core["ɵmpd"](512, ngxs_api["b" /* EventStream */], ngxs_api["b" /* EventStream */], []), core["ɵmpd"](512, ngxs_api["l" /* ɵf */], ngxs_api["l" /* ɵf */], [core["Injector"], [3, ngxs_api["l" /* ɵf */]]]), core["ɵmpd"](512, ngxs_api["m" /* ɵg */], ngxs_api["m" /* ɵg */], []), core["ɵmpd"](256, ngxs_api["o" /* ɵj */], { disabled: true }, []), core["ɵmpd"](1024, ngxs_api["k" /* ɵe */], function (p0_0) { return [new ngxs_api["c" /* ReduxDevtoolsPlugin */](p0_0)]; }, [ngxs_api["o" /* ɵj */]]), core["ɵmpd"](512, ngxs_api["n" /* ɵh */], ngxs_api["n" /* ɵh */], [[3, ngxs_api["n" /* ɵh */]], [2, ngxs_api["k" /* ɵe */]]]), core["ɵmpd"](512, ngxs_api["g" /* Store */], ngxs_api["g" /* Store */], [core["ErrorHandler"], ngxs_api["b" /* EventStream */], ngxs_api["l" /* ɵf */], ngxs_api["m" /* ɵg */], ngxs_api["n" /* ɵh */]]), core["ɵmpd"](512, router["C" /* ɵg */], router["C" /* ɵg */], [core["Injector"]]), core["ɵmpd"](256, service_worker["e" /* ɵb */], "/nx-starter-kit/ngsw-worker.js", []), core["ɵmpd"](256, service_worker["d" /* ɵa */], { enabled: true }, []), core["ɵmpd"](1024, core["APP_INITIALIZER"], function (p0_0, p1_0, p1_1, p2_0, p3_0, p3_1, p3_2, p3_3) { return [platform_browser["ɵh"](p0_0), oauth_init["a" /* initializeAuth */](p1_0, p1_1), router["D" /* ɵh */](p2_0), service_worker["f" /* ɵc */](p3_0, p3_1, p3_2, p3_3)]; }, [[2, core["NgProbeToken"]], angular_oauth2_oidc_umd["OAuthService"], ngxs_api["g" /* Store */], router["C" /* ɵg */], core["Injector"], service_worker["e" /* ɵb */], service_worker["d" /* ɵa */], core["PLATFORM_ID"]]), core["ɵmpd"](512, core["ApplicationInitStatus"], core["ApplicationInitStatus"], [[2, core["APP_INITIALIZER"]]]), core["ɵmpd"](131584, core["ApplicationRef"], core["ApplicationRef"], [core["NgZone"], core["ɵConsole"], core["Injector"], core["ErrorHandler"], core["ComponentFactoryResolver"], core["ApplicationInitStatus"]]), core["ɵmpd"](1073742336, core["ApplicationModule"], core["ApplicationModule"], [core["ApplicationRef"]]), core["ɵmpd"](1073742336, platform_browser["BrowserModule"], platform_browser["BrowserModule"], [[3, platform_browser["BrowserModule"]]]), core["ɵmpd"](1073742336, BrowserAnimationsModule, BrowserAnimationsModule, []), core["ɵmpd"](1024, router["w" /* ɵa */], router["z" /* ɵd */], [[3, router["n" /* Router */]]]), core["ɵmpd"](512, router["v" /* UrlSerializer */], router["c" /* DefaultUrlSerializer */], []), core["ɵmpd"](512, router["b" /* ChildrenOutletContexts */], router["b" /* ChildrenOutletContexts */], []), core["ɵmpd"](256, router["j" /* ROUTER_CONFIGURATION */], { initialNavigation: "enabled", paramsInheritanceStrategy: "always" }, []), core["ɵmpd"](1024, common["LocationStrategy"], router["y" /* ɵc */], [common["PlatformLocation"], [2, common["APP_BASE_HREF"]], router["j" /* ROUTER_CONFIGURATION */]]), core["ɵmpd"](512, common["Location"], common["Location"], [common["LocationStrategy"]]), core["ɵmpd"](512, core["Compiler"], core["Compiler"], []), core["ɵmpd"](512, core["NgModuleFactoryLoader"], core["SystemJsNgModuleLoader"], [core["Compiler"], [2, core["SystemJsNgModuleLoaderConfig"]]]), core["ɵmpd"](1024, router["l" /* ROUTES */], function () { return [[{ path: "", redirectTo: "home", pathMatch: "full" }, { path: "home", loadChildren: "@nx-starter-kit/home#HomeModule" }, { path: "dashboard", loadChildren: "@nx-starter-kit/dashboard#DashboardModule" }, { path: "admin", loadChildren: "@nx-starter-kit/admin#AdminModule" }, { path: "404", loadChildren: "@nx-starter-kit/not-found#NotFoundModule" }, { path: "**", redirectTo: "404", pathMatch: "full" }]]; }, []), core["ɵmpd"](1024, router["n" /* Router */], router["A" /* ɵe */], [core["ApplicationRef"], router["v" /* UrlSerializer */], router["b" /* ChildrenOutletContexts */], common["Location"], core["Injector"], core["NgModuleFactoryLoader"], core["Compiler"], router["l" /* ROUTES */], router["j" /* ROUTER_CONFIGURATION */], [2, router["u" /* UrlHandlingStrategy */]], [2, router["m" /* RouteReuseStrategy */]]]), core["ɵmpd"](1073742336, router["r" /* RouterModule */], router["r" /* RouterModule */], [[2, router["w" /* ɵa */]], [2, router["n" /* Router */]]]), core["ɵmpd"](1073742336, http["HttpClientXsrfModule"], http["HttpClientXsrfModule"], []), core["ɵmpd"](1073742336, http["HttpClientModule"], http["HttpClientModule"], []), core["ɵmpd"](1073742336, ngx_page_scroll_module["a" /* NgxPageScrollModule */], ngx_page_scroll_module["a" /* NgxPageScrollModule */], []), core["ɵmpd"](512, ngxs_api["i" /* ɵc */], ngxs_api["i" /* ɵc */], [ngxs_api["g" /* Store */]]), core["ɵmpd"](256, ngxs_api["j" /* ɵd */], [auth_state["a" /* AuthState */]], []), core["ɵmpd"](1073742336, ngxs_api["h" /* ɵa */], ngxs_api["h" /* ɵa */], [ngxs_api["l" /* ɵf */], ngxs_api["m" /* ɵg */], ngxs_api["g" /* Store */], ngxs_api["i" /* ɵc */], [2, ngxs_api["j" /* ɵd */]]]), core["ɵmpd"](1073742336, ngxs_api["d" /* ReduxDevtoolsPluginModule */], ngxs_api["d" /* ReduxDevtoolsPluginModule */], []), core["ɵmpd"](1073742336, bidi_es5["a" /* BidiModule */], bidi_es5["a" /* BidiModule */], []), core["ɵmpd"](256, core_es5["f" /* MATERIAL_SANITY_CHECKS */], true, []), core["ɵmpd"](1073742336, core_es5["n" /* MatCommonModule */], core_es5["n" /* MatCommonModule */], [[2, core_es5["f" /* MATERIAL_SANITY_CHECKS */]]]), core["ɵmpd"](1073742336, card_es5["g" /* MatCardModule */], card_es5["g" /* MatCardModule */], []), core["ɵmpd"](1073742336, portal_es5["g" /* PortalModule */], portal_es5["g" /* PortalModule */], []), core["ɵmpd"](1073742336, platform_es5["b" /* PlatformModule */], platform_es5["b" /* PlatformModule */], []), core["ɵmpd"](1073742336, scrolling_es5["c" /* ScrollDispatchModule */], scrolling_es5["c" /* ScrollDispatchModule */], []), core["ɵmpd"](1073742336, overlay_es5["g" /* OverlayModule */], overlay_es5["g" /* OverlayModule */], []), core["ɵmpd"](1073742336, a11y_es5["a" /* A11yModule */], a11y_es5["a" /* A11yModule */], []), core["ɵmpd"](1073742336, dialog_es5["j" /* MatDialogModule */], dialog_es5["j" /* MatDialogModule */], []), core["ɵmpd"](1073742336, form_field_es5["d" /* MatFormFieldModule */], form_field_es5["d" /* MatFormFieldModule */], []), core["ɵmpd"](1073742336, core_es5["y" /* MatRippleModule */], core_es5["y" /* MatRippleModule */], []), core["ɵmpd"](1073742336, button_es5["c" /* MatButtonModule */], button_es5["c" /* MatButtonModule */], []), core["ɵmpd"](1073742336, input_es5["d" /* MatInputModule */], input_es5["d" /* MatInputModule */], []), core["ɵmpd"](1073742336, observers_es5["c" /* ObserversModule */], observers_es5["c" /* ObserversModule */], []), core["ɵmpd"](1073742336, checkbox_es5["c" /* MatCheckboxModule */], checkbox_es5["c" /* MatCheckboxModule */], []), core["ɵmpd"](1073742336, icon_es5["c" /* MatIconModule */], icon_es5["c" /* MatIconModule */], []), core["ɵmpd"](1073742336, flex_layout_es5["n" /* MediaQueriesModule */], flex_layout_es5["n" /* MediaQueriesModule */], []), core["ɵmpd"](1073742336, flex_layout_es5["y" /* ɵc */], flex_layout_es5["y" /* ɵc */], []), core["ɵmpd"](1073742336, flex_layout_es5["g" /* FlexLayoutModule */], flex_layout_es5["g" /* FlexLayoutModule */], [[2, flex_layout_es5["q" /* SERVER_TOKEN */]], core["PLATFORM_ID"]]), core["ɵmpd"](1073742336, esm5_forms["t" /* ɵbb */], esm5_forms["t" /* ɵbb */], []), core["ɵmpd"](1073742336, esm5_forms["q" /* ReactiveFormsModule */], esm5_forms["q" /* ReactiveFormsModule */], []), core["ɵmpd"](1073742336, angular_oauth2_oidc_umd["OAuthModule"], angular_oauth2_oidc_umd["OAuthModule"], []), core["ɵmpd"](1073742336, auth_module["a" /* AuthModule */], auth_module["a" /* AuthModule */], []), core["ɵmpd"](1073742336, http_client_in_memory_web_api_module_HttpClientInMemoryWebApiModule, http_client_in_memory_web_api_module_HttpClientInMemoryWebApiModule, []), core["ɵmpd"](1073742336, CoreModule, CoreModule, [[3, CoreModule]]), core["ɵmpd"](1073742336, service_worker["a" /* ServiceWorkerModule */], service_worker["a" /* ServiceWorkerModule */], []), core["ɵmpd"](1073742336, AppModule, AppModule, []), core["ɵmpd"](256, core["ɵAPP_ROOT"], true, []), core["ɵmpd"](256, http["ɵf"], "XSRF-TOKEN", []), core["ɵmpd"](256, http["ɵg"], "X-XSRF-TOKEN", []), core["ɵmpd"](256, angular_oauth2_oidc_umd["OAuthModuleConfig"], { resourceServer: { allowedUrls: ["http://localhost:8080/auth"], sendAccessToken: true } }, [])]); });
 
 
 // CONCATENATED MODULE: ./apps/default/src/main.ts
