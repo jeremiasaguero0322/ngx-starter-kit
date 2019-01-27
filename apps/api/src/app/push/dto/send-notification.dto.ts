@@ -10,5 +10,10 @@ export class SendNotificationDto {
   @ApiModelProperty({ type: String })
   @IsNotEmpty()
   @IsString()
+  title: string;
+
+  @ApiModelProperty({ type: String })
+  @IsNotEmpty()
+  @IsString()
   body: string;
 }
