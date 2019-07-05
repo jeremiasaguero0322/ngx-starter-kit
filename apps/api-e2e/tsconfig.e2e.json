@@ -5,5 +5,8 @@
     "module": "commonjs",
     "types": ["jest", "node"]
   },
+  "references": [
+    { "path": "../api" }
+  ],
   "include": ["**/*.e2e-spec.ts", "**/*.d.ts"]
 }
