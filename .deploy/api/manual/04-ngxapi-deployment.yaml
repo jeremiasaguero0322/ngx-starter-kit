@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: xmlking/ngxapi:latest
+          image: jeremiasaguero0322/ngxapi:latest
           imagePullPolicy: Always
           resources:
             limits:

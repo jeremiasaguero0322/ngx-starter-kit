@@ -6,7 +6,7 @@ A **Project** represent a _Cluster, Namespace, User Account, Resource Quotas, Bi
 
 ### Setup
 
-Setup your [Docker for Mac](https://gist.github.com/xmlking/62ab53753c0f0f5247d0e174b31dab21) for local development.
+Setup your [Docker for Mac](https://gist.github.com/jeremiasaguero0322/62ab53753c0f0f5247d0e174b31dab21) for local development.
 Create a cluster via [Swagger API](http://localhost:3000/docs/#/Cluster/post_api_cluster)
 
 1. k8s baseUrl with in pod: `https://kubernetes`, for local development with `Docker for Mac`, use `https://localhost:6443`

@@ -37,7 +37,7 @@ Install [redux-devtools](https://chrome.google.com/webstore/detail/redux-devtool
 
 #### Install Kubernetes (optional)
 
-follow instructions [here](https://gist.github.com/xmlking/62ab53753c0f0f5247d0e174b31dab21) to install kubernetes toolchain:
+follow instructions [here](https://gist.github.com/jeremiasaguero0322/62ab53753c0f0f5247d0e174b31dab21) to install kubernetes toolchain:
 
 1. Docker for Mac (edge version)
 2. Helm (optional)
@@ -233,7 +233,7 @@ yarn add -O lint-staged
 # first time semantic-release setup
 semantic-release-cli setup
 
-yarn workspace @ngx-starter-kit/api add kubernetes-client @xmlking/jwks-rsa @nestjs/{terminus,cqrs}
+yarn workspace @ngx-starter-kit/api add kubernetes-client @jeremiasaguero0322/jwks-rsa @nestjs/{terminus,cqrs}
 yarn workspace @ngx-starter-kit/api add nodemon supertest  -O
 
 yarn workspace @ngx-starter-kit/tools add cpx --dev

@@ -27,7 +27,7 @@
     "@nestjs/typeorm": "^8.1.2",
     "@nestjs/websockets": "^8.4.6",
     "@nestjsx/crud": "5.0.0-alpha.3",
-    "@xmlking/jwks-rsa": "1.4.3",
+    "@jeremiasaguero0322/jwks-rsa": "1.4.3",
     "cache-manager": "4.0.1",
     "class-transformer": "0.5.1",
     "class-validator": "0.13.2",

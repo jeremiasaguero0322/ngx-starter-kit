@@ -36,17 +36,17 @@ ARG NAME=ngxweb
 ARG VENDOR=sumo
 
 # Metadata
-LABEL maintainer="Sumanth <xmlking@gmail.com>"  \
+LABEL maintainer="Sumanth <jeremiasaguero0322@gmail.com>"  \
       org.label-schema.build-date=$BUILD_DATE \
       org.label-schema.name=$NAME \
       org.label-schema.description="NGX Web" \
       org.label-schema.url="https://example.com" \
-      org.label-schema.vcs-url=https://github.com/xmlking/$VCS_URL \
+      org.label-schema.vcs-url=https://github.com/jeremiasaguero0322/$VCS_URL \
       org.label-schema.vcs-ref=$VCS_REF \
       org.label-schema.vendor=$VENDOR \
       org.label-schema.version=$VERSION \
       org.label-schema.docker.schema-version="1.0" \
-      org.label-schema.docker.cmd="docker run -it -p 8080:8080  xmlking/ngxweb"
+      org.label-schema.docker.cmd="docker run -it -p 8080:8080  jeremiasaguero0322/ngxweb"
 
 CMD ["nginx", "-g", "daemon off;"]
 

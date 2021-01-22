@@ -55,7 +55,7 @@ npm i nest-router
 npm i nodemailer pug
 npm i class-validator
 npm i class-transformer
-npm i passport passport-jwt @xmlking/jwks-rsa
+npm i passport passport-jwt @jeremiasaguero0322/jwks-rsa
 
 npm i -D rimraf nodemon tsconfig-paths ts-loader
 npm i -D jest ts-jest @types/jest supertest @types/supertest

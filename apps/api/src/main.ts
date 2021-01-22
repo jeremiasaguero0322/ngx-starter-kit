@@ -19,7 +19,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       skipMissingProperties: false,
       forbidUnknownValues: true,
-    })
+    }),
   );
 
   // Link DI container to class-validator
@@ -32,7 +32,7 @@ async function bootstrap() {
   const options = new DocumentBuilder()
     .setTitle('Sumo API Docs')
     .setDescription('Sumo API for Ngx Starter Kit')
-    .setExternalDoc('Github Repo', 'https://github.com/xmlking/ngx-starter-kit/tree/master/apps/api')
+    .setExternalDoc('Github Repo', 'https://github.com/jeremiasaguero0322/ngx-starter-kit/tree/master/apps/api')
     .setVersion(config.getVersion())
     .addOAuth2({
       type: 'oauth2',

@@ -14,7 +14,7 @@ export BUILD_VERSION=2.0.4-SNAPSHOT
 ```bash
 # Authenticate to the Google Container Registry (first time)
 gcloud auth configure-docker
-docker tag xmlking/ngxapi:${BUILD_VERSION} gcr.io/${PROJECT_ID}/ngxapi:${BUILD_VERSION}
+docker tag jeremiasaguero0322/ngxapi:${BUILD_VERSION} gcr.io/${PROJECT_ID}/ngxapi:${BUILD_VERSION}
 docker push gcr.io/${PROJECT_ID}/ngxapi:${BUILD_VERSION}
 ```
 

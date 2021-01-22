@@ -13,13 +13,13 @@ The predefined pipeline migrates the current state of a PostgreSQL database into
 ```bash
 # build postgres-to-es transporter docker image
 cd .deploy/transporter
-docker build --tag=xmlking/postgres-to-es-transporter:latest .
+docker build --tag=jeremiasaguero0322/postgres-to-es-transporter:latest .
 
 # Tag
-docker tag xmlking/postgres-to-es-transporter:latest xmlking/postgres-to-es-transporter:0.5.2
+docker tag jeremiasaguero0322/postgres-to-es-transporter:latest jeremiasaguero0322/postgres-to-es-transporter:0.5.2
 # Push
-docker push xmlking/postgres-to-es-transporter:0.5.2
-docker push xmlking/postgres-to-es-transporter:latest
+docker push jeremiasaguero0322/postgres-to-es-transporter:0.5.2
+docker push jeremiasaguero0322/postgres-to-es-transporter:latest
 ```
 
 ### Run
@@ -36,7 +36,7 @@ The configuration parameters for run:
   Default: `http://localhost:9200`.
 
 ```bash
-    docker run -it --rm xmlking/postgres-to-es-transporter:latest
+    docker run -it --rm jeremiasaguero0322/postgres-to-es-transporter:latest
 ```
 
 ### Docker Compose

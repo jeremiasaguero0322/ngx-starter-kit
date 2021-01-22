@@ -69,17 +69,17 @@ ARG NAME=ngxapi
 ARG VENDOR=sumo
 
 # Metadata
-LABEL maintainer="Sumanth <xmlking@gmail.com>"  \
+LABEL maintainer="Sumanth <jeremiasaguero0322@gmail.com>"  \
   org.label-schema.build-date=$BUILD_DATE \
   org.label-schema.name=$NAME \
   org.label-schema.description="NGX Api" \
   org.label-schema.url="https://example.com" \
-  org.label-schema.vcs-url=https://github.com/xmlking/$VCS_URL \
+  org.label-schema.vcs-url=https://github.com/jeremiasaguero0322/$VCS_URL \
   org.label-schema.vcs-ref=$VCS_REF \
   org.label-schema.vendor=$VENDOR \
   org.label-schema.version=$VERSION \
   org.label-schema.docker.schema-version="1.0" \
-  org.label-schema.docker.cmd="docker run -it -p 3000:3000  xmlking/ngxapi"
+  org.label-schema.docker.cmd="docker run -it -p 3000:3000  jeremiasaguero0322/ngxapi"
 
 # Set tini as entrypoint
 ENTRYPOINT ["tini", "--"]

@@ -10,7 +10,7 @@ resources:
     memory: '2048Mi'
 
 image:
-  repository: xmlking/ngxapi
+  repository: jeremiasaguero0322/ngxapi
   tag: 2.0.4-SNAPSHOT
   pullPolicy: IfNotPresent
 

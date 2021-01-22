@@ -47,7 +47,7 @@ Install [redux-devtools](https://chrome.google.com/webstore/detail/redux-devtool
 
 #### Install Kubernetes (optional)
 
-follow instructions [here](https://gist.github.com/xmlking/62ab53753c0f0f5247d0e174b31dab21) to install kubernetes toolchain:
+follow instructions [here](https://gist.github.com/jeremiasaguero0322/62ab53753c0f0f5247d0e174b31dab21) to install kubernetes toolchain:
 
 1. Docker for Mac (edge version)
 2. Helm (optional)
@@ -301,7 +301,7 @@ yarn add -O prettier
 # alternative builder for nestjs (optional)
 yarn add -D ts-node-builder
 
-yarn workspace @yeti/api add  @xmlking/jwks-rsa @nestjsx/crud nest-router @nestjs/{terminus,cqrs,passport,swagger}
+yarn workspace @yeti/api add  @jeremiasaguero0322/jwks-rsa @nestjsx/crud nest-router @nestjs/{terminus,cqrs,passport,swagger}
 yarn workspace @yeti/api add nodemon supertest  -O
 yarn workspace @yeti/api add @types/{helmet,passport,passport-jwt,supertest,nodemailer} -D
 

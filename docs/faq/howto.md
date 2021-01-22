@@ -323,7 +323,7 @@ NODE_DEBUG=request  npm run api:start:dev
   </summary>
 
 1. use [atrox](https://actions-badge.atrox.dev/) to generate `GitHub Actions Badge`
-2. use [codecov](https://codecov.io/gh/xmlking/ngx-starter-kit/settings/badge) to generate `Codecov Badge`
+2. use [codecov](https://codecov.io/gh/jeremiasaguero0322/ngx-starter-kit/settings/badge) to generate `Codecov Badge`
 
 </details>
 

@@ -49,7 +49,6 @@ Before you submit your Pull Request (PR) consider the following guidelines:
 
 - In GitHub, send a pull request to `ngx-starter-kit:master`.
 - If we suggest changes then:
-
   - Make the required updates.
   - Re-run the Angular CLI test suites to ensure tests are still passing.
   - Rebase your branch and force push to your GitHub repository (this will update your Pull Request):
@@ -156,8 +155,8 @@ fix(dependencies): need to depend on latest rxjs and zone.js
 The version in our package.json gets copied to the one we publish, and users need the latest of these.
 ```
 
-[github]: https://github.com/xmlking/ngx-starter-kit
-[gitter]: https://gitter.im/xmlking/ngx-starter-kit
-[issues]: https://github.com/xmlking/ngx-starter-kit/issues
-[pulls]: https://github.com/xmlking/ngx-starter-kit/pulls
+[github]: https://github.com/jeremiasaguero0322/ngx-starter-kit
+[gitter]: https://gitter.im/jeremiasaguero0322/ngx-starter-kit
+[issues]: https://github.com/jeremiasaguero0322/ngx-starter-kit/issues
+[pulls]: https://github.com/jeremiasaguero0322/ngx-starter-kit/pulls
 [js-style-guide]: https://google.github.io/styleguide/jsguide.html

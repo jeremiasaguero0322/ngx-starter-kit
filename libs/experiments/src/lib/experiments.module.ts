@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { FilePondModule, registerPlugin } from 'ngx-filepond';
 
-import { KnobModule } from '@xmlking/ngx-knob';
+import { KnobModule } from '@jeremiasaguero0322/ngx-knob';
 import { LedModule } from '@ngx-starter-kit/led';
 import { ClapModule } from '@ngx-starter-kit/clap';
 import { SharedModule } from '@ngx-starter-kit/shared';

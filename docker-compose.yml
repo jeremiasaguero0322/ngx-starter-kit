@@ -49,7 +49,7 @@ services:
     build:
       context: .
       dockerfile: .deploy/api/Dockerfile
-    image: xmlking/ngxapi:latest
+    image: jeremiasaguero0322/ngxapi:latest
     container_name: api
     environment:
       NODE_TLS_REJECT_UNAUTHORIZED: 0
@@ -62,7 +62,7 @@ services:
     build:
       context: .
       dockerfile: .deploy/webapp/prod.dockerfile
-    image: xmlking/ngxweb:latest
+    image: jeremiasaguero0322/ngxweb:latest
     container_name: web
     command: nginx-debug -g 'daemon off;'
     volumes:
@@ -98,7 +98,7 @@ services:
     ports:
       - '5601:5601'
   transporter:
-    image: xmlking/postgres-to-es-transporter:latest
+    image: jeremiasaguero0322/postgres-to-es-transporter:latest
     container_name: transporter
     environment:
       DB_NAME: cockpit

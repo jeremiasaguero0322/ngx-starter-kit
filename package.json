@@ -2,11 +2,11 @@
   "name": "ngx-starter-kit",
   "version": "3.3.0",
   "description": "Angular-NestJS Starter Kit Monorepo",
-  "author": "Sumanth Chinthagunta <xmlking@gmail.com>",
+  "author": "Sumanth Chinthagunta <jeremiasaguero0322@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/xmlking/ngx-starter-kit.git"
+    "url": "https://github.com/jeremiasaguero0322/ngx-starter-kit.git"
   },
   "engines": {
     "node": ">=v17.4.0",
@@ -144,8 +144,8 @@
     "@ngxs/router-plugin": "3.7.4",
     "@ngxs/storage-plugin": "3.7.4",
     "@ngxs/store": "3.7.4",
-    "@xmlking/api-ai-javascript": "2.0.0-beta.22",
-    "@xmlking/ngx-knob": "^1.1.3",
+    "@jeremiasaguero0322/api-ai-javascript": "2.0.0-beta.22",
+    "@jeremiasaguero0322/ngx-knob": "^1.1.3",
     "angular-in-memory-web-api": "0.13.0",
     "angular-oauth2-oidc": "13.0.1",
     "chart.js": "3.8.0",

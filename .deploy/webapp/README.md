@@ -11,7 +11,7 @@ export DOCKER_BUILDKIT=1
 docker build \
 --build-arg VERSION=$VERSION \
 --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
--t xmlking/ngxweb -f .deploy/webapp/Dockerfile .
+-t jeremiasaguero0322/ngxweb -f .deploy/webapp/Dockerfile .
 
 # if you need more memory for build
 export NODE_OPTIONS=--max-old-space-size=4096
@@ -21,17 +21,17 @@ docker build \
 --build-arg VERSION=$VERSION \
 --build-arg NODE_OPTIONS=$NODE_OPTIONS \
 --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
--t xmlking/ngxweb -f .deploy/webapp/Dockerfile .
+-t jeremiasaguero0322/ngxweb -f .deploy/webapp/Dockerfile .
 
 # tag
-docker tag  xmlking/ngxweb  xmlking/ngxweb:$VERSION
+docker tag  jeremiasaguero0322/ngxweb  jeremiasaguero0322/ngxweb:$VERSION
 
 # push
-docker push xmlking/ngxweb:$VERSION
-docker push xmlking/ngxweb:latest
+docker push jeremiasaguero0322/ngxweb:$VERSION
+docker push jeremiasaguero0322/ngxweb:latest
 
 # check
-docker inspect  xmlking/ngxweb:$VERSION
+docker inspect  jeremiasaguero0322/ngxweb:$VERSION
 docker image prune -f
 ```
 
@@ -39,7 +39,7 @@ docker image prune -f
 
 ```bash
 # start ngxweb pod in interative mode.  Use 'Ctrl+C' to terminate pod and delete temp service.
-kubectl run -it --rm ngxweb  --port 8080 --hostport=8080 --expose=true --image=xmlking/ngxweb:$VERSION --restart=Never
+kubectl run -it --rm ngxweb  --port 8080 --hostport=8080 --expose=true --image=jeremiasaguero0322/ngxweb:$VERSION --restart=Never
 kubectl port-forward ngxweb 8080:8080
 kubectl exec -it ngxweb -- /bin/sh
 ```
